@@ -35,7 +35,7 @@ dependencies:
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.3.2
+      ref: kuhy-credit-v0.3.3
       path: kuhy_credit/flutter
   material_ui: 1.11.1
   path: 1.9.1
@@ -46,7 +46,7 @@ dev_dependencies:
   flutter_launcher_icons: 0.14.4
   flutter_test:
     sdk: flutter
-  very_good_analysis: ^11.0.0
+  very_good_analysis: ^11.1.0
 
 flutter:
   uses-material-design: true

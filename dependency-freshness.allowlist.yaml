@@ -11,3 +11,12 @@ exceptions:
       `pillow<13.0,>=12.0.0`, and book-guard pins both. The suite passes on
       pillow 13 (checked 2026-10-17), so this lifts the day fastembed allows it.
     blocked_by: "transitive:fastembed@0.9.0"
+
+  - ecosystem: pub
+    package: material_ui
+    pinned: "1.11.1"
+    latest_known: "1.12.0"
+    reason: >-
+      design_system (from utils repo, ref v0.5.1) strictly pins material_ui 1.11.1.
+      Bumping to 1.12.0 breaks `flutter pub get` in the app.
+    blocked_by: "transitive:design_system@v0.5.1"
