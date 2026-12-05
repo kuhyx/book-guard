@@ -38,7 +38,7 @@ run_slice() {
         slice+=("${TESTS[i]}")
     done
     echo "app: slice ${k}/${n} (${#slice[@]} files)"
-    "${FLUTTER[@]}" test -j 1 --reporter=compact "${slice[@]}"
+    "${FLUTTER[@]}" test -j ${FLUTTER_TEST_JOBS:-$(( $(nproc) ))} --reporter=compact "${slice[@]}"
 }
 
 main() {

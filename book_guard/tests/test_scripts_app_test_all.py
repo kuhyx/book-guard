@@ -35,7 +35,11 @@ def _runs(run_script: Run, tmp_path: Path, *args: str) -> list[list[str]]:
         tool.chmod(0o755)
     done = run_script(
         ["bash", str(_SCRIPT), *args],
-        env={"PATH": f"{stub}:/usr/bin:/bin", "HOME": str(tmp_path)},
+        env={
+            "PATH": f"{stub}:/usr/bin:/bin",
+            "HOME": str(tmp_path),
+            "FLUTTER_TEST_JOBS": "1",
+        },
         capture_output=True,
         text=True,
         check=False,

@@ -16,5 +16,8 @@ if [[ ! -x "${VENV}/bin/python" ]]; then
     python3 -m venv "$VENV"
 fi
 "${VENV}/bin/python" -m pip install --quiet --upgrade pip
-"${VENV}/bin/python" -m pip install --quiet -e "${REPO_DIR}[mcp,dev]"
+# Only run editable install if the package is not importable (warm runs skip this ~18s)
+if ! "${VENV}/bin/python" -c "import book_guard" 2>/dev/null; then
+    "${VENV}/bin/python" -m pip install --quiet --no-build-isolation -e "${REPO_DIR}[mcp,dev]"
+fi
 "${VENV}/bin/python" -c "import book_guard._mcp, pytest, mypy, pylint; print('dev venv OK')"

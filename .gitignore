@@ -7,3 +7,4 @@ coverage.lcov
 .venv/
 .mypy_cache/
 .ruff_cache/
+.app_test_logs/
