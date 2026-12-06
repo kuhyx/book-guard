@@ -21,12 +21,18 @@ client holding the global grab. It writes the seconds for each check:
                  once it is allowed to arm. This is the one gated on.
     worst_gap_s  longest Tk loop gap while the other app holds the grab
     grab_s       other app lets go -> the lock holds the grab
-    free_s       --free: no other app; the lock holds the grab once its startup grace ends
+    free_s       --free: no other app; the lock holds the grab once its startup
+                 grace ends
     click_s      a click on the lock's Submit button -> Tk handled it
     perf.slow    book-guard's own stall watch: tk.mainloop reports in the spool
 
     PYTHONPATH=. xvfb-run -a -s "-screen 0 1600x1200x24" \
         python3 scripts/verify_lock_grab.py [--hold 10] [--free] [--shots DIR]
+        [--spool real]
+
+``--spool real`` writes the stall reports to the real error spool, so the board
+shows them after the next ``app-errors ingest``. Run it under the system python
+(``/usr/bin/python3``) to check the production interpreter.
 
 Exit 0 only when every check passes. Refuses to run on DISPLAY ":0".
 """
@@ -42,6 +48,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import tkinter as tk
 from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
@@ -66,8 +73,6 @@ def _say(message: str) -> None:
 
 def holder_main() -> int:
     """The foreign client: take the global grab, let go when told (or on EOF)."""
-    import tkinter as tk  # noqa: PLC0415
-
     root = tk.Tk()
     root.title("steam_game")
     root.geometry("400x200+10+10")
@@ -98,7 +103,7 @@ def holder_main() -> int:
 
 
 def _start_holder() -> subprocess.Popen[str]:
-    holder = subprocess.Popen(  # noqa: S603
+    holder = subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), "--holder"],
         stdin=subprocess.PIPE,
         stdout=subprocess.PIPE,
@@ -110,18 +115,27 @@ def _start_holder() -> subprocess.Popen[str]:
         line = holder.stdout.readline().strip()
     if line != "READY":
         holder.kill()
-        raise SystemExit(f"FAIL the other app did not take the grab ({line!r})")
+        _say(f"FAIL the other app did not take the grab ({line!r})")
+        raise SystemExit(1)
     return holder
 
 
-def _sandbox() -> Path:
-    """Point every book-guard and gatelock state path at a throwaway tree."""
+def _sandbox(*, real_spool: bool) -> Path:
+    """Point every book-guard and gatelock state path at a throwaway tree.
+
+    ``real_spool`` keeps ``XDG_STATE_HOME`` on the real state dir, so the stall
+    watch writes to the spool that ``app-errors ingest`` drains onto the board.
+    The ledger, claims and runtime dir stay in the sandbox either way.
+    """
     base = Path(tempfile.mkdtemp(prefix="bg-lockcheck-"))
     (base / "run").mkdir()
     (base / "state").mkdir()
     os.environ["BOOK_GUARD_ROOT"] = str(base)
     os.environ["XDG_RUNTIME_DIR"] = str(base / "run")
-    os.environ["XDG_STATE_HOME"] = str(base / "state")
+    if real_spool:
+        os.environ.setdefault("XDG_STATE_HOME", str(Path.home() / ".local" / "state"))
+    else:
+        os.environ["XDG_STATE_HOME"] = str(base / "state")
     return base
 
 
@@ -140,7 +154,7 @@ class _Probe:
     ) -> None:
         self.gate = gate
         self.root = gate.root
-        self.lock = gate._lock  # noqa: SLF001 -- gatelock's window, for grab state
+        self.lock = gate._lock
         self.holder = holder
         self.hold_s = hold_s
         self.shots = shots
@@ -176,7 +190,7 @@ class _Probe:
         self._release_when_due(now)
         self._note_grab(now)
         self._click_when_due(now)
-        self._shoot_when_due(now)
+        self._shoot_when_due()
         if self._finished(now) or now - self.started > self.hold_s + DEADLINE_PAD_S:
             if "click_s" not in self.results:
                 _say("FAIL no click on Submit was handled before the run ended")
@@ -199,15 +213,19 @@ class _Probe:
         if self.holder is not None and self._released_at is None:
             return
         self._grabbed_at = now
-        since = self.started + self.grace_s if self.holder is None else self._released_at
-        self.results["free_s" if self.holder is None else "grab_s"] = now - (since or now)
+        since = (
+            self.started + self.grace_s if self.holder is None else self._released_at
+        )
+        self.results["free_s" if self.holder is None else "grab_s"] = now - (
+            since or now
+        )
 
     def _click_when_due(self, now: float) -> None:
         if self._grabbed_at is None or self._clicked_at is not None:
             return
         if now - self._grabbed_at < CLICK_AFTER_S:
             return
-        inputs = next(iter(self.gate._inputs.values()), None)  # noqa: SLF001
+        inputs = next(iter(self.gate._inputs.values()), None)
         if inputs is None or not inputs.submit.winfo_ismapped():
             return
         button = inputs.submit
@@ -215,8 +233,8 @@ class _Probe:
         x = button.winfo_rootx() + button.winfo_width() // 2
         y = button.winfo_rooty() + button.winfo_height() // 2
         self._clicked_at = time.monotonic()
-        subprocess.run(  # noqa: S603
-            ["xdotool", "mousemove", "--sync", str(x), str(y), "click", "1"],  # noqa: S607
+        subprocess.run(
+            ["xdotool", "mousemove", "--sync", str(x), str(y), "click", "1"],
             check=False,
         )
 
@@ -225,7 +243,7 @@ class _Probe:
             self._answered_at = time.monotonic()
             self.results["click_s"] = self._answered_at - self._clicked_at
 
-    def _shoot_when_due(self, now: float) -> None:  # noqa: ARG002 -- timing is read live
+    def _shoot_when_due(self) -> None:
         if "drawn_s" in self.results:
             self._shoot("drawn", self.results["drawn_s"] + SHOT_AFTER_S)
         if self.holder is not None and self._released_at is None:
@@ -242,8 +260,8 @@ class _Probe:
         self._shot_taken.add(name)
         self.shots.mkdir(parents=True, exist_ok=True)
         self._shooters.append(
-            subprocess.Popen(  # noqa: S603
-                ["import", "-window", "root", str(self.shots / f"{name}.png")],  # noqa: S607
+            subprocess.Popen(
+                ["import", "-window", "root", str(self.shots / f"{name}.png")],
             )
         )
 
@@ -265,40 +283,48 @@ class _Probe:
             self.holder.wait(timeout=READY_WAIT_S)
 
 
-def _slow_reports() -> tuple[float, float]:
-    """The ``tk.mainloop`` perf.slow reports in the sandbox spool: count, worst ms."""
+def _tk_entries() -> list[dict[str, object]]:
+    """Every ``tk.mainloop`` perf.slow report in the spool in use (sandbox or real)."""
     spool = Path(os.environ["XDG_STATE_HOME"]) / "app-errors-spool" / "book-guard.jsonl"
     if not spool.exists():
-        return 0.0, 0.0
-    slow = [
+        return []
+    return [
         json.loads(line)
         for line in spool.read_text(encoding="utf-8").splitlines()
         if '"tk.mainloop"' in line
     ]
-    worst = max((float(entry["durationMs"]) for entry in slow), default=0.0)
-    return float(len(slow)), worst
 
 
-def check(hold_s: float, *, free: bool, shots: Path | None) -> dict[str, float]:
+def check(
+    hold_s: float, *, free: bool, shots: Path | None, real_spool: bool = False
+) -> dict[str, float]:
     """Run the production lock once; return the timed results in seconds."""
-    _sandbox()
-    from book_guard import _error_report, _paths, _state  # noqa: PLC0415
-    from book_guard._lock import BookGuardLock  # noqa: PLC0415
-    from gatelock._queue import STARTUP_GRACE_SECONDS  # noqa: PLC0415
+    _sandbox(real_spool=real_spool)
+    from gatelock._queue import STARTUP_GRACE_SECONDS
 
-    # The production stall watch, writing to the sandbox spool, not the board's.
+    from book_guard import _error_report, _paths, _state
+    from book_guard._lock import BookGuardLock
+
+    # The production stall watch. Sandbox spool by default; with real_spool the
+    # reports go where the board reads them, so only this run's entries count.
+    before = len(_tk_entries())
     _error_report.install()
     paths = _paths.paths()
     snap = _state.snapshot(paths)
     if not snap.locked:
-        raise SystemExit("FAIL the sandbox snapshot is not locked; nothing to check")
+        _say("FAIL the sandbox snapshot is not locked; nothing to check")
+        raise SystemExit(1)
 
     holder = None if free else _start_holder()
     started = time.monotonic()
     gate = BookGuardLock(paths, snap, production=True)
     results: dict[str, float] = {"ctor_s": time.monotonic() - started}
     probe = _Probe(
-        gate, holder, hold_s=hold_s, shots=shots, started=started,
+        gate,
+        holder,
+        hold_s=hold_s,
+        shots=shots,
+        started=started,
         grace_s=STARTUP_GRACE_SECONDS,
     )
     probe.start()
@@ -306,18 +332,27 @@ def check(hold_s: float, *, free: bool, shots: Path | None) -> dict[str, float]:
     probe.finish()
     results.update(probe.results)
     if "drawn_s" in results:
-        results["drawn_after_grace_s"] = max(0.0, results["drawn_s"] - STARTUP_GRACE_SECONDS)
-    slow, worst = _slow_reports()
-    results["slow_tk_mainloop"] = slow
-    results["slow_max_ms"] = worst
+        results["drawn_after_grace_s"] = max(
+            0.0, results["drawn_s"] - STARTUP_GRACE_SECONDS
+        )
+    new = _tk_entries()[before:]
+    results["slow_tk_mainloop"] = float(len(new))
+    results["slow_max_ms"] = max((float(e["durationMs"]) for e in new), default=0.0)
     return results
 
 
-def _report(results: dict[str, float], *, free: bool) -> int:
+def _report(results: dict[str, float], *, free: bool, spool: str) -> int:
     failed = 0
     _say(f"INFO ctor_s={results.get('ctor_s', 0.0):.3f}s (constructor only, not gated)")
-    _say(f"INFO drawn_s={results.get('drawn_s', 0.0):.3f}s (includes the startup grace)")
-    timed = ("drawn_after_grace_s", "worst_gap_s", "free_s" if free else "grab_s", "click_s")
+    _say(
+        f"INFO drawn_s={results.get('drawn_s', 0.0):.3f}s (includes the startup grace)"
+    )
+    timed = (
+        "drawn_after_grace_s",
+        "worst_gap_s",
+        "free_s" if free else "grab_s",
+        "click_s",
+    )
     for name in timed:
         value = results.get(name)
         if value is None:
@@ -331,6 +366,7 @@ def _report(results: dict[str, float], *, free: bool) -> int:
     failed += slow != 0
     _say(
         f"{'PASS' if slow == 0 else 'FAIL'} perf.slow tk.mainloop reports={slow:.0f} "
+        f"in the {spool} spool "
         f"(worst {results.get('slow_max_ms', 0.0):.0f} ms; none allowed)"
     )
     return 1 if failed else 0
@@ -338,23 +374,36 @@ def _report(results: dict[str, float], *, free: bool) -> int:
 
 def main() -> int:
     """Parse the flags, refuse the real display, run the check, report."""
-    parser = argparse.ArgumentParser(description="Live check of the lock vs a held grab.")
+    parser = argparse.ArgumentParser(
+        description="Live check of the lock vs a held grab."
+    )
     parser.add_argument("--holder", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument(
         "--hold", type=float, default=10.0, help="seconds the other app keeps the grab"
     )
     parser.add_argument(
-        "--free", action="store_true", help="no other app: the lock takes the grab at once"
+        "--free",
+        action="store_true",
+        help="no other app: the lock takes the grab at once",
     )
-    parser.add_argument("--shots", type=Path, help="directory for root-window screenshots")
+    parser.add_argument(
+        "--shots", type=Path, help="directory for root-window screenshots"
+    )
+    parser.add_argument(
+        "--spool",
+        choices=("sandbox", "real"),
+        default="sandbox",
+        help="real: stall reports go to the board's spool (ledger stays sandboxed)",
+    )
     args = parser.parse_args()
     if args.holder:
         return holder_main()
     if os.environ.get("DISPLAY", "").split(".")[0] in {"", ":0"}:
         _say("refusing to run: DISPLAY must be a private X server, never :0")
         return 2
-    results = check(args.hold, free=args.free, shots=args.shots)
-    return _report(results, free=args.free)
+    real = args.spool == "real"
+    results = check(args.hold, free=args.free, shots=args.shots, real_spool=real)
+    return _report(results, free=args.free, spool=args.spool)
 
 
 if __name__ == "__main__":

@@ -77,6 +77,12 @@ ignore = ["D203", "D213", "COM812", "ISC001", "S603"]
 "scripts/pencil_data.py" = ["PLR2004", "RUF007", "TC003", "S310"]
 "scripts/pencil_goldens.py" = ["TRY003", "EM101", "EM102", "PERF401"]
 
+# The lock live check drives the production lock from outside: it sets the
+# sandbox env before importing book_guard (PLC0415), reads the lock's window and
+# inputs (SLF001), starts xdotool and ImageMagick from PATH (S607), and passes
+# its run settings to the probe by keyword (PLR0913).
+"scripts/verify_lock_grab.py" = ["PLC0415", "PLR0913", "S607", "SLF001"]
+
 [tool.ruff.lint.pydocstyle]
 convention = "google"
 
