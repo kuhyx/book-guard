@@ -28,7 +28,7 @@ def test_gatelock_is_installed_with_the_randr_extra() -> None:
     ]
     assert len(gatelock) == 1
     assert gatelock[0].startswith("gatelock[randr] @ git+")
-    assert gatelock[0].endswith("@gatelock-v0.16.2#subdirectory=gatelock")
+    assert gatelock[0].endswith("@gatelock-v0.16.3#subdirectory=gatelock")
 
 
 def test_installer_checks_the_xlib_import() -> None:
