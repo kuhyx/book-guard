@@ -119,7 +119,14 @@ class BookGuardLock:
         self._inputs.pop(surface.output_name, None)
 
     def on_focus_ready(self, surface: SurfaceInfo | None) -> None:
-        """Focus the summary box once the lock is mapped."""
+        """Lift the lock over the screen, then focus the summary box.
+
+        gatelock lifts its surfaces only after a prompt yield, so a lock armed
+        while the grab is free or held elsewhere stays under the backdrop and
+        paints a flat background with no widgets. Lifting here paints it at once. A system prompt is still raised above
+        the lock by gatelock after its own yield delay.
+        """
+        self._lock.surfaces.raise_all()
         widgets = self._inputs.get(surface.output_name) if surface else None
         if widgets is not None:
             widgets.summary.focus_force()

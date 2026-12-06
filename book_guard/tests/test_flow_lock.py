@@ -102,6 +102,18 @@ def test_render_shows_the_waiting_session(
     assert view.chores[0] == _pictos.Chore(_pictos.PENCIL, "10-11")
 
 
+def test_focus_ready_lifts_the_lock_before_focusing(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Free grab: gatelock never lifts the surfaces, so the lock must (perf.slow a5d4453d)."""
+    gate, seen = _arm(bg_paths, monkeypatch)
+    gate.build_surface(PARENT, _surface("DP-0", primary=True))
+    seen.events.clear()
+    gate.on_focus_ready(_surface("DP-0"))
+    assert seen.events[0] == "surfaces.raise_all"
+    assert [i.summary.focused for i in seen.inputs] == [1]
+
+
 def test_surfaces_and_focus(bg_paths: Paths, monkeypatch: pytest.MonkeyPatch) -> None:
     gate, seen = _arm(bg_paths, monkeypatch)
     gate.build_surface(PARENT, _surface("DP-0", primary=True, index=1))

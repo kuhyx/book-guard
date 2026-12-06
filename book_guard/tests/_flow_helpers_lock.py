@@ -115,9 +115,14 @@ def install_lock_fakes(monkeypatch: pytest.MonkeyPatch) -> LockFakes:
         def acquire_holder(self) -> None:
             seen.events.append("acquire")
 
+    class Surfaces:
+        def raise_all(self) -> None:
+            seen.events.append("surfaces.raise_all")
+
     class LockWindow:
         def __init__(self, _root: object, config: object, **_kw: object) -> None:
             seen.configs.append(config)
+            self.surfaces = Surfaces()
 
         def __getattr__(self, name: str) -> Callable[[], None]:
             return lambda: seen.events.append(f"window.{name}")
