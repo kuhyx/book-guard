@@ -1,0 +1,63 @@
+# Long words that the README of book-guard needs (see ~/src/utils/plain_docs).
+lang: en
+terms:
+  page:
+    forms: [page, pages]
+    means: A page holds one side of a sheet in a book.
+  credit:
+    forms: [credit, credits]
+    means: A credit row in the ledger gives you the pages of one read.
+  char:
+    forms: [char, chars]
+    means: Each char holds one sign or space of a text.
+  pencil:
+    means: You write with a pencil, and you can rub out its marks.
+  hash:
+    means: A hash turns a file into a short code that no one can guess.
+  photo:
+    forms: [photo, photos]
+    means: A photo shows one page of the book, shot with the phone.
+  summary:
+    forms: [summary, summaries]
+    means: A summary tells in your own words what the pages said.
+  paper:
+    means: A paper book has real pages that you hold in your hands.
+  ebook:
+    forms: [ebook, ebooks]
+    means: An ebook file holds the text of a book for a screen.
+  ledger:
+    means: The ledger keeps a signed row for each read that earns pages.
+  bonus:
+    forms: [bonus, bonuses]
+    means: The bonus gives you one more hour on the PC or for games.
+  grader:
+    means: The grader reads your summary and checks that it fits the pages.
+  sentence:
+    forms: [sentence, sentences]
+    means: A sentence ends its thought with a full stop.
+  balance:
+    means: The balance sums the pages that you owe or read past the goal.
+  escape:
+    forms: [escape, escapes]
+    means: An escape frees you from the lock for one day.
+  contents:
+    means: The contents page lists the parts of a book.
+  evening:
+    means: The evening mode locks the PC at night until you earn the bonus.
+  focus:
+    means: A focus day lets one big task take the place of your reads.
+  index:
+    forms: [index, indexes]
+    means: To index a book file, the PC maps its text for the grader.
+  embedding:
+    forms: [embedding, embeddings]
+    means: An embedding maps a text to a point, so close texts get close points.
+  today:
+    forms: [today, "today's"]
+    means: This term names the date on the clock right now.
+names:
+  English: Some books and some summaries use English.
+  Polish: Some books and some summaries use Polish.
+  December: December holds the last days of the year.
+  January: January holds the first days of the year.
+  February: February has 28 or 29 days.
