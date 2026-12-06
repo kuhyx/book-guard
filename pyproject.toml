@@ -3,7 +3,11 @@ name = "book-guard"
 version = "1.0.0"
 description = "Tkinter/systemd gate that locks the PC until a month's paper-book reading is on pace"
 requires-python = ">=3.14"
-# gatelock: shared lock-window/arbiter/HMAC backend (all five lockers).
+# gatelock: shared lock-window/arbiter/HMAC backend (all five lockers). The
+# [randr] extra is python-xlib: without it gatelock cannot ask X whether the
+# global grab is free, so every 200 ms retry while another client holds it
+# is Tk's blocking `grab -global` (~1 s each) and the lock freezes (perf.slow
+# tk.mainloop, 2026-12-05). With it the probe spares those calls.
 # earned-time: the shared "is this rung paid today" read (evening mode).
 # freedays: the shared free-day pool every gate consults.
 # sickdays: the shared sick-day pool (gate stands down, share dropped,
@@ -21,10 +25,10 @@ requires-python = ">=3.14"
 # numpy: the index vectors (_bookindex, _ebook_map); direct, since fastembed
 # no longer brings it on 3.15.
 dependencies = [
-    "gatelock @ git+https://github.com/kuhyx/utils@gatelock-v0.16.2#subdirectory=gatelock",
+    "gatelock[randr] @ git+https://github.com/kuhyx/utils@gatelock-v0.16.3#subdirectory=gatelock",
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.24.0#subdirectory=earned_time",
-    "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.4#subdirectory=freedays",
-    "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.10#subdirectory=sickdays",
+    "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.5#subdirectory=freedays",
+    "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.11#subdirectory=sickdays",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
     "fastembed==0.9.1; python_version < '3.15'",
     "mobi==0.4.1",
@@ -72,6 +76,12 @@ ignore = ["D203", "D213", "COM812", "ISC001", "S603"]
 "scripts/train_pencil.py" = ["E501", "EXE001", "PLR2004", "RUF007", "C416"]
 "scripts/pencil_data.py" = ["PLR2004", "RUF007", "TC003", "S310"]
 "scripts/pencil_goldens.py" = ["TRY003", "EM101", "EM102", "PERF401"]
+
+# The lock live check drives the production lock from outside: it sets the
+# sandbox env before importing book_guard (PLC0415), reads the lock's window and
+# inputs (SLF001), starts xdotool and ImageMagick from PATH (S607), and passes
+# its run settings to the probe by keyword (PLR0913).
+"scripts/verify_lock_grab.py" = ["PLC0415", "PLR0913", "S607", "SLF001"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"

@@ -80,7 +80,9 @@ install_local_models() {
 
 verify_runtime() {
     log "verifying imports with $SYSTEM_PYTHON"
-    "$SYSTEM_PYTHON" -c "import book_guard, gatelock, freedays, sickdays, focus_project, PIL, fastembed; print('imports OK')" \
+    # Xlib: gatelock's grab probe (python-xlib, the [randr] extra). Missing,
+    # the lock freezes on every grab retry while another app holds the grab.
+    "$SYSTEM_PYTHON" -c "import book_guard, gatelock, freedays, sickdays, focus_project, PIL, fastembed, Xlib.display; print('imports OK')" \
         || fail "a runtime dependency is missing from the system python"
     [[ -x "$CLAUDE_BIN" ]] || fail "no claude CLI at $CLAUDE_BIN (vision + grading need it)"
     [[ -r "$HMAC_KEY" ]] || fail "$HMAC_KEY unreadable -- the ledger cannot be signed"
