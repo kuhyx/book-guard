@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:book_guard_app/main.dart' as entry;
 import 'package:book_guard_app/src/app.dart';
 import 'package:book_guard_app/src/screens/settings_screen.dart';
@@ -12,7 +14,7 @@ void main() {
     tester,
   ) async {
     FlutterSecureStorage.setMockInitialValues({});
-    entry.main();
+    unawaited(entry.main());
     await settle(tester);
     // Tests run on the VM, so this is the phone build (kIsWeb is false).
     expect(

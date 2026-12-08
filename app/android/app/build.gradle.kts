@@ -65,7 +65,8 @@ val fetchTessdataFull = fetchModel(
 
 android {
     namespace = "com.kuhy.book_guard_app"
-    compileSdk = flutter.compileSdkVersion
+    // permission_handler_android (the /sdcard backup) needs 37.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {

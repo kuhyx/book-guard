@@ -41,6 +41,9 @@ dependencies:
   path: 1.9.1
   # The offline outbox and the error log live in the app's own folders.
   path_provider: 2.1.6
+  # "All files access", so the backup in /sdcard/BookGuard can be written and
+  # read back after an uninstall (backup_mirror_io.dart).
+  permission_handler: 13.1.1
 
 dev_dependencies:
   flutter_launcher_icons: 0.14.4

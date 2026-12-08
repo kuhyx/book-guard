@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:book_guard_app/src/backup_mirror.dart';
+import 'package:book_guard_app/src/backup_store.dart';
 import 'package:book_guard_app/src/local_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
@@ -9,7 +11,13 @@ import 'package:path_provider/path_provider.dart';
 Future<LocalStore> createLocalStore() async {
   try {
     final base = await getApplicationSupportDirectory();
-    return FileStore(Directory('${base.path}/store'));
+    final store = FileStore(Directory('${base.path}/store'));
+    // A reinstall finds its state back from the BookGuard folder on shared storage.
+    final mirror = await openBackupMirror();
+    if (mirror == null) return store;
+    final mirrored = MirroredStore(store, mirror);
+    await mirrored.restore();
+    return mirrored;
   } on Exception catch (error) {
     // No platform folder (a host test): keep working, in memory.
     debugPrint('book-guard: no app folder ($error); store kept in memory');
