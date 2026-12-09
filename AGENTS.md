@@ -39,6 +39,13 @@ Read README.md first. These are the invariants that are easy to break.
   `scripts/build_apk.sh aot|aot-debug` then `apk|apk-debug` (with
   `native`/`native-debug` between them after a dependency change), each call
   under 60 s. The script calls plain `gradlew` with a shared `PROPS` array (never `flutter build apk`), keeping the AOT task up-to-date.
+- Never run a bare `flutter test` (or `flutter test -j 1`) over the whole
+  `app/test` tree: the suite is ~800 tests in ~115 files, each file costs
+  ~1.3 s to load, and one process holds a build slot for over 2 min (measured
+  2026-12-09: 137 s at `-j 1`; no single slow test, so it cannot be tuned
+  under 60 s). Use `scripts/app_test_all.sh` (6 slices, whole suite 41 s, each
+  slice holds the slot ~7 s), or `scripts/app_test_all.sh K/6` for one slice, or
+  name a few test files. Pinned by `test_scripts_app_test_all.py`.
 
 ## Invariants
 

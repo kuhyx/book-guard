@@ -71,3 +71,9 @@ def test_the_whole_suite_runs_as_small_slices_each_file_once(
 def test_one_slice_runs_alone(run_script: Run, tmp_path: Path) -> None:
     whole = _runs(run_script, tmp_path / "a")
     assert _runs(run_script, tmp_path / "b", f"2/{len(whole)}") == [whole[1]]
+
+
+def test_agents_forbid_a_bare_whole_suite_flutter_test() -> None:
+    text = (_REPO / "AGENTS.md").read_text(encoding="utf-8")
+    assert "Never run a bare `flutter test`" in text
+    assert "scripts/app_test_all.sh" in text
