@@ -43,6 +43,9 @@ Nothing here is stored. Every run re-derives, from the credits alone:
   Reading on it still earns the bonus at the requirement the day would have
   had (:attr:`Ask.bonus_at`).
 * **eased day** (:mod:`book_guard._ease`): pages off its share, owed by the days left.
+* **bank** (from :data:`BANK_DATE`): pages read past a day's number pay the
+  next days' numbers in order, a whole day before the one after; carried
+  credit opens the bank of a month that starts on or after it.
 """
 
 from __future__ import annotations
@@ -56,6 +59,7 @@ from typing import TYPE_CHECKING
 from book_guard._ask import Ask, today_ask
 from book_guard._books import all_books
 from book_guard._constants import (
+    BANK_DATE,
     DAILY_PASS_PAGES,
     MONTHLY_GOAL_START,
     MONTHLY_PAGES,
@@ -197,7 +201,8 @@ def _plan(
     )
     switch = QUOTA_SWITCH_DATE if _next_month(first) > QUOTA_SWITCH_DATE else None
     resplit = RESPLIT_DATE if _next_month(first) > RESPLIT_DATE else None
-    return plan_month(month, until, switch, resplit), month, finished, base
+    bank = BANK_DATE if _next_month(first) > BANK_DATE else None
+    return plan_month(month, until, switch, resplit, bank), month, finished, base
 
 
 def _balance(ledger: Ledger, cal: _Calendar, current: date) -> int:

@@ -26,7 +26,7 @@ from scripts import pace_goldens
 
 Out = pytest.CaptureFixture[str]
 TODAY_D = date(2026, 10, 15)  # a Thursday
-FIXTURE = Path(__file__).resolve().parents[2] / "app/test/fixtures/pace_goldens.json"
+FIXTURE = Path(__file__).resolve().parents[2] / "app/test/fixtures/pace_goldens"
 
 
 def _ledger(pages: dict[date, int]) -> Ledger:
@@ -135,12 +135,20 @@ def test_pace_inputs_carry_credits_rules_and_free_days() -> None:
 
 def test_pace_goldens_are_current(tmp_path: Path, capsys: Out) -> None:
     """A stale fixture fails: rerun python -m scripts.pace_goldens after a plan change."""
-    fresh = tmp_path / "goldens.json"
+    fresh = tmp_path / "goldens"
+    (fresh).mkdir()
+    (fresh / "gone.json").write_text("{}", encoding="utf-8")
     assert pace_goldens.main([str(fresh)]) == 0
     capsys.readouterr()
-    assert json.loads(fresh.read_text(encoding="utf-8")) == json.loads(
-        FIXTURE.read_text(encoding="utf-8")
-    ), (
-        "app/test/fixtures/pace_goldens.json is stale: rerun python -m scripts.pace_goldens"
+    names = sorted(p.name for p in fresh.iterdir())
+    assert names == sorted(p.name for p in FIXTURE.iterdir()), (
+        "app/test/fixtures/pace_goldens/ is stale: rerun python -m scripts.pace_goldens"
     )
-    assert fresh.read_bytes() == FIXTURE.read_bytes()
+    for name in names:
+        made, kept = fresh / name, FIXTURE / name
+        assert json.loads(made.read_text(encoding="utf-8")) == json.loads(
+            kept.read_text(encoding="utf-8")
+        ), f"{name} is stale: rerun python -m scripts.pace_goldens"
+        assert made.read_bytes() == kept.read_bytes()
+        # Every file stays small enough to read whole.
+        assert len(made.read_bytes()) <= 15000, name

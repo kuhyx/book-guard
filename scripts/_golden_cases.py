@@ -233,4 +233,43 @@ def cases() -> list[Case]:
             },
             note="floors at 0; a sick day's bonus is eased; before the resplit: none",
         ),
+        Case(
+            "bank-big-surplus",
+            date(2026, 12, 10),
+            date(2026, 12, 1),
+            date(2026, 12, 31),
+            {
+                **_reading(date(2026, 10, 2), date(2026, 12, 9), 25, 45, 12),
+                date(2026, 12, 10): 260,
+            },
+            note="read far past today's number: the next days ask 0, in order",
+        ),
+        Case(
+            "bank-sick-debt-eased",
+            date(2026, 12, 14),
+            date(2026, 12, 8),
+            date(2026, 12, 22),
+            {
+                **_reading(date(2026, 10, 2), date(2026, 12, 10), 25, 45, 13),
+                date(2026, 12, 11): 120,
+                date(2026, 12, 12): 15,
+                date(2026, 12, 14): 10,
+            },
+            sick=frozenset({date(2026, 12, 12)}),
+            eased={date(2026, 12, 14): 5},
+            sim=Simulation(date(2026, 12, 15), 80),
+            note="the bank passes a sick day, empties on Sunday; a debt is still spread",
+        ),
+        Case(
+            "bank-opens-january",
+            date(2027, 1, 4),
+            date(2026, 12, 28),
+            date(2027, 1, 20),
+            {
+                **_reading(date(2026, 10, 2), date(2026, 11, 30), 35, 50, 14),
+                **_reading(date(2026, 12, 1), date(2026, 12, 31), 40, 60, 15),
+                date(2027, 1, 2): 12,
+            },
+            note="December read ahead: January's first days ask 0",
+        ),
     ]

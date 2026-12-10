@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 from datetime import date
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -27,7 +26,6 @@ if TYPE_CHECKING:
 
 Out = pytest.CaptureFixture[str]
 TODAY_D = date(2026, 10, 15)  # a Thursday
-FIXTURE = Path(__file__).resolve().parents[2] / "app/test/fixtures/pace_goldens.json"
 
 
 def _ledger(pages: dict[date, int]) -> Ledger:

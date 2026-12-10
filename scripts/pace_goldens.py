@@ -10,7 +10,9 @@ writes every day's numbers, so a Dart test can demand identical answers.
 
     python3 -m scripts.pace_goldens [OUT]   # from the repo root
 
-Default OUT: ``app/test/fixtures/pace_goldens.json``. Deterministic: rerun
+Default OUT: ``app/test/fixtures/pace_goldens/``: ``index.json`` (the rules
+and the case names in order) and one ``<name>.json`` per case, one day per
+line, so every file stays small enough to read whole. Deterministic: rerun
 after any change to the plan and commit the diff with it. Run it as a module:
 as a file it imports whichever ``book_guard`` the venv installed, not this tree's.
 """
@@ -30,7 +32,7 @@ from scripts._golden_cases import Case, cases, span
 if TYPE_CHECKING:
     from datetime import date
 
-_OUT = Path(__file__).resolve().parent.parent / "app/test/fixtures/pace_goldens.json"
+_OUT = Path(__file__).resolve().parent.parent / "app/test/fixtures/pace_goldens"
 
 
 def _ledger(pages: dict[date, int], eased: dict[date, int]) -> Ledger:
@@ -68,14 +70,34 @@ def _run(case: Case) -> dict[str, Any]:
     }
 
 
+def _case_text(case: dict[str, Any]) -> str:
+    """One case as JSON: the header fields indented, then one day per line."""
+    head = {k: v for k, v in case.items() if k != "days"}
+    fields = [
+        f" {json.dumps(k)}: " + json.dumps(v, indent=1).replace("\n", "\n ")
+        for k, v in head.items()
+    ]
+    days = ",\n".join(f"  {json.dumps(d, separators=(',', ':'))}" for d in case["days"])
+    return "{\n" + ",\n".join([*fields, f' "days": [\n{days}\n ]']) + "\n}\n"
+
+
 def main(argv: list[str]) -> int:
-    """Write the fixture file; print a one-line summary per case."""
+    """Write the fixture folder; print a one-line summary per case."""
     out = Path(argv[0]) if argv else _OUT
     found = [_run(c) for c in cases()]
-    doc = {"generated_by": "scripts/pace_goldens.py", "rules": rules(), "cases": found}
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
+    out.mkdir(parents=True, exist_ok=True)
+    for stale in out.glob("*.json"):
+        stale.unlink()
+    index = {
+        "generated_by": "scripts/pace_goldens.py",
+        "rules": rules(),
+        "cases": [case["name"] for case in found],
+    }
+    (out / "index.json").write_text(
+        json.dumps(index, indent=1) + "\n", encoding="utf-8"
+    )
     for case in found:
+        (out / f"{case['name']}.json").write_text(_case_text(case), encoding="utf-8")
         sys.stdout.write(f"{case['name']}: {len(case['days'])} days\n")
     return 0
 

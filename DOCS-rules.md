@@ -41,10 +41,22 @@
 
 ### The next dawn takes in what you read
 
-- If you read more or less, the next dawn's split takes it in.
-- The PC spreads that change on each later day, by weight.
+- If you read less, the next dawn's split takes it in.
+- The PC spreads what you owe on each later day, by weight.
 - `Sat` and `Sun` take their share too, up to 60.
 - The year's balance takes what no day can hold.
+
+### Spare pages pay the next days first
+
+- From 2026-12-10, the PC keeps the pages you read past a day's count.
+- They pay the next day's count first.
+- If they pay all of it, that day asks 0 pages.
+- The rest pays the day after that, and so on.
+- So one long read clears a few days in a row.
+- Each sick day and each free day has a count of 0.
+- So the spare pages skip them.
+- From January 2027, spare pages from past months pay a month's first days too.
+- Up to 2026-12-09, the PC spread spare pages on each later day, by weight.
 
 ### These rules set the lock
 

@@ -55,9 +55,20 @@ void main() {
       expect(PlanRules.fromJson(broken), isNull);
     });
 
+    test('the bank defaults to the constant, a sent one wins', () {
+      expect(rules().bank, utcDay(2026, 12, 10));
+      final older = rulesJson()..remove('bank');
+      expect(PlanRules.fromJson(older)?.bank, defaultBank);
+      final sent = {...rulesJson(), 'bank': '2027-01-01'};
+      expect(PlanRules.fromJson(sent)?.bank, utcDay(2027, 1, 1));
+      final broken = {...rulesJson(), 'bank': 'oops'};
+      expect(PlanRules.fromJson(broken), isNull);
+    });
+
     test('anything missing or mistyped is null', () {
-      // An older PC sends no resplit: that one falls back to the default.
-      for (final key in rulesJson().keys.where((k) => k != 'resplit')) {
+      // An older PC sends no resplit nor bank: those fall back to defaults.
+      const optional = {'resplit', 'bank'};
+      for (final key in rulesJson().keys.where((k) => !optional.contains(k))) {
         final missing = rulesJson()..remove(key);
         expect(PlanRules.fromJson(missing), isNull, reason: 'no $key');
       }

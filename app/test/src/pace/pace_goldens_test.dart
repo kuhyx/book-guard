@@ -4,16 +4,18 @@ import 'dart:io';
 import 'package:book_guard_app/src/pace/day_views.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Every day of every case in `pace_goldens.json` (written by the Python
-/// plan, `scripts/pace_goldens.py`) must come out of the Dart port equal.
+/// Every day of every case in `pace_goldens/` (written by the Python plan,
+/// `scripts/pace_goldens.py`: `index.json` names the cases, one file each)
+/// must come out of the Dart port equal.
 void main() {
-  final doc = jsonDecode(
-    File('test/fixtures/pace_goldens.json').readAsStringSync(),
+  Map<String, dynamic> read(String name) => jsonDecode(
+    File('test/fixtures/pace_goldens/$name.json').readAsStringSync(),
   ) as Map<String, dynamic>;
-  final rules = doc['rules'] as Map<String, dynamic>;
+  final index = read('index');
+  final rules = index['rules'] as Map<String, dynamic>;
 
-  for (final raw in doc['cases'] as List) {
-    final kase = raw as Map<String, dynamic>;
+  for (final name in index['cases'] as List) {
+    final kase = read('$name');
     test('${kase['name']}: every day matches the Python', () {
       final inputs = PaceInputs.fromJson({
         'today': kase['today'],

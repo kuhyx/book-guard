@@ -1,0 +1,54 @@
+{
+ "generated_by": "scripts/pace_goldens.py",
+ "rules": {
+  "pace_start": "2026-10-02",
+  "monthly_goal_start": "2026-10-01",
+  "monthly_pages": 1000,
+  "quota_switch": "2026-10-12",
+  "resplit": "2026-10-18",
+  "bank": "2026-12-10",
+  "workday_pages": 20,
+  "offday_pages": 40,
+  "workdays": [
+   1,
+   2,
+   3
+  ],
+  "midweek_days": [
+   1,
+   2,
+   3
+  ],
+  "weekend_days": [
+   5,
+   6
+  ],
+  "midweek_weight": 15,
+  "edge_weight": 30,
+  "weekend_weight": 50,
+  "weekend_cap": 60
+ },
+ "cases": [
+  "october-switch-debt",
+  "october-surplus",
+  "november-free-days",
+  "december-to-january",
+  "february-weekend-cap",
+  "simulate-minus-weekend",
+  "simulate-minus-tomorrow",
+  "simulate-plus-today",
+  "simulate-minus-debt",
+  "simulate-plus-weekend",
+  "sick-weekday-and-weekend",
+  "sick-weekend-with-debt",
+  "sick-last-month",
+  "sick-before-the-resplit",
+  "sick-to-month-end",
+  "eased-today",
+  "eased-past-day-and-month-end",
+  "eased-past-the-share-and-sick",
+  "bank-big-surplus",
+  "bank-sick-debt-eased",
+  "bank-opens-january"
+ ]
+}

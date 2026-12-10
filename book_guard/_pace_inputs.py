@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any, Final
 import freedays
 
 from book_guard._constants import (
+    BANK_DATE,
     EDGE_WEIGHT,
     MIDWEEK_WEIGHT,
     MONTHLY_GOAL_START,
@@ -67,6 +68,7 @@ def rules() -> dict[str, Any]:
         "monthly_pages": MONTHLY_PAGES,
         "quota_switch": QUOTA_SWITCH_DATE.isoformat(),
         "resplit": RESPLIT_DATE.isoformat(),
+        "bank": BANK_DATE.isoformat(),
         "workday_pages": WORKDAY_PAGES,
         "offday_pages": OFFDAY_PAGES,
         "workdays": sorted(freedays.WORKDAYS),

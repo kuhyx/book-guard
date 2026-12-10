@@ -45,6 +45,9 @@ List<DateTime> monthDays(DateTime first) =>
 /// `_constants.RESPLIT_DATE`, for a PC whose rules do not send `resplit`.
 final DateTime defaultResplit = utcDay(2026, 10, 18);
 
+/// `_constants.BANK_DATE`, for a PC whose rules do not send `bank`.
+final DateTime defaultBank = utcDay(2026, 12, 10);
+
 /// The plan's constants.
 class PlanRules {
   /// Creates the rules.
@@ -54,6 +57,7 @@ class PlanRules {
     required this.monthlyPages,
     required this.quotaSwitch,
     required this.resplit,
+    required this.bank,
     required this.workdayPages,
     required this.offdayPages,
     required this.workdays,
@@ -102,7 +106,8 @@ class PlanRules {
         ? day('resplit')
         : defaultResplit;
     if (paceStart == null || goal == null || change == null) return null;
-    if (resplit == null) return null;
+    final bank = json.containsKey('bank') ? day('bank') : defaultBank;
+    if (resplit == null || bank == null) return null;
     if (work == null || mid == null || end == null || numbers.contains(null)) {
       return null;
     }
@@ -115,6 +120,7 @@ class PlanRules {
       monthlyPages: monthly,
       quotaSwitch: change,
       resplit: resplit,
+      bank: bank,
       workdayPages: workday,
       offdayPages: offday,
       workdays: work,
@@ -142,6 +148,10 @@ class PlanRules {
   /// The first morning re-split: from it each morning splits what is left
   /// of the month over the days left, and that share is the day's number.
   final DateTime resplit;
+
+  /// The first day whose pages read past its number are banked: they pay
+  /// the next days' numbers in order, a whole day before the one after.
+  final DateTime bank;
 
   /// Before the switch: a workday's weight.
   final int workdayPages;

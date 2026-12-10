@@ -9,7 +9,7 @@ import 'package:book_guard_app/src/pace/month_plan.dart';
 import 'package:book_guard_app/src/pace/rational.dart';
 import 'package:book_guard_app/src/pace/rules.dart';
 
-/// Where a day's month stands (the numbers `pace_goldens.json` holds).
+/// Where a day's month stands (the numbers `pace_goldens/` holds).
 class DayPace {
   /// Creates a position.
   const new({
@@ -100,12 +100,14 @@ int _share(int balance, int months) {
   );
   final useSwitch = nextMonth(first).isAfter(rules.quotaSwitch);
   final useResplit = nextMonth(first).isAfter(rules.resplit);
+  final useBank = nextMonth(first).isAfter(rules.bank);
   final plan = planMonth(
     month,
     until,
     rules,
     useSwitch: useSwitch,
     useResplit: useResplit,
+    useBank: useBank,
   );
   return (plan, month, base);
 }

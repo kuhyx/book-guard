@@ -133,18 +133,20 @@ Rational _walk(
 
 /// Walk [m] through [until] (inclusive), moving every surplus; [useSwitch]
 /// applies the rules' switch (false: old rules only), [useResplit] their
-/// morning re-split.
+/// morning re-split, [useBank] their bank of pages read ahead.
 MonthPlan planMonth(
   MonthInput m,
   DateTime until,
   PlanRules rules, {
   required bool useSwitch,
   bool useResplit = false,
+  bool useBank = false,
 }) {
   final resplit = rules.resplit;
+  final bank = useBank ? rules.bank : null;
   if (useResplit && !resplit.isAfter(m.days.first)) {
     final plan = MonthPlan({});
-    resplitMornings(plan, m, rules, m.days.first, until);
+    resplitMornings(plan, m, rules, m.days.first, until, bank: bank);
     return plan;
   }
   final known = m.days
@@ -176,7 +178,7 @@ MonthPlan planMonth(
     if (quota != null) plan.excused[d] = quota;
   }
   if (useResplit && m.days.contains(resplit) && !resplit.isAfter(until)) {
-    resplitMornings(plan, m, rules, resplit, until);
+    resplitMornings(plan, m, rules, resplit, until, bank: bank);
   }
   return plan;
 }

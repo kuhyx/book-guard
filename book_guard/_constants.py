@@ -36,6 +36,15 @@ Today's share is today's requirement: reading it is on pace, opens the lock
 and earns the hour. The lock goes on only for a day whose yesterday missed
 its requirement; the 20-page pass and the weekend-only debt are gone."""
 
+BANK_DATE: Final = date(2026, 12, 10)
+"""From this day (a Thursday) pages read past a day's number go into a bank
+instead of being spread over the month: each morning the bank pays that
+day's share first, and only what the bank cannot cover is asked. A bank
+bigger than the day's share asks 0 and the rest moves on to the next day,
+and so on. Debt is still re-split over the days left. From the first month
+that starts on or after this day, credit carried in from earlier months
+starts the bank too. Days before it keep the even re-split."""
+
 CHECK_DROP_DATE: Final = date(2026, 11, 27)
 """From this day no check page is asked for: a stop opens the summary at once.
 

@@ -20,7 +20,9 @@ switch on -- the line at the switch is the old line exactly.
 From :data:`RESPLIT_DATE` there are no moves: every morning re-splits what
 is left of the target by the same weights over the days left
 (:mod:`book_guard._resplit`), so a surplus lowers and a debt raises every
-later day alike, and the morning's own share is the day's one number.
+later day alike, and the morning's own share is the day's one number. From
+:data:`BANK_DATE` a surplus is banked instead: it pays the next days' shares
+in order, a whole day before the one after.
 
 A **sick day** (``sickdays``, one that does not keep ``book``) asks nothing.
 Under the rules before the resplit it kept its place and its weight in the
@@ -181,16 +183,18 @@ def plan_month(
     until: date,
     switch: date | None = None,
     resplit: date | None = None,
+    bank: date | None = None,
 ) -> MonthPlan:
     """Walk ``month`` through ``until`` (inclusive), moving every surplus.
 
     ``until`` is the last day whose reading is known: today, or month end.
     ``switch`` is the first day of the weekday rules, ``resplit`` the first
-    day of the morning re-split (``None``: not in force for this month).
+    day of the morning re-split, ``bank`` the first day whose surplus is
+    banked for the next days (``None``: not in force for this month).
     """
     if resplit is not None and resplit <= month.days[0]:
         plan = MonthPlan({})
-        resplit_mornings(plan, month, month.days[0], until)
+        resplit_mornings(plan, month, month.days[0], until, bank)
         return plan
     known = [d for d in month.days if d <= until and (resplit is None or d < resplit)]
     if switch is not None and switch <= month.days[0]:
@@ -207,7 +211,7 @@ def plan_month(
     plan.leftover += max(ahead, Fraction(0))
     plan.excused = {d: plan.quotas.pop(d) for d in month.sick if d in plan.quotas}
     if resplit is not None and resplit in month.days and resplit <= until:
-        resplit_mornings(plan, month, resplit, until)
+        resplit_mornings(plan, month, resplit, until, bank)
     return plan
 
 

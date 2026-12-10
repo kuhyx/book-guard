@@ -5,8 +5,9 @@ import 'package:book_guard_app/src/pace/day_views.dart';
 
 /// The plan's constants as the PC sends them (the goldens' `rules`).
 Map<String, dynamic> rulesJson() =>
-    (jsonDecode(File('test/fixtures/pace_goldens.json').readAsStringSync())
-            as Map<String, dynamic>)['rules']
+    (jsonDecode(
+          File('test/fixtures/pace_goldens/index.json').readAsStringSync(),
+        ) as Map<String, dynamic>)['rules']
         as Map<String, dynamic>;
 
 /// The golden constants, parsed, with [overrides] on top of the JSON.

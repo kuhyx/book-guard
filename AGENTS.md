@@ -4,49 +4,15 @@ Read README.md first. These are the invariants that are easy to break.
 
 ## Workflow
 
-- Run the program before the tests: `BOOK_GUARD_ROOT=.demo python3 -m book_guard ...`
-  is a full sandbox (its own ledger, photo cache and Reading folder); the
-  real tree is `~/.local/share/book_guard` + `~/data/cloud/Reading`.
-  `scripts/demo_photos.py` renders page photos with EXIF times from an epub
-  (`--check` renders the check photo an old app sent; none is asked for);
-  `process --now` (sandbox only) fakes the upload-check clock.
-- Tests: `scripts/setup_dev.sh` once, then `.venv/bin/python -m pytest`
-  (100% branch coverage is enforced). `book_guard/tests/conftest.py` makes
-  every test hermetic -- extend it, never bypass it, when adding a path, a
-  network call or a subprocess.
-- `scripts/grader_suite.py [MODEL]` is the adversarial check of the local
-  page reader and the grader on a real model (needs the sandbox demo
-  session). Re-run it after touching `_quiz.py`, `_anchor.py` or the prompts.
-- `scripts/page_truth.py` runs the page reader on real labelled photos
-  (`~/data/book-guard_binaries/page_truth/manifest.json`) and exits 1 on a
-  wrong number. Re-run after touching `_ocr.py`, `_pagenum.py` or
-  `_reader.py`. The same manifest drives the app's on-device check:
-  `adb push` it to `/sdcard/Android/data/com.kuhy.book_guard_app/files/page_truth/`,
-  `touch .../run` (chmod 666), launch the app, read `page_truth {...}` lines
-  from logcat (the app's own files are not adb-readable).
-- A stored photo of any age (a stale start, say) is staged the same way:
-  `adb push` the JPEG and a `manifest.json` (`[{file, label, taken_at}]`) to
-  `.../files/stage_capture/`, then launch the app; it keeps each as a camera
-  capture with that time and empties the folder (`capture_stage.dart`).
-- `python -m scripts.pace_goldens` writes `app/test/fixtures/pace_goldens.json`,
-  the answers the app's Dart port of the plan must match. Re-run it after
-  touching `_quotas.py`, `_plan.py`, `_pace*.py` or `_ask.py`, and commit
-  the fixture with the change (`test_pace_goldens_are_current` fails on a
-  stale one).
-- Heavy commands run under `~/.claude/scripts/capped.sh`; indexing a book
-  needs `CAP_MEM=4G`.
-- Never run a bare `flutter build apk` (release or debug); use
-  `scripts/build_apk.sh aot|aot-debug` then `apk|apk-debug` (with
-  `native`/`native-debug` between them after a dependency change), each call
-  under 60 s. The script calls plain `gradlew` with a shared `PROPS` array (never `flutter build apk`), keeping the AOT task up-to-date.
-- Never run a bare `flutter test` (or `flutter test -j 1`) over the whole
-  `app/test` tree: the suite is ~800 tests in ~115 files, each file costs
-  ~1.3 s to load, and one process holds a build slot for over 2 min (measured
-  2026-12-09: 137 s at `-j 1`; no single slow test, so it cannot be tuned
-  under 60 s). Use `scripts/app_test_all.sh` (6 slices, whole suite 41 s, each
-  slice holds the slot ~7 s), or `scripts/app_test_all.sh K/6` for one slice, or
-  name a few test files. Pinned by `test_scripts_app_test_all.py`.
+Full notes, read before a run, a device check, a build or a golden:
+`CLAUDE-workflow.md`. The rules most often broken:
 
+- Run the program before the tests, in the sandbox (`BOOK_GUARD_ROOT=.demo`).
+  `book_guard/tests/conftest.py` keeps tests hermetic: extend it, never bypass it.
+- After touching `_quotas.py`, `_plan.py`, `_resplit.py`, `_pace*.py` or
+  `_ask.py`: `python -m scripts.pace_goldens`, commit the fixture with it.
+- Never run a bare `flutter test` on the whole tree, nor a bare `flutter
+  build apk`: use `scripts/app_test_all.sh` and `scripts/build_apk.sh`.
 ## Invariants
 
 - **The phone's number is the only page number.** No LLM reads page
@@ -73,17 +39,8 @@ Read README.md first. These are the invariants that are easy to break.
   number that differs from it travels as `ocr_page` (review screen and
   `type_page` alike), so a changed pre-fill is a page-truth row.
   The one model allowed is the small local digit network for a *pencilled*
-  number (`_pencil*.py`, weights `app/assets/pencil_digits.bin`, Dart port
-  `app/lib/src/pencil_*.dart`, goldens `pencil_goldens.json`): no LLM, no
-  network, never auto-accepted -- its answer only pre-fills the keypad the
-  user confirms with one tap. It runs even when Tesseract found a number,
-  and a Tesseract hit it contradicts is dropped (a pencilled 237 once came
-  back a one-tap 234; `PageScan.withPencil`). The phone runs it; the inbox no longer does
-  (a record's `pencil_page` stays in the cache and `state.json` for old
-  rows). Doubt is `None`, not a guess. After touching it re-run
-  `scripts/page_truth.py` (rows with a `pencil` key; run a slice at a time:
-  `... page_truth.py DIR 18:24`) and `python3 -m scripts.pencil_goldens`;
-  retraining is `scripts/train_pencil.py` (chunks under 60 s).
+  number (`_pencil*.py`): no LLM, no network, never auto-accepted -- it only
+  pre-fills the keypad (details: `CLAUDE-workflow.md`).
 - **One session at a time** (`app/lib/src/next_step.dart`): the Read tab
   offers exactly one step -- the stop while reading, else the oldest
   unfinished session's summary, else the start -- never a new start while
@@ -143,9 +100,11 @@ Read README.md first. These are the invariants that are easy to break.
   30, Sat/Sun 50, weekends capped at 60. From `RESPLIT_DATE` (2026-10-18)
   **one number a day**: each morning re-splits what is left of the month by
   weight over the days left (`_resplit_mornings`); today's share is the
-  requirement, the lock and the bonus alike. Days before it replay the old
-  rules exactly (surplus off Mon-Fri, debt onto weekends, the 20-page pass)
-  -- never re-split the days before a switch.
+  requirement, the lock and the bonus alike. From `BANK_DATE` (2026-12-10)
+  a surplus is **banked**, not spread (`_resplit._draw`): it pays the next
+  days' shares in order, a covered day asks 0; debt still re-splits; a month
+  starting after it opens its bank with the carried credit. Days before a
+  switch replay their old rules exactly -- never re-split them.
 - **Both ends of a paper session count** (`_sessions.Session.pages` =
   stop - start + 1; a stop on the start page is 1 page, unless it comes under
   50 s after the start: then it is the start retaken). The old check page:

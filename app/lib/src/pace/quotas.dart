@@ -1,6 +1,6 @@
 /// Port of `book_guard/_quotas.py`: the split, the weekend cap, the moves.
 ///
-/// Keep it line-for-line with the Python; `test/fixtures/pace_goldens.json`
+/// Keep it line-for-line with the Python; `test/fixtures/pace_goldens/`
 /// (from `scripts/pace_goldens.py`) is the judge.
 library;
 
