@@ -29,7 +29,7 @@ dependencies = [
     "earned-time @ git+https://github.com/kuhyx/utils@earned-time-v0.25.0#subdirectory=earned_time",
     "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.5#subdirectory=freedays",
     "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.11#subdirectory=sickdays",
-    "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.1#subdirectory=focus_project",
+    "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.2#subdirectory=focus_project",
     "fastembed==0.9.1; python_version < '3.15'",
     "mobi==0.4.1",
     "numpy==2.5.5",
