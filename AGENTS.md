@@ -217,8 +217,9 @@ Python gate at the root (`book_guard/`, venv from `scripts/setup_dev.sh`) plus
 the Flutter client in `app/`. The gate runs as a live systemd daemon from this
 tree: never restart it from a test run.
 
-- run: `BOOK_GUARD_ROOT=.demo .venv/bin/python -m book_guard --help` | sandbox CLI; the daemon is the systemd units (`install.sh`)
-- test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/app_test_all.sh` | app suite in slices; one slice per call: `scripts/app_test_all.sh 1/6` .. `6/6`
+- run: `BOOK_GUARD_ROOT=.demo .venv/bin/python -m book_guard --help` | sandbox CLI
+- test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/app_test_all.sh` | one app slice per call: `scripts/app_test_all.sh K/6`
+- gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
