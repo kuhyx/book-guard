@@ -55,6 +55,7 @@ class PlanRules {
     required this.paceStart,
     required this.monthlyGoalStart,
     required this.monthlyPages,
+    this.monthlyGoals = const {},
     required this.quotaSwitch,
     required this.resplit,
     required this.bank,
@@ -114,10 +115,20 @@ class PlanRules {
     final [monthly, workday, offday, midW, edgeW, endW, cap] = [
       for (final n in numbers) n!,
     ];
+    // Optional: older rules have no goals; an entry that is not an int is
+    // skipped.
+    final goalsJson = json['monthly_goals'];
+    final goals = <String, int>{
+      if (goalsJson is Map)
+        for (final e in goalsJson.entries)
+          if (e.key is String && e.value is int)
+            e.key as String: e.value as int,
+    };
     return PlanRules(
       paceStart: paceStart,
       monthlyGoalStart: goal,
       monthlyPages: monthly,
+      monthlyGoals: goals,
       quotaSwitch: change,
       resplit: resplit,
       bank: bank,
@@ -139,8 +150,18 @@ class PlanRules {
   /// The first month at [monthlyPages].
   final DateTime monthlyGoalStart;
 
-  /// Each month's goal before the year's carry.
+  /// Each month's goal before the year's carry, unless [monthlyGoals] names it.
   final int monthlyPages;
+
+  /// The goals of the months that differ from [monthlyPages]: `yyyy-MM` to
+  /// pages (the pool months, `pace_inputs.rules.monthly_goals`).
+  final Map<String, int> monthlyGoals;
+
+  /// [month]'s goal before the year's carry: its entry in [monthlyGoals],
+  /// else [monthlyPages].
+  int goalOf(DateTime month) =>
+      monthlyGoals['${month.year}-${month.month.toString().padLeft(2, '0')}'] ??
+      monthlyPages;
 
   /// The first day of the 15:30:50 plan.
   final DateTime quotaSwitch;

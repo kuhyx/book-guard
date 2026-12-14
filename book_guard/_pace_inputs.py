@@ -22,6 +22,7 @@ from book_guard._constants import (
     MONTHLY_PAGES,
     OFFDAY_PAGES,
     PACE_START_DATE,
+    POOL_MONTHS,
     QUOTA_SWITCH_DATE,
     RESPLIT_DATE,
     WEEKEND_CAP_PAGES,
@@ -30,7 +31,7 @@ from book_guard._constants import (
 )
 from book_guard._ease import eased_days
 from book_guard._ledger import CREDIT
-from book_guard._pace import month_start
+from book_guard._pace import month_goal, month_start
 from book_guard._pace_view import cached
 from book_guard._quotas import is_weekend, weight
 
@@ -66,6 +67,7 @@ def rules() -> dict[str, Any]:
         "pace_start": PACE_START_DATE.isoformat(),
         "monthly_goal_start": MONTHLY_GOAL_START.isoformat(),
         "monthly_pages": MONTHLY_PAGES,
+        "monthly_goals": {m.isoformat()[:7]: month_goal(m) for m in POOL_MONTHS},
         "quota_switch": QUOTA_SWITCH_DATE.isoformat(),
         "resplit": RESPLIT_DATE.isoformat(),
         "bank": BANK_DATE.isoformat(),

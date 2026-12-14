@@ -3,7 +3,8 @@
 
 Nothing here is stored. Every run re-derives, from the credits alone:
 
-* **base** for a month = :data:`MONTHLY_PAGES` (before
+* **base** for a month = :func:`month_goal` (its pool share in
+  :data:`POOL_MONTHS`, else :data:`MONTHLY_PAGES`; before
   :data:`MONTHLY_GOAL_START`: the sum of its counted days' quotas), split
   over its counted days -- before :data:`QUOTA_SWITCH_DATE` 20:40
   Tue-Thu:Fri-Mon, from it 15:30:50 Tue-Thu:Mon,Fri:Sat,Sun with weekends
@@ -50,6 +51,7 @@ Nothing here is stored. Every run re-derives, from the credits alone:
 
 from __future__ import annotations
 
+from calendar import monthrange
 from dataclasses import dataclass, field, replace
 from datetime import date, timedelta
 from fractions import Fraction
@@ -65,6 +67,9 @@ from book_guard._constants import (
     MONTHLY_PAGES,
     OFFDAY_PAGES,
     PACE_START_DATE,
+    POOL_DAYS,
+    POOL_MONTHS,
+    POOL_PAGES,
     QUOTA_SWITCH_DATE,
     RESPLIT_DATE,
     WORKDAY_PAGES,
@@ -179,6 +184,19 @@ class _Calendar:
     sick: frozenset[date]
 
 
+def month_goal(first: date) -> int:
+    """A month's goal before the year's carry.
+
+    The pool months (:data:`POOL_MONTHS`) get their share of
+    :data:`POOL_PAGES`: ``POOL_PAGES * days // POOL_DAYS``, rounded down. Any
+    other month from :data:`MONTHLY_GOAL_START` gets :data:`MONTHLY_PAGES`.
+    """
+    if first in POOL_MONTHS:
+        days = monthrange(first.year, first.month)[1]
+        return POOL_PAGES * days // POOL_DAYS
+    return MONTHLY_PAGES
+
+
 def _plan(
     ledger: Ledger, first: date, cal: _Calendar, carry: int, until: date
 ) -> tuple[MonthPlan, MonthInput, int, int]:
@@ -186,7 +204,7 @@ def _plan(
     counted = _counted(first, cal.is_free)
     quotas = {d: _quota(d) for d in counted}
     total = sum(quotas.values())
-    base = MONTHLY_PAGES if first >= MONTHLY_GOAL_START else total
+    base = month_goal(first) if first >= MONTHLY_GOAL_START else total
     weights = {d: Fraction(q * base, total) for d, q in quotas.items()}
     pages_on, finished = _month_totals(ledger, first)
     month = MonthInput(

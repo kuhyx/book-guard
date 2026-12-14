@@ -19,6 +19,7 @@ from book_guard._constants import (
     DAILY_PASS_PAGES,
     ESCAPES_PER_MONTH,
     GATE_START_DATE,
+    LOCK_SLOT,
     RESPLIT_DATE,
 )
 from book_guard._daily_lock import kept, one_number
@@ -167,7 +168,13 @@ class _Calendar:
 
 
 def _decide(
-    ledger: _ledger.Ledger, day: date, pace: Pace, cal: _Calendar, *, escaped: bool
+    ledger: _ledger.Ledger,
+    day: date,
+    pace: Pace,
+    cal: _Calendar,
+    *,
+    escaped: bool,
+    after_slot: bool = False,
 ) -> tuple[bool, str]:
     """Locked or not, and why: the one-number rule from the resplit."""
     flags = {"sick": day in cal.sick, "free": cal.is_free(day), "escaped": escaped}
@@ -176,7 +183,9 @@ def _decide(
     else:
         yesterday = day - timedelta(days=1)
         kept_yesterday = kept(ledger, yesterday, cal.is_free, sick=cal.sick)
-        locked, reason = one_number(pace, kept_yesterday=kept_yesterday, **flags)
+        locked, reason = one_number(
+            pace, kept_yesterday=kept_yesterday, after_slot=after_slot, **flags
+        )
     return locked, _sick.focus_reason(day, reason) if flags["sick"] else reason
 
 
@@ -198,32 +207,53 @@ def _reading(
     return views, open_start(_manual_pages.pages(ledger, records), breaks(app, ledger))
 
 
+def _slot_passed(day: date, clock: datetime) -> bool:
+    """Whether ``clock`` is at or past :data:`LOCK_SLOT` on ``day`` (or after it)."""
+    return clock.date() > day or (clock.date() == day and clock.time() >= LOCK_SLOT)
+
+
 def snapshot(
     paths: Paths,
     *,
     today: date | None = None,
     is_free: Callable[[date], bool] | None = None,
     sick: frozenset[date] | None = None,
+    now: datetime | None = None,
 ) -> Snapshot:
     """Read the ledger and photo cache and derive the full state.
 
-    ``sick`` defaults to the shared pool's days that do not keep ``book``
+    ``now`` is the clock the decision is made at (default: the real clock,
+    read once). ``today`` defaults to ``now``'s day. With ``today`` alone and
+    no ``now`` there is no clock, so the 11:00 slot does not apply and the
+    verdict is the one it always was (demos, tests). ``sick`` defaults to the
+    shared pool's days that do not keep ``book``
     (:func:`_sick.standing_down`), which reads as no sick day at all when it
     is unreadable: the gate fails closed.
 
     Raises:
         ValueError: The ledger or photo cache is corrupt.
     """
-    day = today or datetime.now().astimezone().date()
+    if today is None:
+        now = now or datetime.now().astimezone()
+        today = now.date()
+    day = today
+    after_slot = now is not None and _slot_passed(day, now)
     free_check = is_free or freedays.is_free_day
     sick_days = _sick.standing_down(day) if sick is None else sick
     ledger = _ledger.load(paths.ledger, paths.key_file)
+    if now is not None:
+        ledger = _ledger.as_of(ledger, now)
     sessions, started = _reading(paths, ledger)
     pace = compute_pace(ledger, day, free_check, sick=sick_days)
     escapes = _escapes_of_month(ledger, day)
     escaped = any(e.day == day.isoformat() for e in escapes)
     locked, reason = _decide(
-        ledger, day, pace, _Calendar(free_check, sick_days), escaped=escaped
+        ledger,
+        day,
+        pace,
+        _Calendar(free_check, sick_days),
+        escaped=escaped,
+        after_slot=after_slot,
     )
     return Snapshot(
         today=day,

@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import date, time, timedelta
 from typing import Final
 
 GATE_START_DATE: Final = date(2026, 10, 1)
@@ -35,6 +35,12 @@ surplus lowers and a debt raises every later day alike, weekends capped.
 Today's share is today's requirement: reading it is on pace, opens the lock
 and earns the hour. The lock goes on only for a day whose yesterday missed
 its requirement; the 20-page pass and the weekend-only debt are gone."""
+
+LOCK_SLOT: Final = time(11, 0)
+"""From this clock time (the 11:00:30 timer, or the resume hook after it) the
+day's own count locks the PC until it is read, from :data:`RESPLIT_DATE` on.
+A sick, free or escaped day is exempt, and a day that asks 0 never locks.
+Before it the lock asks only about yesterday, as it always did."""
 
 BANK_DATE: Final = date(2026, 12, 10)
 """From this day (a Thursday) pages read past a day's number go into a bank
@@ -68,11 +74,24 @@ over Mon-Fri (still 15:30); debt that no weekend can hold carries into the
 next month through the year balance."""
 
 MONTHLY_PAGES: Final = 1000
-"""Each month's goal from :data:`MONTHLY_GOAL_START`, before the year's carry."""
+"""Each month's goal from :data:`MONTHLY_GOAL_START`, before the year's carry,
+except the pool months (:data:`POOL_MONTHS`), which get their pool share."""
 
 MONTHLY_GOAL_START: Final = date(2026, 10, 1)
 """The first month at :data:`MONTHLY_PAGES`: October 2026 itself, switched on
 2026-10-10 at the reader's request (the line rose by 8 pages that day)."""
+
+POOL_PAGES: Final = 10000
+"""The yearly pool, shared out over the year's days for :data:`POOL_MONTHS`:
+each of those months gets ``POOL_PAGES * days_in_month // POOL_DAYS`` as its
+goal, rounded down (see :func:`book_guard._pace.month_goal`). The pages the
+rounding leaves over stay in the year balance."""
+
+POOL_DAYS: Final = 365
+
+POOL_MONTHS: Final = (date(2026, 10, 1), date(2026, 11, 1), date(2026, 12, 1))
+"""The months of the pool (October 2026 is the first day of the gate). Later
+months keep :data:`MONTHLY_PAGES`."""
 
 DAILY_PASS_PAGES: Final = 20
 """Pages credited on one day (summed across sessions, by the day the reading

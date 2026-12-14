@@ -65,9 +65,20 @@ void main() {
       expect(PlanRules.fromJson(broken), isNull);
     });
 
+    test('the pool months have their own goal, the rest the monthly pages', () {
+      final r = rules();
+      expect(r.goalOf(utcDay(2026, 10, 1)), 849);
+      expect(r.goalOf(utcDay(2026, 11, 1)), 821);
+      expect(r.goalOf(utcDay(2026, 12, 1)), 849);
+      expect(r.goalOf(utcDay(2027, 1, 1)), 1000);
+      // An older PC sends no monthly_goals: every month keeps monthly_pages.
+      final older = rulesJson()..remove('monthly_goals');
+      expect(PlanRules.fromJson(older)?.goalOf(utcDay(2026, 10, 1)), 1000);
+    });
+
     test('anything missing or mistyped is null', () {
-      // An older PC sends no resplit nor bank: those fall back to defaults.
-      const optional = {'resplit', 'bank'};
+      // An older PC sends no resplit, bank nor monthly_goals: defaults apply.
+      const optional = {'resplit', 'bank', 'monthly_goals'};
       for (final key in rulesJson().keys.where((k) => !optional.contains(k))) {
         final missing = rulesJson()..remove(key);
         expect(PlanRules.fromJson(missing), isNull, reason: 'no $key');

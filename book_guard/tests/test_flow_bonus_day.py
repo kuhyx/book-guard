@@ -17,7 +17,8 @@ if TYPE_CHECKING:
     from book_guard._paths import Paths
 
 TUE = date(2026, 10, 13)
-"""Nothing read: Tue asks 15/565 of the 645.8 left at the switch = 18."""
+"""Nothing read: Tue asks 15/565 of the 548.3 left at the switch = 15 (October's
+pool goal is 849)."""
 EVENING = datetime(2026, 10, 13, 16, 0, tzinfo=UTC)
 
 
@@ -41,9 +42,9 @@ def _ledger_of(paths: Paths) -> _ledger.Ledger:
 
 
 def test_the_requirement_is_fixed_by_earlier_days(bg_paths: Paths) -> None:
-    assert _bonus.day_requirement(_ledger_of(bg_paths), TUE) == 18
+    assert _bonus.day_requirement(_ledger_of(bg_paths), TUE) == 15
     add_credit(bg_paths, TUE.isoformat(), 40)  # today's pages do not move it
-    assert _bonus.day_requirement(_ledger_of(bg_paths), TUE) == 18
+    assert _bonus.day_requirement(_ledger_of(bg_paths), TUE) == 15
 
 
 def test_one_session_reaching_the_requirement_earns(bg_paths: Paths) -> None:
@@ -51,7 +52,7 @@ def test_one_session_reaching_the_requirement_earns(bg_paths: Paths) -> None:
 
 
 def test_one_page_short_earns_nothing(bg_paths: Paths) -> None:
-    assert _record(bg_paths, 17) == "0"
+    assert _record(bg_paths, 14) == "0"
 
 
 def test_sessions_add_up_and_only_the_crossing_one_earns(bg_paths: Paths) -> None:
@@ -64,8 +65,9 @@ def test_sessions_add_up_and_only_the_crossing_one_earns(bg_paths: Paths) -> Non
 
 
 def test_the_old_session_bar_no_longer_applies(bg_paths: Paths) -> None:
-    # 15 pages / 15 min earned the hour before the switch; now 18 are asked.
-    assert _record(bg_paths, 15, minutes=15) == "0"
+    # 15 pages in 10 min missed the old 15-minute bar; the day's 15 pages
+    # are the requirement now, whatever the minutes.
+    assert _record(bg_paths, 15, minutes=10) == "1"
 
 
 def test_a_page_less_row_never_earns(bg_paths: Paths) -> None:

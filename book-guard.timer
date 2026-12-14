@@ -5,11 +5,13 @@ Description=Re-check the reading pace when the day turns
 # One number a day (RESPLIT_DATE): the verdict only changes when a day ends
 # with its number missed, or when today's number is read (the lock window
 # lets go by itself). So the gate is armed at login (book-guard.service) and
-# the moment the day turns -- no daytime hours.
+# the moment the day turns.
 OnCalendar=*-*-* 00:00:30
-# The morning-session carrot (wake-alarm) holds the gate until 11:00 for a
-# morning completed in time; this slot re-decides the moment it expires,
-# like screen-locker's early-bird check.
+# The 11:00 slot (LOCK_SLOT): from here today's own count locks the PC until
+# it is read, even when yesterday was kept. It also re-decides the moment the
+# morning-session carrot (wake-alarm, held until 11:00) expires, like
+# screen-locker's early-bird check. The resume hook (book-guard-resume) starts
+# the service after a suspend that crossed this slot, so the slot is never lost.
 OnCalendar=*-*-* 11:00:30
 Unit=book-guard.service
 # Persistent: a slot missed while the PC was off fires at next boot rather

@@ -160,7 +160,7 @@ class Pace {
   /// `YYYY-MM`.
   final String month;
 
-  /// Pages due this month (1000 + this month's share of the year balance).
+  /// Pages due this month (the month's goal + its share of the year balance).
   final int target;
 
   /// Pages credited this month.

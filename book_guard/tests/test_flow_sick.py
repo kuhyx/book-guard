@@ -41,7 +41,7 @@ def test_a_sick_day_never_locks_and_says_why(
         True,
     )
     assert snap.pace.ask.required == 0
-    assert snap.pace.ask.bonus_at == 18
+    assert snap.pace.ask.bonus_at == 15
 
 
 def test_the_reason_names_the_sick_day_even_on_pace(bg_paths: Paths) -> None:
@@ -55,7 +55,7 @@ def test_state_json_tells_sick_from_free(bg_paths: Paths, sick_pool: SickPool) -
     _sick(sick_pool, LOCKED_DAY)
     doc = to_json(bg_paths, snapshot(bg_paths, today=LOCKED_DAY))
     assert doc["sick_today"] is True
-    assert (doc["pace"]["today_quota"], doc["pace"]["today_required"]) == (0, 18)
+    assert (doc["pace"]["today_quota"], doc["pace"]["today_required"]) == (0, 15)
     assert doc["pace_inputs"]["sick_days"] == [LOCKED_DAY.isoformat()]
     assert LOCKED_DAY.isoformat() not in doc["pace_inputs"]["free_days"]
 
@@ -66,7 +66,7 @@ def test_a_sick_day_gets_no_hour_without_reading(
     _sick(sick_pool, TUE)
     assert auto_grant(bg_paths, today=TUE, now=NOON) is None
     ledger = _ledger.load(bg_paths.ledger, bg_paths.key_file)
-    assert _bonus.day_requirement(ledger, TUE) == 18
+    assert _bonus.day_requirement(ledger, TUE) == 15
 
 
 def test_status_says_sick_and_what_still_earns_the_hour() -> None:

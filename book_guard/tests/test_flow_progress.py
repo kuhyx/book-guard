@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from book_guard._paths import Paths
 
 TUE = date(2026, 10, 13)
-"""Nothing read: Tue asks 18 pages (see test_flow_bonus_day)."""
+"""Nothing read: Tue asks 15 pages (see test_flow_bonus_day)."""
 WED = TUE + timedelta(days=1)
 EVENING = datetime(2026, 10, 13, 16, 0, tzinfo=UTC)
 
@@ -66,7 +66,7 @@ def test_a_credit_writes_a_progress_row_the_shared_key_verifies(
 ) -> None:
     credit = _read(bg_paths, 10, "a")
     (row,) = _rows(bg_paths)
-    assert row["entry_id"] == "progress:2026-10-13:10:18"
+    assert row["entry_id"] == "progress:2026-10-13:10:15"
     assert (row["kind"], row["day"], row["amount"]) == (PROGRESS, "2026-10-13", 0)
     assert row["device"] == credit.device
     assert row["created_at"]
@@ -74,24 +74,24 @@ def test_a_credit_writes_a_progress_row_the_shared_key_verifies(
         "source": "reading",
         "for_day": "2026-10-13",
         "done": "10",
-        "target": "18",
+        "target": "15",
     }
     assert earned_time.verified(row, bg_paths.key_file.read_bytes())
-    forged = {**row, "detail": {**_detail(row), "done": "18"}}
+    forged = {**row, "detail": {**_detail(row), "done": "15"}}
     assert not earned_time.verified(forged, bg_paths.key_file.read_bytes())
 
 
 def test_a_later_credit_the_same_day_writes_the_larger_done(bg_paths: Paths) -> None:
     _read(bg_paths, 10, "a")
     _read(bg_paths, 5, "bb")
-    assert _ids(bg_paths) == ["progress:2026-10-13:10:18", "progress:2026-10-13:15:18"]
+    assert _ids(bg_paths) == ["progress:2026-10-13:10:15", "progress:2026-10-13:15:15"]
 
 
 def test_done_is_capped_at_the_target_and_not_written_twice(bg_paths: Paths) -> None:
-    _read(bg_paths, 15, "a")
+    _read(bg_paths, 10, "a")
     _read(bg_paths, 10, "bb")
     _read(bg_paths, 4, "ccc")
-    assert _ids(bg_paths) == ["progress:2026-10-13:15:18", "progress:2026-10-13:18:18"]
+    assert _ids(bg_paths) == ["progress:2026-10-13:10:15", "progress:2026-10-13:15:15"]
 
 
 def test_the_literal_ten_of_thirty_and_five_more(

@@ -6,7 +6,9 @@
 
 ### The month sets a goal
 
-- The month's goal holds 1000 pages plus this month's share of the year's balance.
+- Each month has a goal of 1000 pages.
+- The pool gives `2026-10` 849 pages, `2026-11` 821, and `2026-12` 849.
+- Each goal also takes its share of the year's balance.
 - The PC splits the goal by weight on the days that are not free.
 - `Tue` to `Thu` get 15 each, `Mon` and `Fri` get 30, and `Sat` and `Sun` get 50.
 - The PC sets these weights from 2026-10-12.
@@ -21,7 +23,8 @@
 
 ### The year keeps a balance
 
-- The balance adds up each month's 1000 less the pages you read.
+- The balance adds up each month's goal less the pages you read.
+- The pool rounds each goal down. The balance takes the 1.5 pages left.
 - The PC spreads it in like shares on the months left in the year.
 - That spread holds this month too.
 - The first months take the odd pages.
@@ -61,15 +64,20 @@
 ### These rules set the lock
 
 - `book-guard` locks the PC on a day if the past day missed its count.
+- From 11:00 it also locks the PC until you read today's count.
 - It locks the PC on no other day.
 - A day with a goal of 0 pages keeps its count.
 - So a free day and a sick day keep their count.
 - Past reads can clear a day, and that day keeps its count too.
 - A day with the bonus also keeps its count.
 - The days up to 2026-10-17 all keep their count.
-- The lock holds the PC from 0:00 or sign in.
+- The lock holds the PC from 0:00, from 11:00, or from sign in.
 - It holds it until today's count earns its credit.
+- A sick day or a free day keeps its count at 11:00 too: no lock.
+- The next dawn's split takes a missed count from a sick day.
 - You can still use escapes and the treat from `morning_session`.
+- An escape used that day skips the 11:00 lock.
+- The PC checks the day on wake, once 11:00 has passed.
 
 ### Days up to 2026-10-17 kept the old rules
 

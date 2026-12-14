@@ -84,16 +84,17 @@ def test_pace_inputs_list_only_the_days_book_stands_down(
 def test_the_bonus_requirement_matches_the_gate_after_a_kept_day(
     bg_paths: Paths, sick_pool: SickPool
 ) -> None:
-    # 4 pages behind on Saturday: Sunday standing down moves Saturday's ceil
-    # of the debt share from 1 to 2 pages; a Sunday that keeps book does not.
-    add_credit(bg_paths, "2026-10-12", 696)
+    # 3 pages behind on Saturday (October's pool goal is 849): Sunday standing
+    # down moves Saturday's requirement up a page; a Sunday that keeps book
+    # does not.
+    add_credit(bg_paths, "2026-10-12", 595)
     ledger = _ledger.load(bg_paths.ledger, bg_paths.key_file)
     normal = _bonus.day_requirement(ledger, SAT)
     sick_pool[SUN] = KEEP_NOTHING
     excused = _bonus.day_requirement(ledger, SAT)
     sick_pool[SUN] = KEEP_BOOK
     kept = _bonus.day_requirement(ledger, SAT)
-    assert (normal, excused, kept) == (58, 59, 58)
+    assert (normal, excused, kept) == (49, 50, 49)
     assert kept == snapshot(bg_paths, today=SAT).pace.ask.bonus_at
 
 

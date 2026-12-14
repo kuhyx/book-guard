@@ -45,14 +45,14 @@
  },
  "simulate": null,
  "days": [
-  {"day":"2026-11-08","kind":"past","required":58,"credited":0,"assumed":0,"line":305,"target":1051,"month_pages":247,"behind":58,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-09","kind":"today","required":37,"credited":0,"assumed":37,"line":284,"target":1051,"month_pages":247,"behind":37,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-10","kind":"future","required":20,"credited":0,"assumed":20,"line":304,"target":1051,"month_pages":284,"behind":20,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-11","kind":"future","required":20,"credited":0,"assumed":20,"line":324,"target":1051,"month_pages":304,"behind":20,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-12","kind":"future","required":20,"credited":0,"assumed":20,"line":344,"target":1051,"month_pages":324,"behind":20,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-13","kind":"future","required":39,"credited":0,"assumed":39,"line":383,"target":1051,"month_pages":344,"behind":39,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-14","kind":"future","required":60,"credited":0,"assumed":60,"line":443,"target":1051,"month_pages":383,"behind":60,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-15","kind":"future","required":60,"credited":0,"assumed":60,"line":503,"target":1051,"month_pages":443,"behind":60,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-16","kind":"future","required":39,"credited":0,"assumed":39,"line":542,"target":1051,"month_pages":503,"behind":39,"carried_debt":51,"carried_credit":0,"free":false,"sick":false,"old_rule":false}
+  {"day":"2026-11-08","kind":"past","required":40,"credited":0,"assumed":0,"line":287,"target":796,"month_pages":247,"behind":40,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-09","kind":"today","required":24,"credited":0,"assumed":24,"line":271,"target":796,"month_pages":247,"behind":24,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-10","kind":"future","required":13,"credited":0,"assumed":13,"line":284,"target":796,"month_pages":271,"behind":13,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-11","kind":"future","required":13,"credited":0,"assumed":13,"line":297,"target":796,"month_pages":284,"behind":13,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-12","kind":"future","required":13,"credited":0,"assumed":13,"line":310,"target":796,"month_pages":297,"behind":13,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-13","kind":"future","required":26,"credited":0,"assumed":26,"line":336,"target":796,"month_pages":310,"behind":26,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-14","kind":"future","required":43,"credited":0,"assumed":43,"line":379,"target":796,"month_pages":336,"behind":43,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-15","kind":"future","required":43,"credited":0,"assumed":43,"line":422,"target":796,"month_pages":379,"behind":43,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-16","kind":"future","required":26,"credited":0,"assumed":26,"line":448,"target":796,"month_pages":422,"behind":26,"carried_debt":0,"carried_credit":25,"free":false,"sick":false,"old_rule":false}
  ]
 }

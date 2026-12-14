@@ -80,7 +80,7 @@ int _share(int balance, int months) {
   final total = quotas.values.fold(0, (a, b) => a + b);
   final base = first.isBefore(rules.monthlyGoalStart)
       ? total
-      : rules.monthlyPages;
+      : rules.goalOf(first);
   final month = MonthInput(
     days: days,
     counted: counted,
@@ -141,7 +141,7 @@ DayPace computePace(
                 a +
                 (rules.isWorkday(d) ? rules.workdayPages : rules.offdayPages),
           )
-        : rules.monthlyPages;
+        : rules.goalOf(first);
     final read = credits.entries
         .where((e) => e.key.year == first.year && e.key.month == first.month)
         .fold(0, (a, e) => a + e.value);

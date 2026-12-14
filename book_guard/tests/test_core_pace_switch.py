@@ -15,6 +15,8 @@ from book_guard.tests.test_core_pace import _credit, _never
 
 OCT = date(2026, 10, 1)
 NOV = date(2026, 11, 1)
+OCT_GOAL = _pace.month_goal(OCT)
+NOV_GOAL = _pace.month_goal(NOV)
 READ = Ledger(
     [
         _credit(day, pages)
@@ -31,7 +33,7 @@ READ = Ledger(
     ]
 )
 """Shaped like the real October: ahead some days, behind on others."""
-OCT_DONE = _credit("2026-10-31", 1000)
+OCT_DONE = _credit("2026-10-31", OCT_GOAL)
 """October read in full: November starts with no carry."""
 
 
@@ -49,14 +51,14 @@ def test_the_line_does_not_jump_at_the_switch() -> None:
     for day in (OCT + timedelta(days=i) for i in range(11)):
         assert new.line_before(day) == old.line_before(day)
         assert new.quotas.get(day) == old.quotas.get(day)
-    assert new.target == old.target == 1000
+    assert new.target == old.target == OCT_GOAL
     pace = _pace.compute_pace(READ, QUOTA_SWITCH_DATE, _never, sick=frozenset())
     assert pace.required == math.ceil(old.line_before(QUOTA_SWITCH_DATE))
 
 
 def test_the_rest_of_october_is_re_split_15_30_50() -> None:
     old, new = _plans(Ledger(), QUOTA_SWITCH_DATE)
-    rest = 1000 - old.line_before(QUOTA_SWITCH_DATE)
+    rest = OCT_GOAL - old.line_before(QUOTA_SWITCH_DATE)
     # Oct 12-31: 6 Mon/Fri, 9 Tue-Thu, 5 Sat/Sun = 565 units, under the cap.
     unit = rest / 565
     assert new.quotas[date(2026, 10, 12)] == 30 * unit
@@ -70,10 +72,10 @@ def test_november_rescales_the_thousand() -> None:
         Ledger(), NOV, _pace._Calendar(_never, frozenset()), 0, NOV
     )
     # 9 weekend, 9 Mon/Fri, 12 Tue-Thu days: 900 units.
-    assert plan.quotas[NOV] == Fraction(500, 9)
-    assert plan.quotas[date(2026, 11, 2)] == Fraction(100, 3)
-    assert plan.quotas[date(2026, 11, 3)] == Fraction(50, 3)
-    assert plan.target == 1000
+    assert plan.quotas[NOV] == Fraction(50 * NOV_GOAL, 900)
+    assert plan.quotas[date(2026, 11, 2)] == Fraction(30 * NOV_GOAL, 900)
+    assert plan.quotas[date(2026, 11, 3)] == Fraction(15 * NOV_GOAL, 900)
+    assert plan.target == NOV_GOAL
 
 
 def test_february_hits_the_weekend_cap() -> None:
@@ -90,13 +92,15 @@ def test_february_hits_the_weekend_cap() -> None:
 
 def test_carried_debt_is_inside_the_morning_split() -> None:
     ledger = Ledger([_credit("2026-10-05", 100)])
-    # November carries 450; Nov 1 read nothing, so Monday's morning splits
-    # all 1450 over Nov 2-30.
+    # October's goal less 100 read: November carries half of it (375); Nov 1
+    # read nothing, so Monday's morning splits all of the target over Nov 2-30.
+    carry = math.ceil((OCT_GOAL - 100) / 2)
+    target = NOV_GOAL + carry
     monday = _pace.compute_pace(ledger, date(2026, 11, 2), _never, sick=frozenset())
     days = [date(2026, 11, d) for d in range(2, 31)]
-    asked = math.ceil(split(Fraction(1450), days)[0][date(2026, 11, 2)])
+    asked = math.ceil(split(Fraction(target), days)[0][date(2026, 11, 2)])
     assert (monday.target, monday.required, monday.ask.required) == (
-        1450,
+        target,
         asked,
         asked,
     )
@@ -111,7 +115,8 @@ def test_the_last_day_asks_what_is_left() -> None:
         0,
     )
     december = _pace.compute_pace(Ledger(), date(2026, 12, 1), _never, sick=frozenset())
-    assert december.carried_debt == 2000
+    # October's and November's goals, both unread, all land on December.
+    assert december.carried_debt == OCT_GOAL + NOV_GOAL
 
 
 def test_a_free_day_asks_nothing() -> None:

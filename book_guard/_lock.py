@@ -8,6 +8,7 @@ grading) runs on a worker thread: a blocking call would freeze the hard lock.
 
 from __future__ import annotations
 
+from datetime import datetime
 import logging
 from traceback import format_exc
 from typing import TYPE_CHECKING, Final
@@ -162,7 +163,11 @@ class BookGuardLock:
         return not self._snap.locked
 
     def _refresh(self) -> None:
-        self._snap = snapshot(self._paths, today=self._snap.today)
+        # The clock is passed so an unread count still locks once 11:00 has
+        # passed on the lock's day (the verdict is re-read, never frozen).
+        self._snap = snapshot(
+            self._paths, today=self._snap.today, now=datetime.now().astimezone()
+        )
         write_next_file(self._paths, self._snap)
         if self._released():
             _logger.info("released: %s", self._snap.reason)

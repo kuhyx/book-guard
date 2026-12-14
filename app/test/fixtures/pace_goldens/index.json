@@ -4,6 +4,11 @@
   "pace_start": "2026-10-02",
   "monthly_goal_start": "2026-10-01",
   "monthly_pages": 1000,
+  "monthly_goals": {
+   "2026-10": 849,
+   "2026-11": 821,
+   "2026-12": 849
+  },
   "quota_switch": "2026-10-12",
   "resplit": "2026-10-18",
   "bank": "2026-12-10",

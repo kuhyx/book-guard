@@ -59,7 +59,10 @@ def test_shortfall_spreads_over_the_rest_of_the_year() -> None:
 
 def test_december_balance_lands_on_january() -> None:
     december = date(2026, 12, 1)
-    ledger = _on_target_through(date(2027, 1, 1), (december, 950))
+    # December's goal less 50 read: a 50-page shortfall for January.
+    ledger = _on_target_through(
+        date(2027, 1, 1), (december, _pace.month_goal(december) - 50)
+    )
     assert (
         _pace.compute_pace(ledger, date(2027, 1, 10), _never, sick=frozenset()).target
         == 1050

@@ -9,6 +9,7 @@ from fractions import Fraction
 from book_guard import _pace
 from book_guard._constants import BANK_DATE, WEEKEND_CAP_PAGES
 from book_guard._ledger import EASE, Entry, Ledger
+from book_guard._pace import month_goal
 from book_guard._resplit import _draw
 from book_guard.tests.test_core_pace import _credit, _never
 
@@ -20,11 +21,12 @@ _MON = _THU + timedelta(days=4)
 
 
 def _ledger(*rows: Entry) -> Ledger:
-    """October and November read in full, 300 pages of December before the bank."""
+    """October and November read in full at their pool goals, then 300 pages
+    of December before the bank."""
     return Ledger(
         [
-            _credit("2026-10-15", 1000),
-            _credit("2026-11-15", 1000),
+            _credit("2026-10-15", month_goal(date(2026, 10, 1))),
+            _credit("2026-11-15", month_goal(date(2026, 11, 1))),
             _credit("2026-12-09", 300),
             *rows,
         ]
@@ -62,15 +64,15 @@ def test_a_surplus_comes_off_the_next_day_whole() -> None:
 
 
 def test_a_bank_bigger_than_a_day_covers_it_and_moves_on() -> None:
-    rows = (_thursday(120),)
+    rows = (_thursday(80),)
     assert _on(_ledger(*rows), _FRI).ask.required == 0
     # Friday read nothing and was kept; the bank still covers Saturday.
     friday = _on(_ledger(*rows), _FRI)
     assert friday.behind == 0
     saturday = _on(_ledger(*rows), _SAT)
     assert saturday.ask.required == 0
-    # 120 pages past Thursday: Friday's and Saturday's shares come off, and
-    # Sunday asks what is left of its share.
+    # 80 pages past Thursday (December's shares: Fri 27, Sat 47): Friday's and
+    # Saturday's shares come off, and Sunday asks what is left of its share.
     sunday = _on(_ledger(*rows), _SUN).ask.required
     assert 0 < sunday < WEEKEND_CAP_PAGES
     # The month's target is whole: the bank moves pages, it never forgives one.
@@ -94,19 +96,22 @@ def test_the_bank_passes_a_sick_day() -> None:
 
 
 def test_an_eased_day_eases_what_the_bank_left() -> None:
-    ease = Entry(f"ease:{_FRI}", EASE, _FRI.isoformat(), 20)
+    # December's Friday asks 26 here: the bank (5) and the ease (10) both fit.
+    ease = Entry(f"ease:{_FRI}", EASE, _FRI.isoformat(), 10)
     met = _on(_ledger(_thursday(0)), _FRI).ask.required
-    assert _on(_ledger(_thursday(10), ease), _FRI).ask.required == met - 30
+    assert _on(_ledger(_thursday(5), ease), _FRI).ask.required == met - 15
     # The eased pages are owed: Monday asks more than without the ease.
-    friday = _credit(_FRI.isoformat(), met - 30)
-    eased = _on(_ledger(_thursday(10), ease, friday), _MON).ask.required
-    plain = _ledger(_thursday(10), _credit(_FRI.isoformat(), met - 10))
+    friday = _credit(_FRI.isoformat(), met - 15)
+    eased = _on(_ledger(_thursday(5), ease, friday), _MON).ask.required
+    plain = _ledger(_thursday(5), _credit(_FRI.isoformat(), met - 5))
     assert eased > _on(plain, _MON).ask.required
 
 
 def test_credit_carried_into_a_banking_month_opens_its_bank() -> None:
-    # December read 400 pages past its 1000: January takes all of it.
-    ledger = _ledger(_credit("2026-12-20", 1100))
+    # December read 400 pages past its goal (849, with 300 read on the 9th):
+    # January takes all of it.
+    december = month_goal(date(2026, 12, 1))
+    ledger = _ledger(_credit("2026-12-20", december + 400 - 300))
     jan1 = _on(ledger, date(2027, 1, 1))
     assert jan1.carried_credit == 400
     assert (jan1.ask.required, jan1.behind) == (0, 0)
@@ -121,7 +126,12 @@ def test_credit_carried_into_a_banking_month_opens_its_bank() -> None:
 
 def test_credit_carried_into_december_is_still_spread() -> None:
     # December began before the bank: its carried credit lowers every day.
-    ledger = Ledger([_credit("2026-10-15", 1000), _credit("2026-11-15", 1200)])
+    ledger = Ledger(
+        [
+            _credit("2026-10-15", month_goal(date(2026, 10, 1))),
+            _credit("2026-11-15", month_goal(date(2026, 11, 1)) + 200),
+        ]
+    )
     dec1 = _on(ledger, date(2026, 12, 1))
     assert dec1.carried_credit == 200
     assert dec1.ask.required > 0

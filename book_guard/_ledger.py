@@ -112,6 +112,28 @@ class Ledger:
         return found
 
 
+def as_of(ledger: Ledger, moment: datetime) -> Ledger:
+    """The rows recorded by ``moment``: an injected-clock decision sees no later row.
+
+    A row whose ``created_at`` does not parse (a legacy row) is kept.
+    """
+    kept = []
+    for entry in ledger.entries:
+        try:
+            recorded = datetime.fromisoformat(entry.created_at)
+        except ValueError:
+            _logger.warning(
+                "ledger row %r has no readable created_at (%r); kept in the injected-clock view",
+                entry.entry_id,
+                entry.created_at,
+            )
+            kept.append(entry)
+            continue
+        if recorded.astimezone() <= moment:
+            kept.append(entry)
+    return Ledger(kept)
+
+
 def key_usable(key_file: Path) -> bool:
     """Whether signing is possible at all -- the gate refuses to run without."""
     return compute_entry_hmac({"probe": "1"}, key_file=key_file) is not None

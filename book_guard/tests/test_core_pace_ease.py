@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 _MON = date(2026, 11, 9)
 _NOV1 = date(2026, 11, 1)
 _NOV_END = date(2026, 11, 30)
+_OCT_GOAL = _pace.month_goal(date(2026, 10, 1))
+_NOV_GOAL = _pace.month_goal(_NOV1)
 
 
 def _ease_row(day: date, pages: int, *, entry_id: str = "") -> Entry:
@@ -34,7 +36,7 @@ def _ease_row(day: date, pages: int, *, entry_id: str = "") -> Entry:
 
 def _ledger(*rows: Entry) -> Ledger:
     """October settled to the page (balance 0), then ``rows`` in November."""
-    return Ledger([_credit("2026-10-31", 1000), *rows])
+    return Ledger([_credit("2026-10-31", _OCT_GOAL), *rows])
 
 
 def _pace_on(
@@ -97,7 +99,7 @@ def test_the_pages_spread_over_the_days_left_and_the_target_holds() -> None:
     assert all(eased.quotas[d] >= plain.quotas[d] for d in later)
     assert any(eased.quotas[d] > plain.quotas[d] for d in later)
     assert sum(eased.quotas[d] - plain.quotas[d] for d in later) == 2
-    assert eased.target == plain.target == 1000
+    assert eased.target == plain.target == _NOV_GOAL
 
 
 def test_the_next_morning_splits_what_was_not_read() -> None:
@@ -111,18 +113,18 @@ def test_the_next_morning_splits_what_was_not_read() -> None:
     assert after.ask.required == _pace_on(bare, tomorrow).ask.required
     kept = _ledger(_credit(_MON.isoformat(), plain.ask.required))
     assert after.ask.required >= _pace_on(kept, tomorrow).ask.required
-    assert after.target == 1000
+    assert after.target == _NOV_GOAL
 
 
 def test_an_ease_past_the_share_floors_at_zero() -> None:
     pace = _pace_on(_ledger(_ease_row(_MON, 500)), _MON)
     assert (pace.ask.required, pace.behind) == (0, 0)
-    assert _plan(_ledger(_ease_row(_MON, 500)), _MON).target == 1000
+    assert _plan(_ledger(_ease_row(_MON, 500)), _MON).target == _NOV_GOAL
 
 
 def test_the_last_counted_day_eases_into_the_unspread() -> None:
     plan = _plan(_ledger(_ease_row(_NOV_END, 2)), _NOV_END)
-    assert plan.target == 1000
+    assert plan.target == _NOV_GOAL
     assert plan.unspread == Fraction(2)
 
 
@@ -133,7 +135,7 @@ def test_a_past_eased_day_reads_as_eased() -> None:
     assert (
         _pace_on(ledger, day).ask.required == _pace_on(_ledger(), day).ask.required - 2
     )
-    assert plain.target == _pace_on(ledger, _MON).target == 1000
+    assert plain.target == _pace_on(ledger, _MON).target == _NOV_GOAL
 
 
 def test_an_ease_before_the_resplit_changes_nothing() -> None:

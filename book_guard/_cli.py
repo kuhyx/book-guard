@@ -131,12 +131,26 @@ def _cmd_process(args: argparse.Namespace) -> int:
 
 def _cmd_status(args: argparse.Namespace) -> int:
     active = paths()
-    snap = snapshot(active)
+    moment = _at(args.at) if args.at else None
+    snap = snapshot(active, now=moment)
     if args.json:
         _say(json.dumps(to_json(active, snap), indent=1, ensure_ascii=False))
-    else:
-        _say("\n".join(status_lines(snap, recent=12)))
+        return 0
+    lines = status_lines(snap, recent=12)
+    if moment is not None:
+        verdict = "locked" if snap.locked else "not locked"
+        lines.insert(0, f"at {moment:%Y-%m-%d %H:%M:%S}: {verdict} -- {snap.reason}")
+    _say("\n".join(lines))
     return 0
+
+
+def _at(words: list[str]) -> datetime:
+    """The injected clock of ``status --at``: ``2026-12-13 11:00:31`` (or ISO ``T``)."""
+    try:
+        return datetime.fromisoformat(" ".join(words)).astimezone()
+    except ValueError as exc:
+        msg = f"--at wants DAY [TIME], e.g. 2026-12-13 11:00:31 ({exc})"
+        raise SystemExit(msg) from exc
 
 
 def _cmd_regrant(args: argparse.Namespace) -> int:
@@ -197,6 +211,12 @@ def _parser() -> argparse.ArgumentParser:
     )
     subs["status"].add_argument(
         "--json", action="store_true", help="the app's state.json"
+    )
+    subs["status"].add_argument(
+        "--at",
+        nargs="+",
+        metavar="DAY [TIME]",
+        help="read-only verdict at an injected clock, e.g. --at 2026-12-13 11:00:31",
     )
     _quiz_cli.configure(subs["quiz"])
     _ask_cli.configure(subs["ask"])

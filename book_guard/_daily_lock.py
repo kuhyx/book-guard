@@ -1,9 +1,11 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
-"""The lock from :data:`RESPLIT_DATE`: one question, about yesterday.
+"""The lock from :data:`RESPLIT_DATE`: yesterday's number, then today's at 11:00.
 
 A day that missed its number locks the next one until that day's number is
-read; a kept day leaves it open. Pure: ledger and pace in, verdict out
-(:func:`book_guard._state.snapshot` asks it).
+read; a kept day leaves it open. From :data:`LOCK_SLOT` the day's own count
+locks the PC too, until it is read (a sick, free or escaped day is exempt).
+Pure: ledger and pace in, verdict out (:func:`book_guard._state.snapshot`
+asks it).
 """
 
 from __future__ import annotations
@@ -33,7 +35,11 @@ def kept(
     """
     if day < RESPLIT_DATE:
         return True
-    pace = compute_pace(ledger, day, is_free, sick=sick)
+    return kept_today(compute_pace(ledger, day, is_free, sick=sick))
+
+
+def kept_today(pace: Pace) -> bool:
+    """Whether the day's own count is earned: read, or the bonus carries it."""
     return pace.ask.bonus or pace.pages_today >= pace.ask.required
 
 
@@ -42,13 +48,40 @@ def _pages(count: int) -> str:
 
 
 def one_number(
-    pace: Pace, *, kept_yesterday: bool, sick: bool, free: bool, escaped: bool
+    pace: Pace,
+    *,
+    kept_yesterday: bool,
+    sick: bool,
+    free: bool,
+    escaped: bool,
+    after_slot: bool = False,
 ) -> tuple[bool, str]:
-    """From the resplit: locked only while yesterday missed and today is short."""
+    """From the resplit: locked while yesterday missed and today is short.
+
+    ``after_slot`` (the clock is past :data:`LOCK_SLOT` on this day): an
+    unread count locks even when yesterday was kept, and even when on pace,
+    until the count is read. The count is ``pace.ask.required``, so a day
+    asking 0 is always kept. An escape still exempts the day.
+    """
     if sick:
         return False, "today is a sick day"
     if free:
         return False, "today is a free day"
+    if after_slot and not kept_today(pace):
+        return _unread_at_slot(pace, escaped=escaped)
+    return _yesterday_rule(pace, kept_yesterday=kept_yesterday, escaped=escaped)
+
+
+def _unread_at_slot(pace: Pace, *, escaped: bool) -> tuple[bool, str]:
+    if escaped:
+        return False, "today's lock was skipped with the escape hatch"
+    short = pace.ask.required - pace.pages_today
+    return True, f"today's count unread at 11:00; {_pages(short)} open it"
+
+
+def _yesterday_rule(
+    pace: Pace, *, kept_yesterday: bool, escaped: bool
+) -> tuple[bool, str]:
     if not pace.behind:
         return False, "on pace"
     if kept_yesterday:

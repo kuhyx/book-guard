@@ -49,10 +49,10 @@
  },
  "simulate": null,
  "days": [
-  {"day":"2026-11-09","kind":"past","required":40,"credited":0,"assumed":0,"line":311,"target":1063,"month_pages":271,"behind":40,"carried_debt":63,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-10","kind":"today","required":0,"credited":0,"assumed":0,"line":271,"target":1063,"month_pages":271,"behind":0,"carried_debt":63,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-11","kind":"future","required":23,"credited":0,"assumed":23,"line":294,"target":1063,"month_pages":271,"behind":23,"carried_debt":63,"carried_credit":0,"free":false,"sick":false,"old_rule":false},
-  {"day":"2026-11-12","kind":"future","required":0,"credited":0,"assumed":0,"line":294,"target":1063,"month_pages":294,"behind":0,"carried_debt":63,"carried_credit":0,"free":false,"sick":true,"old_rule":false},
-  {"day":"2026-11-13","kind":"future","required":46,"credited":0,"assumed":46,"line":340,"target":1063,"month_pages":294,"behind":46,"carried_debt":63,"carried_credit":0,"free":false,"sick":false,"old_rule":false}
+  {"day":"2026-11-09","kind":"past","required":26,"credited":0,"assumed":0,"line":297,"target":808,"month_pages":271,"behind":26,"carried_debt":0,"carried_credit":13,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-10","kind":"today","required":0,"credited":0,"assumed":0,"line":271,"target":808,"month_pages":271,"behind":0,"carried_debt":0,"carried_credit":13,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-11","kind":"future","required":14,"credited":0,"assumed":14,"line":285,"target":808,"month_pages":271,"behind":14,"carried_debt":0,"carried_credit":13,"free":false,"sick":false,"old_rule":false},
+  {"day":"2026-11-12","kind":"future","required":0,"credited":0,"assumed":0,"line":285,"target":808,"month_pages":285,"behind":0,"carried_debt":0,"carried_credit":13,"free":false,"sick":true,"old_rule":false},
+  {"day":"2026-11-13","kind":"future","required":28,"credited":0,"assumed":28,"line":313,"target":808,"month_pages":285,"behind":28,"carried_debt":0,"carried_credit":13,"free":false,"sick":false,"old_rule":false}
  ]
 }

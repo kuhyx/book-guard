@@ -31,6 +31,7 @@ readonly UNITS=(
 )
 # A copy, not the checkout: the wheel-todo unit must not run a branch.
 readonly LIB_DIR="${HOME}/.local/lib/book-guard"
+readonly RESUME_HOOK_DIR="/usr/lib/systemd/system-sleep"
 
 log() { printf 'install: %s\n' "$1" >&2; }
 fail() { printf 'install: FAILED -- %s\n' "$1" >&2; exit 1; }
@@ -105,12 +106,22 @@ install_units() {
     systemctl --user enable book-guard.service
 }
 
+install_resume_hook() {
+    # A root system-sleep hook (sudo, like pacman above): on resume past the
+    # 11:00 slot it starts book-guard.service as kuhy, so a slot that a
+    # suspend crossed is still decided (book-guard-resume.sh).
+    log "installing the resume hook into $RESUME_HOOK_DIR"
+    sudo install -m 755 -o root -g root "$REPO_DIR/book-guard-resume.sh" \
+        "$RESUME_HOOK_DIR/book-guard-resume" || fail "resume hook"
+}
+
 main() {
     install_converters
     install_package
     install_local_models
     verify_runtime
     install_units
+    install_resume_hook
     log "done -- uploads: $READING ; status: python3 -m book_guard status"
 }
 

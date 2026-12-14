@@ -118,16 +118,17 @@ Full notes, read before a run, a device check, a build or a golden:
   (`_inclusive.py`, idempotent). Never top up a stamped row, never run
   `regrant` from it. The grading prompt was moved to match without a
   `grader_suite.py` re-run: re-run it.
-- **The lock asks one question** (`_state._one_number`, `_pace.kept`): did
-  yesterday keep its number? Missed -> locked until today's number is in.
-  Kept = asked 0, read it, or carries the bonus. The timer only fires at the
-  day boundary and the morning-carrot expiry; never add daytime hours.
+- **The lock asks yesterday's number, then today's at 11:00** (`_daily_lock`):
+  missed yesterday -> locked until today's number is in. From `LOCK_SLOT`
+  an unread count of today locks too (sick, free, escaped days exempt).
+  The 11:00 timer and the resume hook `book-guard-resume` start the service.
+  Never add other daytime hours.
 - **Sick days never shrink the target** (`sickdays` pool, `_resplit.py`): a
   sick day asks 0 and never locks, and from `RESPLIT_DATE` it has no weight
   in the morning split, so its share moves to the days left; the month's
-  target (1000) and the year balance stay whole, and what the old rules put
-  in `MonthPlan.excused` (days before the resplit) is owed again from its
-  morning. Never change the days before the resplit. The gate's verdict
+  target (its goal) and the year balance stay whole; `MonthPlan.excused`
+  (days before the resplit) is owed again. Never change those days. The
+  gate's verdict
   checks it first ("today is a sick day"). Every `compute_pace` caller
   passes `sick=` explicitly; the Dart port mirrors it (goldens). "Sick"
   here means `sickdays.stands_down(LOCKER_BOOK, day)`: a sick day that

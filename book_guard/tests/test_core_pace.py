@@ -13,7 +13,6 @@ import pytest
 from book_guard import _books, _ledger, _pace
 from book_guard._constants import (
     GATE_START_DATE,
-    MONTHLY_PAGES,
     OFFDAY_PAGES,
     WORKDAY_PAGES,
 )
@@ -24,11 +23,13 @@ if TYPE_CHECKING:
     from book_guard._paths import Paths
 
 
-# October 2026 is the first month at MONTHLY_PAGES. Its counted days (from
-# the 2nd: 12 Tue-Thu, 18 Fri-Mon) weigh 960 in quotas, so a quota-weighted
-# day carries 1000/960 of its 20 or 40 pages.
-OCTOBER = MONTHLY_PAGES
-SCALE = Fraction(MONTHLY_PAGES, 12 * WORKDAY_PAGES + 18 * OFFDAY_PAGES)
+# The pool goals of Oct, Nov and Dec 2026 (see _constants.POOL_MONTHS). October's
+# counted days (from the 2nd: 12 Tue-Thu, 18 Fri-Mon) weigh 960 in quotas, so a
+# quota-weighted day carries OCTOBER/960 of its 20 or 40 pages.
+OCTOBER = _pace.month_goal(date(2026, 10, 1))
+NOVEMBER = _pace.month_goal(date(2026, 11, 1))
+DECEMBER = _pace.month_goal(date(2026, 12, 1))
+SCALE = Fraction(OCTOBER, 12 * WORKDAY_PAGES + 18 * OFFDAY_PAGES)
 
 
 def _line(quota_pages: int, *, scale: Fraction = SCALE) -> int:
@@ -102,25 +103,32 @@ def test_debt_carries_across_months() -> None:
     ledger = Ledger([_credit("2026-10-05", 100), _credit("2026-11-02", 700)])
     # 900 short, split over November and December.
     november = _pace.compute_pace(ledger, date(2026, 11, 1), _never, sick=NO)
-    assert november.carried_debt == 450
-    assert november.target == MONTHLY_PAGES + 450
-    # December is the year's last month: all 900 + 300 short in November.
+    # October's 849 less 100 read, split over November and December.
+    assert november.carried_debt == math.ceil((OCTOBER - 100) / 2)
+    assert november.target == NOVEMBER + math.ceil((OCTOBER - 100) / 2)
+    # December is the year's last month: all of October's and November's
+    # shortfall lands on it.
     december = _pace.compute_pace(ledger, date(2026, 12, 1), _never, sick=NO)
-    assert december.carried_debt == 900 + MONTHLY_PAGES - 700
+    assert december.carried_debt == OCTOBER + NOVEMBER - 100 - 700
     # January takes December's whole balance.
     january = _pace.compute_pace(Ledger(), date(2027, 1, 15), _never, sick=NO)
-    assert january.carried_debt == OCTOBER + 2 * MONTHLY_PAGES
+    assert january.carried_debt == OCTOBER + NOVEMBER + DECEMBER
 
 
 def test_surplus_carries_across_months() -> None:
-    # 2500 pages by Oct 5 read October's 1000 and 1500 ahead.
-    ledger = Ledger([_credit("2026-10-05", 2500)])
+    # 2000 pages by Oct 5 read October's 849 and 1151 ahead; November's share
+    # of that (576) comes off its goal, so the goal stays positive.
+    ledger = Ledger([_credit("2026-10-05", 2000)])
     november = _pace.compute_pace(ledger, date(2026, 11, 1), _never, sick=NO)
-    assert (november.carried_credit, november.target) == (750, MONTHLY_PAGES - 750)
+    carried = math.ceil((2000 - OCTOBER) / 2)
+    assert (november.carried_credit, november.target) == (
+        carried,
+        NOVEMBER - carried,
+    )
     december = _pace.compute_pace(ledger, date(2026, 12, 1), _never, sick=NO)
     assert december.carried_debt == 0
-    assert december.carried_credit == 2500 - OCTOBER - MONTHLY_PAGES
-    assert december.target == MONTHLY_PAGES - december.carried_credit
+    assert december.carried_credit == 2000 - OCTOBER - NOVEMBER
+    assert december.target == DECEMBER - december.carried_credit
 
 
 def test_finished_book_clears_no_debt() -> None:
@@ -141,7 +149,7 @@ def test_finished_book_clears_no_debt() -> None:
     assert october.pages == 40
     # Only pages count: finishing a book forgives none of the shortfall.
     november = _pace.compute_pace(ledger, date(2026, 11, 3), _never, sick=NO)
-    assert november.carried_debt == (OCTOBER - 40) // 2
+    assert november.carried_debt == math.ceil((OCTOBER - 40) / 2)
 
 
 def test_free_days_move_the_line() -> None:
@@ -149,12 +157,12 @@ def test_free_days_move_the_line() -> None:
     pace = _pace.compute_pace(Ledger(), date(2026, 10, 11), free.__contains__, sick=NO)
     assert pace.required == 0
     later = _pace.compute_pace(Ledger(), date(2026, 10, 16), free.__contains__, sick=NO)
-    # The month keeps its 1000. Before the switch Oct 11-31 weighed 660 in
+    # The month keeps its 849. Before the switch Oct 11-31 weighed 660 in
     # 20:40 quotas, so Sun Oct 11 asked 40/660 of it; the rest, re-split
     # 15:30:50 over Oct 12-31, would ask 83 a weekend day: the five weekend
     # days sit at 60 and Mon-Fri (315 units) share the remainder.
-    sunday = Fraction(40 * MONTHLY_PAGES, 660)
-    unit = (MONTHLY_PAGES - sunday - 5 * 60) / 315
+    sunday = Fraction(40 * OCTOBER, 660)
+    unit = (OCTOBER - sunday - 5 * 60) / 315
     # Oct 12-15: Mon (30) Tue Wed Thu (3x15).
     assert later.required == math.ceil(sunday + (30 + 3 * 15) * unit)
     assert later.target == OCTOBER
@@ -170,10 +178,10 @@ def test_debt_survives_a_fully_free_month() -> None:
         return day.month == 11
 
     november = _pace.compute_pace(Ledger(), date(2026, 11, 20), november_free, sick=NO)
-    owed = MONTHLY_PAGES + OCTOBER // 2
+    owed = NOVEMBER + math.ceil(OCTOBER / 2)
     assert (november.target, november.required) == (owed, 0)
     december = _pace.compute_pace(Ledger(), date(2026, 12, 1), november_free, sick=NO)
-    assert december.carried_debt == OCTOBER + MONTHLY_PAGES
+    assert december.carried_debt == OCTOBER + NOVEMBER
 
 
 def test_surplus_lightens_workdays_not_tomorrow() -> None:

@@ -18,6 +18,8 @@ if TYPE_CHECKING:
     from book_guard._plan import MonthPlan
 
 OCT = date(2026, 10, 1)
+OCT_GOAL = _pace.month_goal(OCT)
+"""October's pool goal (849)."""
 TODAY = date(2026, 10, 16)
 """A Friday after the switch."""
 WED = date(2026, 10, 21)
@@ -65,7 +67,7 @@ def test_the_days_left_carry_the_sick_days_share() -> None:
             assert 0 <= sick[day].required - view.required <= slack
         else:
             assert sick[day].required >= view.required
-            assert sick[day].pace.target == view.pace.target == 1000
+            assert sick[day].pace.target == view.pace.target == OCT_GOAL
     after = [d for d in base if d > RESPLIT_DATE and d != WED]
     assert any(sick[d].required > base[d].required for d in after)
 
@@ -110,7 +112,7 @@ def test_last_months_sick_share_is_still_owed() -> None:
     assert not _plan(sick, until=date(2026, 10, 31)).excused
     nov = _pace.compute_pace(READ, date(2026, 11, 3), _never, sick=sick)
     well = _pace.compute_pace(READ, date(2026, 11, 3), _never, sick=NONE)
-    assert nov.carried_debt == well.carried_debt == _pace._share(500, 2)
+    assert nov.carried_debt == well.carried_debt == _pace._share(OCT_GOAL - 500, 2)
 
 
 def test_before_the_switch_the_debt_skips_the_sick_day() -> None:
