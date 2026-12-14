@@ -223,4 +223,4 @@ tree: never restart it from a test run.
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
-- deploy: `scripts/deploy.sh`
+- deploy: `scripts/deploy.sh` | skips unchanged steps; `DEPLOY_FORCE=1` redoes all

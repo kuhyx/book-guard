@@ -15,6 +15,14 @@
 #      or held by another session (exit 40) is reported and skipped; the
 #      next deploy installs it.
 #
+# Each heavy step is skipped when its inputs are unchanged since its last
+# success: a fingerprint of git object ids (pyproject.toml for 1b, app/ and
+# install_desktop.sh for 2, app/ for 3), written to
+# ~/.local/state/book-guard/deploy/ only after the step succeeds. A gate-only
+# commit then deploys in seconds instead of minutes (pip alone was 35 s, the
+# web build ~60 s, the APK stages longer).
+# DEPLOY_FORCE=1 redoes every step.
+#
 # Idempotent. Exits non-zero unless the checkout matches origin/main and the
 # desktop bundle and APK it built exist.
 # ============================================================================
@@ -26,10 +34,37 @@ readonly BUNDLE="${HOME}/.local/share/book-guard-desktop/bundle/web/index.html"
 readonly PHONE_DEPLOY="${HOME}/.claude/scripts/phone_deploy.sh"
 readonly CAPPED="${HOME}/.claude/scripts/capped.sh"
 readonly APK="${HOME}/src/book-guard/app/build/app/outputs/flutter-apk/app-release.apk"
+readonly STAMPS="${XDG_STATE_HOME:-${HOME}/.local/state}/book-guard/deploy"
 
 die() {
   echo "deploy: $*" >&2
   exit 1
+}
+
+# The git object ids of the paths a step builds from, on one line.
+fingerprint() {
+  local path ids=()
+  for path in "$@"; do
+    ids+=("$(git -C "${LIVE}" rev-parse "HEAD:${path}")")
+  done
+  echo "${ids[*]}"
+}
+
+# fresh NAME KEY: the step NAME last succeeded with exactly these inputs.
+fresh() {
+  [[ "${DEPLOY_FORCE:-0}" != 1 && -f "${STAMPS}/$1" && "$(<"${STAMPS}/$1")" == "$2" ]]
+}
+
+stamp() {
+  mkdir -p "${STAMPS}"
+  echo "$2" >"${STAMPS}/$1"
+}
+
+# The units' python imports the CLI, from the live checkout (an editable
+# install made from a worktree would run that worktree instead).
+imports_live() {
+  [[ "$(/usr/bin/python3 -c 'import book_guard._cli, book_guard; print(book_guard.__file__)')" \
+    == "${LIVE}/book_guard/__init__.py" ]]
 }
 
 git -C "${LIVE}" fetch --quiet origin
@@ -37,10 +72,15 @@ git -C "${LIVE}" pull --ff-only --quiet origin main
 [[ "$(git -C "${LIVE}" rev-parse HEAD)" == "$(git -C "${LIVE}" rev-parse origin/main)" ]] ||
   die "${LIVE} is not at origin/main"
 
-/usr/bin/python3 -m pip install --user --break-system-packages -q -e "${LIVE}" ||
-  die "pip install into the system python failed"
-/usr/bin/python3 -c 'import book_guard._cli' ||
-  die "the units' python cannot import book_guard"
+python_key="$(fingerprint pyproject.toml)"
+if fresh python "${python_key}" && imports_live; then
+  echo "deploy: pyproject.toml unchanged, pip install skipped"
+else
+  /usr/bin/python3 -m pip install --user --break-system-packages -q -e "${LIVE}" ||
+    die "pip install into the system python failed"
+  imports_live || die "the units' python cannot import book_guard from ${LIVE}"
+  stamp python "${python_key}"
+fi
 # The unit files ship with the code (a new one, like book-guard-grade, must
 # exist before a pass starts it); enabling stays install.sh's job.
 install -m 644 -t "${HOME}/.config/systemd/user" "${LIVE}"/book-guard*.service \
@@ -48,8 +88,14 @@ install -m 644 -t "${HOME}/.config/systemd/user" "${LIVE}"/book-guard*.service \
   die "could not install the unit files"
 systemctl --user daemon-reload || die "systemctl --user daemon-reload failed"
 
-"${LIVE}/scripts/install_desktop.sh"
-[[ -s "${BUNDLE}" ]] || die "desktop bundle missing: ${BUNDLE}"
+desktop_key="$(fingerprint app scripts/install_desktop.sh)"
+if fresh desktop "${desktop_key}" && [[ -s "${BUNDLE}" ]]; then
+  echo "deploy: app/ unchanged, desktop build skipped"
+else
+  "${LIVE}/scripts/install_desktop.sh"
+  [[ -s "${BUNDLE}" ]] || die "desktop bundle missing: ${BUNDLE}"
+  stamp desktop "${desktop_key}"
+fi
 
 # Every stage is its own phone_deploy process. Outside a claude session the
 # phone lease would name each one pid:N, so install would wait on prep's own
@@ -78,13 +124,20 @@ phone_build_and_install() {
   "${PHONE_DEPLOY}" "${LIVE}/app" --stage install
 }
 
-status=0
-phone_build_and_install || status=$?
-case "${status}" in
-  0) echo "deploy: phone updated" ;;
-  30 | 40) echo "deploy: phone out of reach or leased (${status}), APK not installed" ;;
-  *) die "phone_deploy failed (${status})" ;;
-esac
-[[ "${status}" -ne 0 || -s "${APK}" ]] ||
-  die "no release APK at ${APK}"
+# Stamped only after an install: a phone out of reach builds it again next time.
+phone_key="$(fingerprint app)"
+if fresh phone "${phone_key}"; then
+  echo "deploy: app/ unchanged since the last phone install, APK skipped"
+else
+  status=0
+  phone_build_and_install || status=$?
+  case "${status}" in
+    0) echo "deploy: phone updated" ;;
+    30 | 40) echo "deploy: phone out of reach or leased (${status}), APK not installed" ;;
+    *) die "phone_deploy failed (${status})" ;;
+  esac
+  [[ "${status}" -ne 0 || -s "${APK}" ]] ||
+    die "no release APK at ${APK}"
+  [[ "${status}" -ne 0 ]] || stamp phone "${phone_key}"
+fi
 echo "deploy: ok at $(git -C "${LIVE}" rev-parse --short HEAD)"
