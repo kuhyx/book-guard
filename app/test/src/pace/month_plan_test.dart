@@ -183,14 +183,17 @@ void main() {
   });
 
   group('computePace', () {
-    final r = rules();
+    // The flat monthly goal: the 2026 pool months (`monthly_goals`, e7b4f61)
+    // would change every number below.
+    const flat = {'monthly_goals': <String, int>{}};
+    final r = rules(flat);
 
     test(
       'the first month under the goal takes the old weights as its base',
       () {
         // October: 12 light days x 20 + 18 others x 40 = 960 against a 1000
         // goal; the goal only starts in November here.
-        final late = rules({'monthly_goal_start': '2026-11-01'});
+        final late = rules({...flat, 'monthly_goal_start': '2026-11-01'});
         final pace = computePace(late, {d(10, 5): 900}, d(11, 5), never);
         // Base 960, read 900: balance 60, over the 2 months left -> carry 30.
         expect(pace.carriedDebt, 30);
@@ -200,7 +203,7 @@ void main() {
     );
 
     test('free days leave the old base of an earlier month', () {
-      final late = rules({'monthly_goal_start': '2026-11-01'});
+      final late = rules({...flat, 'monthly_goal_start': '2026-11-01'});
       bool free(DateTime day) => day.month == 10 && day.day > 2;
       // October then has only the 2nd (a Friday, 40), nothing read.
       final pace = computePace(late, const {}, d(11, 5), free);
