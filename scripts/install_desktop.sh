@@ -10,7 +10,8 @@
 #
 # `dart build cli`, not `dart compile exe`: the latter refuses any package
 # whose graph has native build hooks (flutter_secure_storage pulls some in).
-# Idempotent; heavy steps run under capped.sh. --skip-web installs the
+# --no-wasm-dry-run: the default web build also compiles a wasm copy it throws
+# away (47 s -> 28 s, 2026-12-14). Idempotent; heavy steps run under capped.sh. --skip-web installs the
 # app/build/web already built (`flutter build web --release`), so the web
 # build and the rest each fit a 60 s action.
 # ============================================================================
@@ -49,7 +50,7 @@ build() {
         [[ -s "${APP_DIR}/build/web/index.html" ]] || fail "--skip-web: no app/build/web"
     else
         log "building the web app"
-        (cd "$APP_DIR" && run_capped "${SDK[@]}" flutter build web --release) >/dev/null || fail "flutter build web"
+        (cd "$APP_DIR" && run_capped "${SDK[@]}" flutter build web --release --no-wasm-dry-run) >/dev/null || fail "flutter build web"
     fi
     log "building the wrapper"
     (cd "$APP_DIR" && run_capped "${SDK[@]}" dart build cli -t bin/book_guard_desktop.dart -o build/cli) \
