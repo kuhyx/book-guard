@@ -8,8 +8,8 @@ cover setup, pytest and every app test file, each in a small slice.
 
 from __future__ import annotations
 
-import re
 from pathlib import Path
+import re
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
