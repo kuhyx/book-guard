@@ -1,3 +1,6 @@
+import 'package:book_guard_app/src/guard_api.dart';
+import 'package:book_guard_app/src/ui/cues.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The bar's bug glyph: copies the diagnostics, badged with the number of
@@ -25,4 +28,20 @@ class DiagnosticsButton extends StatelessWidget {
     ),
     onPressed: onPressed,
   );
+}
+
+/// Puts [api]'s diagnostics on the clipboard and says so.
+Future<void> copyDiagnostics(BuildContext context, GuardApi api) async {
+  final text = await api.errors.diagnostics();
+  await Clipboard.setData(ClipboardData(text: text));
+  if (context.mounted) {
+    showCue(
+      context,
+      const Cue(
+        CueKind.ok,
+        icon: Icons.content_paste,
+        semanticLabel: 'diagnostics copied',
+      ),
+    );
+  }
 }

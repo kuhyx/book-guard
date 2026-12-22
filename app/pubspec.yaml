@@ -25,6 +25,8 @@ dependencies:
   # wrapper injects it when proxying WebDAV.
   flutter_secure_storage: 11.2.0
   http: 1.7.0
+  # The public browser build keeps its records in IndexedDB (lib/site).
+  idb_shim: 2.11.6
   # Decodes the stored JPEG pixels *without* the EXIF turn, which is wrong
   # when the phone points straight down at a book, so the page can be
   # tried in all four orientations.

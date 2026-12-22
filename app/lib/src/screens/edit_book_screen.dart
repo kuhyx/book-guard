@@ -1,3 +1,4 @@
+import 'package:book_guard_app/site/site_app.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/screens/book_cues.dart';
@@ -149,14 +150,15 @@ class _EditBookScreenState extends State<EditBookScreen> {
         _field(_title, Icons.title, 'Title'),
         _field(_author, Icons.person, 'Author'),
         _field(_isbn, Icons.qr_code, 'ISBN', number: true),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: GlyphButton(
-            icon: Icons.travel_explore,
-            semanticLabel: 'Fill from ISBN',
-            onPressed: _busy ? null : _fill,
+        if (!siteApp)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: GlyphButton(
+              icon: Icons.travel_explore,
+              semanticLabel: 'Fill from ISBN',
+              onPressed: _busy ? null : _fill,
+            ),
           ),
-        ),
         const SizedBox(height: AppSpacing.md),
         _field(
           _pages,

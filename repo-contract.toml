@@ -1,0 +1,8 @@
+[site_app]
+name = "book-guard"
+title = "Book Guard"
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "app/build/site"
+summary = "Paper reading against a monthly pace: timed sessions by page number, summaries graded by your own chatbot."
+limits = "Nothing is locked. You type page numbers (no on-device OCR). No catalogue search, ebook reader or PC sync."

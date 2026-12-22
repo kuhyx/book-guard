@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:book_guard_app/site/site_app.dart';
 import 'package:book_guard_app/src/book_formats.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
@@ -69,11 +70,10 @@ class _BookTabState extends State<BookTab> {
   /// What the last upload step showed (a chip), kept until the next step.
   Widget? _note;
 
-  /// The job being followed right after an upload or a retry, fresher
-  /// than the 10-second snapshot; null once it has ended.
+  /// The job just uploaded or retried, fresher than the snapshot, or null.
   IndexJob? _live;
 
-  /// The failed job whose reason was last written to the error log.
+  /// The failed job last written to the error log.
   String _logged = '';
 
   @override
@@ -111,7 +111,7 @@ class _BookTabState extends State<BookTab> {
 
   void _step(Widget note) => setState(() => _note = note);
 
-  /// Shows the formats first, then picks, uploads and follows the indexing.
+  // Formats first, then pick, upload and follow the indexing.
   Future<void> _attach() async {
     if (!await showBookFormats(context)) return;
     await _run(() async {
@@ -134,8 +134,7 @@ class _BookTabState extends State<BookTab> {
     });
   }
 
-  /// Queues a failed (or stalled) file again -- offline too, through the
-  /// outbox; the 10-second refresh then shows its progress.
+  /// Queues a failed (or stalled) file again, offline too (the outbox).
   Future<void> _retry(IndexJob job) => _run(() async {
     final response = await widget.api.sendQueued('retry_book', {
       'file': job.file,
@@ -212,22 +211,23 @@ class _BookTabState extends State<BookTab> {
           ),
         if (book != null) ...[
           const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              GlyphButton(
-                icon: widget.desktop ? Icons.upload_file : Icons.photo_camera,
-                semanticLabel: 'Photograph contents',
-                onPressed: _busy ? null : _contents,
-              ),
-              GlyphButton(
-                icon: Icons.attach_file,
-                semanticLabel: 'Attach book file',
-                onPressed: _busy ? null : _attach,
-              ),
-            ],
-          ),
+          if (!siteApp)
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                GlyphButton(
+                  icon: widget.desktop ? Icons.upload_file : Icons.photo_camera,
+                  semanticLabel: 'Photograph contents',
+                  onPressed: _busy ? null : _contents,
+                ),
+                GlyphButton(
+                  icon: Icons.attach_file,
+                  semanticLabel: 'Attach book file',
+                  onPressed: _busy ? null : _attach,
+                ),
+              ],
+            ),
           if (_live ?? widget.state?.indexJob case final job?) ...[
             const SizedBox(height: AppSpacing.sm),
             IndexJobCard(job: job, onRetry: _busy ? null : () => _retry(job)),
@@ -237,12 +237,13 @@ class _BookTabState extends State<BookTab> {
             Align(alignment: Alignment.centerLeft, child: note),
           ],
         ],
-        BookFinder(
-          api: widget.api,
-          onChanged: widget.onChanged,
-          library: _library,
-          nationalLibrary: _national,
-        ),
+        if (!siteApp)
+          BookFinder(
+            api: widget.api,
+            onChanged: widget.onChanged,
+            library: _library,
+            nationalLibrary: _national,
+          ),
       ],
     );
   }

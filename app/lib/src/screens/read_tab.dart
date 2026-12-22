@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:book_guard_app/site/site_app.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/local_session.dart';
@@ -206,7 +207,7 @@ class _ReadTabState extends State<ReadTab> {
       waiting: widget.local?.waiting ?? 0,
       reading: _openStart,
       quiz: [if (step.kind == StepKind.summary) ?step.session],
-      ebook: step.kind == StepKind.start,
+      ebook: !siteApp && step.kind == StepKind.start,
       status: _photoStatus,
       onChanged: widget.onChanged,
       buttons: SessionButtons(

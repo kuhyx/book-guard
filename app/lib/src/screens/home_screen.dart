@@ -13,8 +13,6 @@ import 'package:book_guard_app/src/screens/phone_view.dart';
 import 'package:book_guard_app/src/screens/read_tab.dart';
 import 'package:book_guard_app/src/screens/status_tab.dart';
 import 'package:book_guard_app/src/summary_store.dart';
-import 'package:book_guard_app/src/ui/cues.dart';
-import 'package:flutter/services.dart';
 import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,7 +32,11 @@ class HomeScreen extends StatefulWidget {
     this.refreshEvery = const Duration(seconds: 10),
     this.reader,
     this.lostPhoto,
+    this.photoSource = pickPhoto,
   });
+
+  /// Where session photos come from.
+  final PhotoSource photoSource;
 
   /// The photo Android kept when it killed the app mid-camera, or null.
   final LostPhoto? lostPhoto;
@@ -154,21 +156,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     showLateAnswers(context, answers);
   }
 
-  Future<void> _copyDiagnostics() async {
-    final text = await widget.api.errors.diagnostics();
-    await Clipboard.setData(ClipboardData(text: text));
-    if (mounted) {
-      showCue(
-        context,
-        const Cue(
-          CueKind.ok,
-          icon: Icons.content_paste,
-          semanticLabel: 'diagnostics copied',
-        ),
-      );
-    }
-  }
-
   void _openSettings() {
     final page = widget.settingsPage;
     if (page == null) return;
@@ -192,6 +179,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         state: state,
         desktop: widget.desktop,
         onChanged: refresh,
+        photoSource: widget.photoSource,
         reader: widget.reader,
         local: local,
         journal: _journal,
@@ -216,7 +204,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               )
             : null,
         actions: [
-          DiagnosticsButton(waiting: _waiting, onPressed: _copyDiagnostics),
+          DiagnosticsButton(
+            waiting: _waiting,
+            onPressed: () => copyDiagnostics(context, widget.api),
+          ),
           IconButton(
             icon: const Icon(Icons.refresh, semanticLabel: 'refresh'),
             onPressed: refresh,
