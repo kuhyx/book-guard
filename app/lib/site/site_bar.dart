@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:book_guard_app/site/pace_lock_demo.dart';
 import 'package:book_guard_app/site/site_dialogs.dart';
 import 'package:book_guard_app/site/site_pc.dart';
 import 'package:book_guard_app/site/site_requests.dart';
@@ -101,6 +102,10 @@ class _SiteBarState extends State<SiteBar> {
               ),
             TextButton(onPressed: _newBook, child: const Text('New book')),
             TextButton(onPressed: _reset, child: const Text('Reset')),
+            TextButton(
+              onPressed: () => unawaited(showPaceLockDemo(context)),
+              child: const Text('Lock demo'),
+            ),
           ],
         ),
         if (_open case final open?) Text(_clock(open)),
