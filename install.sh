@@ -32,6 +32,8 @@ readonly UNITS=(
 # A copy, not the checkout: the wheel-todo unit must not run a branch.
 readonly LIB_DIR="${HOME}/.local/lib/book-guard"
 readonly RESUME_HOOK_DIR="/usr/lib/systemd/system-sleep"
+# The local models take ~20 GB each to load, plus the prompt's window.
+readonly MODEL_NEEDS_MB=24000
 
 log() { printf 'install: %s\n' "$1" >&2; }
 fail() { printf 'install: FAILED -- %s\n' "$1" >&2; exit 1; }
@@ -61,10 +63,30 @@ install_converters() {
     fi
 }
 
+model_memory_mb() {
+    # RAM plus graphics memory: ollama spills from the card into RAM.
+    local ram card=0
+    ram=$(awk '/^MemTotal:/ {print int($2 / 1024)}' "${BOOK_GUARD_MEMINFO:-/proc/meminfo}") || return 1
+    if command -v nvidia-smi >/dev/null; then
+        card=$(nvidia-smi --query-gpu=memory.total --format=csv,noheader,nounits 2>/dev/null \
+            | awk '/^[0-9]+/ {sum += $1} END {print sum + 0}') || card=0
+    fi
+    echo $(( ram + card ))
+}
+
 install_local_models() {
     # The fallback grader and contents reader for when Claude is down or out
     # of usage (book_guard/_local.py). The names come from the code, so the
     # two cannot drift; `ollama pull` is a no-op for a model already there.
+    # A PC too small to load them gets none (39 GB of download for nothing on
+    # an 8 GB laptop): there a call says "local model unavailable" and the
+    # grader goes on as it does when ollama is down.
+    local memory
+    memory=$(model_memory_mb) || fail "cannot read the size of the memory"
+    if (( memory < MODEL_NEEDS_MB )); then
+        log "no local models: they need ${MODEL_NEEDS_MB} MB of RAM and graphics memory, this PC has ${memory}"
+        return 0
+    fi
     command -v ollama >/dev/null || sudo pacman -S --needed --noconfirm ollama \
         || fail "pacman ollama"
     systemctl is-active --quiet ollama || sudo systemctl enable --now ollama \
@@ -125,4 +147,5 @@ main() {
     log "done -- uploads: $READING ; status: python3 -m book_guard status"
 }
 
-main "$@"
+# Sourced (by the tests), it only defines the functions.
+[[ "${BASH_SOURCE[0]}" != "$0" ]] || main "$@"

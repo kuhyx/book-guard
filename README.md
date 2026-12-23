@@ -116,6 +116,7 @@ At times Claude can't grade the summary.
 Its site may crash, or your plan may hit its cap.
 Then a local model on `ollama` grades the summary at once: `qwen3:32b`.
 Its row shows `detail.grader == "local:qwen3:32b"`.
+A small PC gets no local model.
 The PC may also lose that model for 5 minutes.
 Just then, the PC gives credit with no grade.
 It does this for each summary that holds 150 chars or more.
