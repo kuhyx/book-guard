@@ -43,7 +43,8 @@ def test_models_are_pulled_only_where_they_fit(
         env={
             **os.environ,
             # The python3 that runs the tests: the system's may lack gatelock.
-            "PATH": f"{stubs}:{Path(sys.executable).parent}:{os.environ['PATH']}",
+            "BOOK_GUARD_PYTHON": sys.executable,
+            "PATH": f"{stubs}:{os.environ['PATH']}",
             "BOOK_GUARD_MEMINFO": str(meminfo),
             "PYTHONPATH": str(INSTALL.parent),
         },

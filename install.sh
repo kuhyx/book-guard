@@ -11,7 +11,7 @@ set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 readonly REPO_DIR
-readonly SYSTEM_PYTHON="/usr/bin/python3"
+readonly SYSTEM_PYTHON="${BOOK_GUARD_PYTHON:-/usr/bin/python3}"
 readonly UNIT_DIR="${HOME}/.config/systemd/user"
 readonly HMAC_KEY="/etc/workout-locker/hmac.key"
 readonly READING="${HOME}/data/cloud/Reading"
