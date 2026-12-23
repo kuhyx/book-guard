@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 import subprocess
+import sys
 
 import pytest
 
@@ -41,7 +42,8 @@ def test_models_are_pulled_only_where_they_fit(
         ["/bin/bash", "-c", f'source "{INSTALL}"; install_local_models'],
         env={
             **os.environ,
-            "PATH": f"{stubs}:{os.environ['PATH']}",
+            # The python3 that runs the tests: the system's may lack gatelock.
+            "PATH": f"{stubs}:{Path(sys.executable).parent}:{os.environ['PATH']}",
             "BOOK_GUARD_MEMINFO": str(meminfo),
             "PYTHONPATH": str(INSTALL.parent),
         },
