@@ -131,8 +131,8 @@ install_units() {
 
 install_resume_hook() {
     # A root system-sleep hook (sudo, like pacman above): on resume past the
-    # 11:00 slot it starts book-guard.service as kuhy, so a slot that a
-    # suspend crossed is still decided (book-guard-resume.sh).
+    # 11:00 slot it starts book-guard.service as each user who has the unit,
+    # so a slot that a suspend crossed is still decided (book-guard-resume.sh).
     log "installing the resume hook into $RESUME_HOOK_DIR"
     sudo install -m 755 -o root -g root "$REPO_DIR/book-guard-resume.sh" \
         "$RESUME_HOOK_DIR/book-guard-resume" || fail "resume hook"
