@@ -14,6 +14,7 @@ requires-python = ">=3.14"
 # unless the day keeps book).
 # focus-project: an active focus project stands the gate down like a sick
 # day (book_guard._focus); a missing install fails closed (the gate applies).
+# crdt-sync: the ledger on every PC (book_guard._sync), sealed in Firebase.
 # pillow: EXIF capture time + downscaling before the vision call.
 # fastembed: multilingual embeddings that anchor photos in the ebook file.
 # Skipped on Python 3.15: its onnxruntime has no cp315 wheel yet, and
@@ -30,6 +31,7 @@ dependencies = [
     "freedays @ git+https://github.com/kuhyx/utils@freedays-v0.4.6#subdirectory=freedays",
     "sickdays @ git+https://github.com/kuhyx/utils@sickdays-v0.5.12#subdirectory=sickdays",
     "focus-project @ git+https://github.com/kuhyx/utils@focus-project-v0.10.6#subdirectory=focus_project",
+    "crdt-sync @ git+https://github.com/kuhyx/utils@crdt-sync-v0.11.1#subdirectory=crdt-sync",
     "fastembed==0.10.0; python_version < '3.15'",
     "mobi==0.4.1",
     "numpy==2.5.5",
@@ -42,9 +44,9 @@ book-guard = "book_guard._cli:main"
 # Only the read-only MCP server (book_guard._mcp) needs this; it runs from its
 # own venv (scripts/setup_mcp.sh), never the systemd path.
 [project.optional-dependencies]
-mcp = ["mcp==2.4.0"]
+mcp = ["mcp==2.4.1"]
 # The test + lint toolchain the pre-commit gate runs from .venv.
-dev = ["mypy==2.5.0", "pylint==4.2.0", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.9.0"]
+dev = ["mypy==2.5.0", "pylint==4.2.1", "pytest==9.2.0", "pytest-cov==7.1.0", "pytest-xdist==3.9.0"]
 
 [build-system]
 requires = ["setuptools>=61"]

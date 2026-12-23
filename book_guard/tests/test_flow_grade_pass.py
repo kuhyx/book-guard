@@ -13,7 +13,15 @@ from typing import TYPE_CHECKING, Any
 
 import pytest
 
-from book_guard import _actions, _cli, _grade_pass, _grader_wait, _grading, _local
+from book_guard import (
+    _actions,
+    _cli,
+    _grade_pass,
+    _grader_wait,
+    _grading,
+    _local,
+    _sync,
+)
 from book_guard._claude import ClaudeUnavailableError
 from book_guard._constants import GRADER_GRACE
 from book_guard._requests import Response
@@ -50,7 +58,8 @@ def test_the_photo_pass_leaves_summaries_and_starts_the_grader(
     _actions.process(bg_paths, now=1.0)
     assert seen == ["note"]
     assert (bg_paths.requests / "req-sum-0001.json").exists()
-    assert kicked == [_grade_pass.GRADE_UNIT]
+    # The grader for the summary, then the sync: each off this pass, no wait.
+    assert kicked == [_grade_pass.GRADE_UNIT, _sync.SYNC_UNIT]
     assert bg_paths.next_file.exists()
 
 
@@ -58,7 +67,8 @@ def test_no_summary_no_grader(bg_paths: Paths, monkeypatch: pytest.MonkeyPatch) 
     kicked: list[str] = []
     monkeypatch.setattr(_actions, "kick", kicked.append)
     _actions.process(bg_paths, now=1.0)
-    assert kicked == []
+    # Every pass asks for the other PCs' rows: a lock that polls opens by itself.
+    assert kicked == [_sync.SYNC_UNIT]
 
 
 def test_the_grade_pass_answers_summaries_and_publishes(
@@ -66,10 +76,13 @@ def test_the_grade_pass_answers_summaries_and_publishes(
 ) -> None:
     seen: list[str] = []
     monkeypatch.setattr(_grade_pass, "HANDLERS", _handlers(seen))
+    kicked: list[str] = []
+    monkeypatch.setattr(_grade_pass, "kick", kicked.append)
     _put(bg_paths, "req-sum-0001", "summary")
     _put(bg_paths, "req-note-001", "note")
     _cli.main(["grade"])
     assert seen == ["summary"]
+    assert kicked == [_sync.SYNC_UNIT]  # the other PCs get the verdict now
     assert (bg_paths.requests / "req-note-001.json").exists()
     assert bg_paths.next_file.exists()
 
@@ -101,9 +114,14 @@ def test_the_grace_clock_starts_at_submit(
     )
 
 
-def test_an_empty_grade_pass_publishes_nothing(bg_paths: Paths) -> None:
+def test_an_empty_grade_pass_publishes_nothing(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    kicked: list[str] = []
+    monkeypatch.setattr(_grade_pass, "kick", kicked.append)
     assert _grade_pass.grade_pass(bg_paths) == 0
     assert not bg_paths.next_file.exists()
+    assert kicked == []
 
 
 def test_the_grade_command_says_when_another_runs(

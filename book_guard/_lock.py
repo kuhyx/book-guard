@@ -40,6 +40,7 @@ from book_guard._lock_view import (
 from book_guard._night_lockdown import gate_hold
 from book_guard._publish import write_next_file
 from book_guard._state import Snapshot, awaiting_quiz, snapshot
+from book_guard._sync import sync_ledger
 from book_guard._worker import OneJob
 
 if TYPE_CHECKING:
@@ -244,6 +245,7 @@ def run_gate(paths: Paths, *, production: bool, today: date | None = None) -> in
         # No X at start is a wait, not a TclError crash loop (~15,700 restarts,
         # 2026-11-17), and it comes before deciding: the verdict is the later one.
         wait_for_x_server()
+    sync_ledger(paths)  # pages another PC credited count before the verdict
     auto_grant(paths, today=today)
     snap = snapshot(paths, today=today)
     write_next_file(paths, snap)

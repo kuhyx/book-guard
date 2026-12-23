@@ -186,6 +186,27 @@ def test_run_gate_on_pace_does_not_lock(
     assert seen.events == []
 
 
+def test_run_gate_takes_the_other_pcs_rows_before_it_decides(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Pages another PC credited open the gate: no lock on a second PC."""
+    seen = install_lock_fakes(monkeypatch)
+    order: list[str] = []
+
+    def synced(paths: Paths) -> None:
+        order.append("sync")
+        add_credit(paths, "2026-10-02", 1000)  # what the other PC holds
+
+    def granted(*_a: object, **_k: object) -> None:
+        order.append("grant")
+
+    monkeypatch.setattr(_lock, "sync_ledger", synced)
+    monkeypatch.setattr(_lock, "auto_grant", granted)
+    assert _lock.run_gate(bg_paths, production=False, today=date(2026, 10, 20)) == 0
+    assert order == ["sync", "grant"]
+    assert seen.events == []  # on pace with the synced pages: no lock
+
+
 def test_run_gate_behind_locks_and_runs(
     bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
 ) -> None:

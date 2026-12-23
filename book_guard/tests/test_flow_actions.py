@@ -51,6 +51,8 @@ def _notifier(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     sent: list[list[str]] = []
     monkeypatch.setattr(shutil, "which", lambda name: f"/usr/bin/{name}")
     monkeypatch.setattr(subprocess, "run", lambda argv, **_k: sent.append(argv))
+    # Each pass starts the sync unit: that start is no toast.
+    monkeypatch.setattr(_actions, "kick", lambda _unit: None)
     return sent
 
 

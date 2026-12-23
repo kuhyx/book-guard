@@ -23,6 +23,7 @@ from book_guard import (
     _library_cli,
     _manual_start,
     _quiz_cli,
+    _sync,
     _widen,
 )
 from book_guard._actions import process
@@ -193,6 +194,7 @@ def _parser() -> argparse.ArgumentParser:
         ("retime", "widen a session the app lost a photo of", _widen.cmd_retime),
         ("accept", "credit a session by hand, without the grader", _accept.cmd_accept),
         ("start", "open a session without a start photo", _manual_start.cmd_start),
+        ("sync", "push the ledger, take the other PCs' rows", _sync.cmd_sync),
     ]
     subs = {}
     for name, help_text, handler in commands:

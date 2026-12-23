@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from book_guard import _cli, _index_cli, _indexer, _indexjob
+from book_guard import _cli, _index_cli, _indexer, _indexjob, _sync
 from book_guard.tests._flow_helpers import LONG_TEXT, add_book
 from book_guard.tests._index_helpers import drop
 
@@ -107,10 +107,11 @@ def test_process_marks_and_kicks_but_never_indexes(
 ) -> None:
     add_book(bg_paths)
     drop(bg_paths)
-    kicked: list[bool] = []
-    monkeypatch.setattr("book_guard._actions.kick", lambda _u: kicked.append(True))
+    kicked: list[str] = []
+    monkeypatch.setattr("book_guard._actions.kick", kicked.append)
     _cli.main(["process"])
-    assert kicked == [True]
+    # The index unit for the dropped file; the ledger sync starts on each pass.
+    assert kicked == [_indexer.INDEX_UNIT, _sync.SYNC_UNIT]
     assert (bg_paths.books / "war.txt").exists()  # photos first: not indexed
     assert (_indexjob.load(bg_paths) or {})["stage"] == "uploaded"
 

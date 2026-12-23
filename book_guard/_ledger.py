@@ -217,3 +217,52 @@ def append(path: Path, key_file: Path, entry: Entry) -> bool:
     rows.append(payload)
     write_json(path, {"version": 1, "entries": rows}, indent=1)
     return True
+
+
+def _moment(row: object) -> datetime | None:
+    """When a stored row was made; ``None`` for a row with no readable time."""
+    stamp = row.get("created_at") if isinstance(row, dict) else None
+    try:
+        made = datetime.fromisoformat(str(stamp))
+    except ValueError:
+        _logger.warning(
+            "ledger row with no readable created_at (%r) keeps its place", stamp
+        )
+        return None
+    return made if made.tzinfo else made.replace(tzinfo=UTC)
+
+
+def merge(path: Path, key_file: Path, incoming: list[Entry]) -> int:
+    """Sign and place rows another PC made; returns how many were new.
+
+    A row whose id is in the file is left out. A new one goes in before the
+    first row that is newer, so the file stays in time order (``book_at`` and
+    ``verdicts`` read it in that order); no row is removed or changed.
+
+    Raises:
+        OSError: The key is unreadable or the write failed.
+    """
+    rows = _raw_rows(path)
+    known = {r.get("entry_id") for r in rows if isinstance(r, dict)}
+    times = [_moment(row) for row in rows]
+    before = len(rows)
+    for entry in incoming:
+        if entry.entry_id in known:
+            continue
+        payload = entry.payload()
+        signature = compute_entry_hmac(payload, key_file=key_file)
+        if signature is None:
+            msg = f"integrity key {key_file} is unreadable; refusing to write"
+            raise OSError(msg)
+        payload["hmac"] = signature
+        made = _moment(payload)
+        later = (
+            i for i, at in enumerate(times) if made and at is not None and at > made
+        )
+        place = next(later, len(rows))
+        rows.insert(place, payload)
+        times.insert(place, made)
+        known.add(entry.entry_id)
+    if len(rows) > before:
+        write_json(path, {"version": 1, "entries": rows}, indent=1)
+    return len(rows) - before

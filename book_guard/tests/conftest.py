@@ -11,6 +11,8 @@ Autouse, so no test can forget them:
 * embeddings come from a tiny deterministic fake instead of fastembed; where
   fastembed is not installed (Python 3.15: no onnxruntime wheel yet) a fake
   ``fastembed`` module stands in for it;
+* the ledger sync is off: crdt_sync's config and password files point at
+  names that are not there, and a sync test passes a folder-backed fake;
 * the background index unit is never started (``systemctl --user start``
   raises unless a test installs its own fake); a test that runs a repo shell
   script against stub commands on ``PATH`` asks for :func:`run_script`;
@@ -190,6 +192,10 @@ def _hermetic(
         raise AssertionError(msg)
 
     monkeypatch.setattr("book_guard._indexer.subprocess.run", no_systemctl)
+    # The ledger sync is off (as on a PC with no crdt-sync config) unless a
+    # test passes its own client: no test may reach kuhy's Firebase.
+    monkeypatch.setattr("crdt_sync.CONFIG_FILE", bg_paths.data_dir / "no-crdt-sync")
+    monkeypatch.setattr("crdt_sync.PASSWORD_FILE", bg_paths.data_dir / "no-password")
     monkeypatch.delenv("BOOK_GUARD_ROOT", raising=False)
     # A real X probe would open a Tk root on whatever display the run has.
     monkeypatch.setattr("book_guard._lock.wait_for_x_server", lambda **_k: True)

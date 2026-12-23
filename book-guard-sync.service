@@ -1,0 +1,11 @@
+[Unit]
+Description=Push the book-guard ledger and take the rows of the other PCs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -m book_guard sync
+# A PC with no network is not a failed unit: the run says why in the journal
+# and the gate decides on the local file.
+SuccessExitStatus=1
+Nice=10
+TimeoutStartSec=2min

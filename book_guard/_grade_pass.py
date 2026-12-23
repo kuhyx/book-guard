@@ -17,9 +17,11 @@ from typing import TYPE_CHECKING, Final
 from book_guard import _paths
 from book_guard._app_handlers import HANDLERS
 from book_guard._flock import try_exclusive
+from book_guard._indexer import kick
 from book_guard._publish import write_next_file
 from book_guard._requests import GRADED, handle_requests, pending_kinds
 from book_guard._state import snapshot
+from book_guard._sync import SYNC_UNIT
 
 if TYPE_CHECKING:
     import argparse
@@ -56,6 +58,7 @@ def grade_pass(paths: Paths) -> int | None:
             answered += more
         if answered:
             write_next_file(paths, snapshot(paths))
+            kick(SYNC_UNIT)  # the other PCs get the verdict now, not in 2 min
         return answered
 
 

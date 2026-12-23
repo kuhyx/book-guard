@@ -166,6 +166,30 @@ Its ledger row has `detail.source == "ebook"` and `detail.estimated == "1"`.
 It can't share time with a paper session.
 The PC drops a paper session that spans it later.
 
+## Each PC holds the same ledger
+
+Each PC sends its ledger rows to Firebase.
+It also takes the rows of the other PCs.
+So a second PC counts the pages that the first one gave credit for.
+`book-guard sync` does one such run, and `book-guard-sync.service` runs that command.
+Each photo pass starts that job, and each grade does too.
+The lock runs a pass each 30 seconds.
+So a pass on one PC ends the lock of the other PC.
+That lock needs about a minute for it, and no help from you.
+The network holds up no pass.
+The gate runs one sync of its own just before it makes its choice.
+A failed sync just warns, and the gate then reads the local file.
+Each PC signs its rows with its own key, `/etc/workout-locker/hmac.key`.
+So a PC signs each row that it takes once more.
+It keeps the `entry_id`, the time, and the device of that row.
+It puts the row at its own time in the file.
+The text in `~/.config/crdt-sync/password` seals each row before it leaves the PC.
+Firebase can read just the `entry_id` and the time of a row.
+A new PC needs no key copy.
+Its first sync makes its session from the session of a guard like `diet-guard`.
+A PC with no `~/.config/crdt-sync/firebase.json` runs no sync.
+A test root, set by `BOOK_GUARD_ROOT`, runs no sync too.
+
 ## A new file holds the rules
 
 [`DOCS-rules.md`](DOCS-rules.md) holds the rules for the pace, the lock, and the bonus.
@@ -187,6 +211,7 @@ book-guard library                     # it lists each book, with `--isbn X` and
 book-guard backfill-inclusive          # you run it once: it adds 1 page to each session with credit
                                        #   from the time when one end did not count; it takes `--dry-run`
 book-guard index                       # it indexes the files that you drop in `Reading/books`
+book-guard sync                        # it sends the ledger rows and takes those of the other PCs
 ```
 
 ## The PC can index book files on its own

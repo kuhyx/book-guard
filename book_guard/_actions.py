@@ -26,6 +26,7 @@ from book_guard._pictos import BOOK, GLYPH, toast_body, toast_icon
 from book_guard._publish import write_next_file
 from book_guard._requests import GRADED, handle_requests
 from book_guard._state import Snapshot, awaiting_quiz, snapshot
+from book_guard._sync import SYNC_UNIT
 
 if TYPE_CHECKING:
     from datetime import date
@@ -130,6 +131,8 @@ def process(
     # Last: the photos are out before a summary is even looked at.
     if waiting(paths):
         kick(GRADE_UNIT)
+    # The other PCs' rows come in off this pass too: never a wait on the network.
+    kick(SYNC_UNIT)
     return result, snap
 
 
