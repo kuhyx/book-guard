@@ -58,9 +58,9 @@ repos:
   - repo: local
     hooks:
       - id: pytest
-        name: pytest (100% branch coverage)
-        entry: |
-          bash -c 'if .venv/bin/python -c "import xdist" 2>/dev/null; then exec .venv/bin/python -m pytest -p no:cacheprovider -q -n 2; else echo "pytest-xdist missing (run scripts/setup_dev.sh): serial run" >&2; exec .venv/bin/python -m pytest -p no:cacheprovider -q; fi'
+        # A few seconds of tests; CI (tests.yml) runs all at 100% coverage.
+        name: pytest (the tests of the change)
+        entry: scripts/run_pytest.sh
         language: system
         pass_filenames: false
         types: [python]

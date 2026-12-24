@@ -14,9 +14,9 @@ cd "$(git rev-parse --show-toplevel)"
 CHANGED=()
 while IFS= read -r f; do
     [[ -n "$f" && -e "$f" ]] && CHANGED+=("$f")
-done < <({ git diff --name-only HEAD 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
+done < <({ git diff --name-only "${TEST_CHANGED_BASE:-HEAD}" 2>/dev/null || true; git ls-files --others --exclude-standard; } | sort -u)
 
-readonly PY=".venv/bin/python"
+readonly PY="${TEST_PYTHON:-.venv/bin/python}"
 py_full=0 py_touched=0 app_touched=0
 py_tests=() app_files=()
 
@@ -62,7 +62,8 @@ if [[ $py_touched -eq 1 ]]; then
         "$PY" -m pytest -q --tb=short --no-cov "${uniq_py[@]}" || rc=1
     fi
 fi
-if [[ $app_touched -eq 1 ]]; then
+# TEST_CHANGED_ONLY=python: the commit gate has a hook of its own for the app.
+if [[ $app_touched -eq 1 && "${TEST_CHANGED_ONLY:-}" != python ]]; then
     # The commit gate's mapping: changed tests plus the importers of changed
     # lib files, capped at its GATE_MAX files (CI app.yml runs them all).
     scripts/app_test_changed.sh "${app_files[@]}" || rc=1

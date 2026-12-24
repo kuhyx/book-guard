@@ -1,6 +1,7 @@
 #!/bin/bash
 # ============================================================================
-# app_test_changed.sh -- the commit gate's Flutter tests, under a minute.
+# app_test_changed.sh -- the commit gate's Flutter tests, for the few
+# seconds scripts/fit.sh gives them.
 #
 # The whole pre-commit run must end under 60 s and holds one build slot; each
 # flutter run warms the VM in ~1.3 s per file (CI app.yml runs everything),
@@ -133,7 +134,7 @@ main() {
     else
         echo "app: ${#tests[@]} test file(s)"
     fi
-    exec "${FLUTTER[@]}" test -j 1 --reporter=compact "${tests[@]}"
+    exec "${REPO_DIR}/scripts/fit.sh" -- "${FLUTTER[@]}" test -j 1 --reporter=compact "${tests[@]}"
 }
 
 main "$@"
