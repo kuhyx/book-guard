@@ -1,7 +1,7 @@
 #!/bin/bash
 # ============================================================================
 # The pytest pre-commit hook: the tests of the change, for the few seconds
-# scripts/fit.sh gives them. CI (tests.yml) runs the whole suite at 100%
+# scripts/fit.sh gives them. scripts/nightly.sh runs the whole suite at 100%
 # branch coverage.
 #
 # A linked worktree has no .venv, so the main checkout's is used there. The

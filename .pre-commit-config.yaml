@@ -58,7 +58,7 @@ repos:
   - repo: local
     hooks:
       - id: pytest
-        # A few seconds of tests; CI (tests.yml) runs all at 100% coverage.
+        # A few seconds of tests; scripts/nightly.sh runs all of them.
         name: pytest (the tests of the change)
         entry: scripts/run_pytest.sh
         language: system
@@ -107,9 +107,9 @@ repos:
         pass_filenames: true
         files: >-
           (pubspec\.(yaml|lock)|pyproject\.toml|requirements.*\.txt
-          |\.fvmrc|\.github/workflows/.*\.ya?ml)$
+          |\.fvmrc)$
       - id: app-format
-        name: dart format (app, as CI checks it)
+        name: dart format (app, as the night run checks it)
         entry: bash -c 'cd app && $(command -v fvm >/dev/null && echo fvm) dart format --output=none --set-exit-if-changed lib test bin'
         language: system
         pass_filenames: false
@@ -118,8 +118,8 @@ repos:
         name: flutter test (app)
         # At most 6 test files (scripts/app_test_changed.sh GATE_MAX): changed
         # tests first, then direct importers of changed lib files; a pubspec
-        # or --all-files run takes an even spread of 6. CI (app.yml) runs the
-        # whole suite. The script runs -j 1: the whole
+        # or --all-files run takes an even spread of 6. scripts/nightly.sh
+        # runs the whole suite. The script runs -j 1: the whole
         # pre-commit run sits in one 2 GiB capped.sh scope with no swap
         # (anon peak 2026-11-17: -j 2 1680 MiB, -j 1 1073 MiB). Pinned by
         # test_repo_hooks.py.

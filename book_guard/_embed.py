@@ -43,7 +43,7 @@ class EmbedderUnavailableError(RuntimeError):
     """fastembed is not installed: indexing and anchoring cannot run here.
 
     pyproject skips fastembed on Python 3.15 until onnxruntime ships a cp315
-    wheel; the weekly ``onnxruntime-wheel`` workflow says when to drop that
+    wheel; the night run says when to drop that
     marker and this guard.
     """
 

@@ -219,6 +219,7 @@ tree: never restart it from a test run.
 
 - run: `BOOK_GUARD_ROOT=.demo .venv/bin/python -m book_guard --help` | sandbox CLI
 - test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/app_test_all.sh` | one app slice per call: `scripts/app_test_all.sh K/6`
+- nightly: `scripts/nightly.sh`
 - gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)

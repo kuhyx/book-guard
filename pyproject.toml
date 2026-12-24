@@ -19,7 +19,7 @@ requires-python = ">=3.14"
 # fastembed: multilingual embeddings that anchor photos in the ebook file.
 # Skipped on Python 3.15: its onnxruntime has no cp315 wheel yet, and
 # book_guard._embed raises one clear error there. When the weekly
-# onnxruntime-wheel workflow reports the wheel, drop the marker here and the
+# night run reports the wheel, drop the marker here and the
 # guard in _embed.py.
 # mobi: unpacks MOBI/AZW/AZW3 to HTML/EPUB for book_guard._booktext (GPL-3.0,
 # iscc/mobi; replaces calibre's ebook-convert for those formats).

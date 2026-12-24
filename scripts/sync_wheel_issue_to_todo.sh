@@ -2,7 +2,7 @@
 # ============================================================================
 # sync_wheel_issue_to_todo.sh -- the open onnxruntime-wheel issue -> one task.
 #
-# The weekly onnxruntime-wheel workflow opens a GitHub issue when onnxruntime
+# scripts/check_onnxruntime_wheel.py (in the night run) opens a GitHub issue when onnxruntime
 # ships a cp315 wheel. This (book-guard-wheel-todo.timer) adds a todo-app task
 # for it, deduped by title, and adds nothing while unpin task 0ea3306e is
 # still open. Needs gh (logged in) and the todo app checkout (dart).

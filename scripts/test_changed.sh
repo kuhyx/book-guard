@@ -65,7 +65,7 @@ fi
 # TEST_CHANGED_ONLY=python: the commit gate has a hook of its own for the app.
 if [[ $app_touched -eq 1 && "${TEST_CHANGED_ONLY:-}" != python ]]; then
     # The commit gate's mapping: changed tests plus the importers of changed
-    # lib files, capped at its GATE_MAX files (CI app.yml runs them all).
+    # lib files, capped at its GATE_MAX files (scripts/nightly.sh runs them all).
     scripts/app_test_changed.sh "${app_files[@]}" || rc=1
 fi
 [[ $rc -eq 0 ]] && echo "test-changed: pass" || echo "test-changed: FAIL"

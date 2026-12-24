@@ -3,7 +3,7 @@
 
 A deps bump (app/pubspec.lock) ran the whole app suite inside one
 ``pre-commit run`` and held a build slot past 60 s (2026-11-22). The hook now
-starts at most ``GATE_MAX`` test files, changed tests first; CI (app.yml)
+starts at most ``GATE_MAX`` test files, changed tests first; scripts/nightly.sh
 runs the whole suite.
 """
 

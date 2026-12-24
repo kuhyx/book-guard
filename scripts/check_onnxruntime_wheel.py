@@ -2,9 +2,9 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """Weekly re-check: has the latest onnxruntime shipped a cp315 wheel yet?
 
-fastembed needs onnxruntime, which had no Python 3.15 wheel when CI moved to
-"3.x", so pyproject skips fastembed on 3.15 and ``_embed`` raises there.
-This asks PyPI once a week (``.github/workflows/onnxruntime-wheel.yml``).
+fastembed needs onnxruntime, which had no Python 3.15 wheel when this repo moved to
+3.x, so pyproject skips fastembed on 3.15 and ``_embed`` raises there.
+``scripts/nightly.sh`` asks PyPI each night.
 No cp315 wheel: exit 0, nothing happens. A cp315 wheel: exit 1 and open one
 GitHub issue (deduped by title) saying what to remove; the
 ``book-guard-wheel-todo`` user timer turns that issue into a todo-app task.
@@ -32,7 +32,7 @@ ISSUE_TITLE: Final = "onnxruntime ships a cp315 wheel: unpin fastembed on 3.15"
 ISSUE_BODY: Final = (
     "onnxruntime {version} ships a {tag} wheel, so fastembed installs on "
     "Python 3.15: drop the marker in `pyproject.toml` and the guard in "
-    "`_embed.py` (plus this check and its workflow and user timer)."
+    "`_embed.py` (plus this check, its nightly step and user timer)."
 )
 
 

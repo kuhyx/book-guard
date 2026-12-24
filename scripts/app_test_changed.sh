@@ -4,14 +4,14 @@
 # seconds scripts/fit.sh gives them.
 #
 # The whole pre-commit run must end under 60 s and holds one build slot; each
-# flutter run warms the VM in ~1.3 s per file (CI app.yml runs everything),
+# flutter run warms the VM in ~1.3 s per file (scripts/nightly.sh runs everything),
 # so at most GATE_MAX test files are ever started by this hook regardless of
 # what the commit touches.
 #
 # Selection order: every changed test file first, then importer-selected tests
 # (lib importers up to 4 levels deep), deduped keeping first occurrence. A
 # pubspec, analysis_options, bin/, or an unreachable lib triggers an even
-# spread of GATE_MAX over the full suite instead of `full`. CI (.github/workflows/app.yml)
+# spread of GATE_MAX over the full suite instead of `full`. scripts/nightly.sh
 # always runs the whole suite.
 #
 # Usage: scripts/app_test_changed.sh FILE... (paths from the repo root, as
@@ -30,7 +30,7 @@ readonly FLUTTER
 
 # At most this many test files in a single run: the whole pre-commit run takes
 # ~45 s without app-test, so 12-13 s remain; ~1.3 s per file warm keeps us under.
-# CI (.github/workflows/app.yml) runs every file regardless.
+# scripts/nightly.sh runs every file regardless.
 GATE_MAX=6
 readonly GATE_MAX
 
@@ -129,7 +129,7 @@ main() {
     fi
 
     if [[ ${#tests[@]} -gt GATE_MAX ]]; then
-        echo "app: ${GATE_MAX} of ${#tests[@]} test file(s); CI (app.yml) runs the whole suite"
+        echo "app: ${GATE_MAX} of ${#tests[@]} test file(s); scripts/nightly.sh runs the whole suite"
         tests=("${tests[@]:0:GATE_MAX}")
     else
         echo "app: ${#tests[@]} test file(s)"
