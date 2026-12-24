@@ -77,6 +77,7 @@ class LibrarySessionTile extends StatelessWidget {
             spacing: AppSpacing.sm,
             children: [
               for (final p in s.photos)
+                // one-look: the photo itself opens; no button look.
                 InkWell(
                   onTap: () => openPhoto(context, api, p.file),
                   child: Column(

@@ -62,6 +62,7 @@ class FailedPhotoCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // one-look: the photo itself opens; no button look.
             InkWell(
               key: ValueKey('failed-photo-${failed.entry.name}'),
               onTap: onOpen,

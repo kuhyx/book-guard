@@ -37,16 +37,14 @@ void main() {
     tester,
   ) async {
     final button = await _button(tester, StepKind.start);
-    final colors = tester.element(find.byType(FilledButton)).statusColors;
-    expect(_fill(tester, button), colors.success);
+    expect(_fill(tester, button), AppButtonTone.success.fill);
     expect(tester.getSize(find.byIcon(Icons.play_arrow)).width, 32);
     expect(tester.getSize(find.byIcon(Icons.photo_camera)).width, 16);
   });
 
   testWidgets('stop is a red stop with the start page', (tester) async {
     final button = await _button(tester, StepKind.stop);
-    final colors = tester.element(find.byType(FilledButton)).statusColors;
-    expect(_fill(tester, button), colors.danger);
+    expect(_fill(tester, button), AppButtonTone.danger.fill);
     expect(tester.getSize(find.byIcon(Icons.stop)).width, 32);
     expect(find.text('40'), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow), findsNothing);

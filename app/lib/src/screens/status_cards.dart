@@ -36,7 +36,10 @@ class LockMark extends StatelessWidget {
 /// The month's pace, or today's number when the PC asks one a day.
 class PaceCard extends StatelessWidget {
   /// Creates the card for [pace].
-  const new({required this.pace, super.key});
+  const new({required this.pace, this.onTap, super.key});
+
+  /// Opens the pace details; null leaves the card inert.
+  final VoidCallback? onTap;
 
   /// The PC's pace position.
   final Pace pace;
@@ -44,38 +47,54 @@ class PaceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final asks = pace.todayRequired;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    final body = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (pace.daily && asks != null)
+          ..._day(context, asks)
+        else
+          ..._month(context),
+        const SizedBox(height: AppSpacing.sm),
+        Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.xs,
           children: [
-            if (pace.daily && asks != null)
-              ..._day(context, asks)
-            else
-              ..._month(context),
-            const SizedBox(height: AppSpacing.sm),
-            Wrap(
-              spacing: AppSpacing.md,
-              runSpacing: AppSpacing.xs,
-              children: [
-                if (pace.excused > 0)
-                  IconNum(
-                    sickGlyph,
-                    '${pace.excused}',
-                    semanticLabel: 'sick days excused',
-                  ),
-                if (pace.carriedDebt > 0)
-                  IconNum(
-                    Icons.history,
-                    '${pace.carriedDebt}',
-                    semanticLabel: 'carried from last month',
-                  ),
-              ],
-            ),
+            if (pace.excused > 0)
+              IconNum(
+                sickGlyph,
+                '${pace.excused}',
+                semanticLabel: 'sick days excused',
+              ),
+            if (pace.carriedDebt > 0)
+              IconNum(
+                Icons.history,
+                '${pace.carriedDebt}',
+                semanticLabel: 'carried from last month',
+              ),
           ],
         ),
-      ),
+      ],
+    );
+    return AppCard(
+      onTap: onTap,
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      // The mark sits inside the card, so a tap on it is a tap on the card.
+      child: onTap == null
+          ? body
+          : Stack(
+              children: [
+                body,
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  child: Icon(
+                    Icons.unfold_more,
+                    color: Theme.of(context).hintColor,
+                    semanticLabel: 'pace details',
+                  ),
+                ),
+              ],
+            ),
     );
   }
 

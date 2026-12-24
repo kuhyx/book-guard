@@ -77,7 +77,7 @@ class SummarySection extends StatelessWidget {
           icon: Icons.check,
           semanticLabel: 'Submit summary',
           filled: true,
-          fill: stepStyle(context, StepKind.summary).color,
+          tone: stepStyle(context, StepKind.summary).tone,
           onPressed: onSubmit,
           badge: Row(
             mainAxisSize: MainAxisSize.min,

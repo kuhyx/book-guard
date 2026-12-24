@@ -95,6 +95,7 @@ class _Detail extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           children: [
             for (final p in photos)
+              // one-look: the photo itself opens; no button look.
               InkWell(
                 onTap: () => openPhoto(context, api, '${p['file']}'),
                 child: Column(

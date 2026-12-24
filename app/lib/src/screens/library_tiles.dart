@@ -56,6 +56,7 @@ class BookTile extends StatelessWidget {
       color: fill,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
+      // one-look: a book's own colour, which AppCard lacks.
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,

@@ -6,12 +6,27 @@ import 'package:material_ui/material_ui.dart';
 /// the summary looked alike): a green play, a red stop, an amber pen. The
 /// Read tab's badge and the Status tile of an owed summary use the same
 /// pen in the same amber.
-({IconData icon, Color color}) stepStyle(BuildContext context, StepKind kind) {
+({IconData icon, Color color, AppButtonTone tone}) stepStyle(
+  BuildContext context,
+  StepKind kind,
+) {
   final colors = context.statusColors;
   return switch (kind) {
-    StepKind.start => (icon: Icons.play_arrow, color: colors.success),
-    StepKind.stop => (icon: Icons.stop, color: colors.danger),
-    StepKind.summary => (icon: Icons.edit, color: colors.warning),
+    StepKind.start => (
+      icon: Icons.play_arrow,
+      color: colors.success,
+      tone: AppButtonTone.success,
+    ),
+    StepKind.stop => (
+      icon: Icons.stop,
+      color: colors.danger,
+      tone: AppButtonTone.danger,
+    ),
+    StepKind.summary => (
+      icon: Icons.edit,
+      color: colors.warning,
+      tone: AppButtonTone.warning,
+    ),
   };
 }
 

@@ -101,29 +101,26 @@ class _PhotoGalleryState extends State<PhotoGallery> {
     minSquare: 0.85,
     itemBuilder: (context, i) {
       final photo = widget.photos[i];
-      return Card(
+      return AppCard(
         key: ValueKey('photo-${photo.name}'),
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: () => _open(photo),
-          onLongPress: () => _details(photo),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              RemoteImage(bytes: _thumb(photo.thumb), fit: BoxFit.cover),
-              Positioned(
-                left: AppSpacing.xs,
-                bottom: AppSpacing.xs,
-                child: _Chip(child: PhotoMark(photo)),
-              ),
-              Positioned(
-                right: AppSpacing.xs,
-                top: AppSpacing.xs,
-                child: _Chip(child: _verdict(context, photo, size: 18)),
-              ),
-            ],
-          ),
+        padding: EdgeInsets.zero,
+        onTap: () => _open(photo),
+        onLongPress: () => _details(photo),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            RemoteImage(bytes: _thumb(photo.thumb), fit: BoxFit.cover),
+            Positioned(
+              left: AppSpacing.xs,
+              bottom: AppSpacing.xs,
+              child: _Chip(child: PhotoMark(photo)),
+            ),
+            Positioned(
+              right: AppSpacing.xs,
+              top: AppSpacing.xs,
+              child: _Chip(child: _verdict(context, photo, size: 18)),
+            ),
+          ],
         ),
       );
     },

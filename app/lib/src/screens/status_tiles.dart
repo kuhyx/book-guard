@@ -34,24 +34,11 @@ class PaceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final inputs = state.paceInputs;
-    final card = PaceCard(pace: state.pace);
-    if (inputs == null) return card;
-    return InkWell(
-      onTap: () => showFitSheet(context, PacePanel(inputs: inputs)),
-      child: Stack(
-        children: [
-          card,
-          Positioned(
-            top: AppSpacing.sm,
-            right: AppSpacing.sm,
-            child: Icon(
-              Icons.unfold_more,
-              color: Theme.of(context).hintColor,
-              semanticLabel: 'pace details',
-            ),
-          ),
-        ],
-      ),
+    return PaceCard(
+      pace: state.pace,
+      onTap: inputs == null
+          ? null
+          : () => showFitSheet(context, PacePanel(inputs: inputs)),
     );
   }
 }
@@ -113,17 +100,11 @@ class _Tile extends StatelessWidget {
   final VoidCallback? onTap;
 
   @override
-  Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.zero,
-    clipBehavior: Clip.antiAlias,
-    child: InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Center(
-          child: FittedBox(fit: BoxFit.scaleDown, child: child),
-        ),
-      ),
+  Widget build(BuildContext context) => AppCard(
+    onTap: onTap,
+    padding: const EdgeInsets.all(AppSpacing.sm),
+    child: Center(
+      child: FittedBox(fit: BoxFit.scaleDown, child: child),
     ),
   );
 }

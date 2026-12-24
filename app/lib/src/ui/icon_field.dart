@@ -1,6 +1,7 @@
 /// An icon-captioned text field and a spoken-only name for any widget.
 library;
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -92,9 +93,6 @@ class IconField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final error = Theme.of(context).colorScheme.error;
-    final border = errorBorder
-        ? OutlineInputBorder(borderSide: BorderSide(color: error, width: 2))
-        : null;
     // MergeSemantics folds the spoken label into the TextField's own node;
     // a bare Semantics(textField: true) wrapper makes a dead duplicate box.
     return MergeSemantics(
@@ -122,8 +120,8 @@ class IconField extends StatelessWidget {
               child: Icon(icon, color: errorBorder ? error : null),
             ),
             suffixIcon: suffix,
-            enabledBorder: border,
-            focusedBorder: border,
+            // The theme's error border, with no words under the field.
+            error: errorBorder ? const SizedBox.shrink() : null,
           ),
         ),
       ),
@@ -157,7 +155,7 @@ class GlyphButton extends StatelessWidget {
     this.filled = false,
     this.badge,
     this.color,
-    this.fill,
+    this.tone,
     this.size,
     super.key,
   });
@@ -180,8 +178,8 @@ class GlyphButton extends StatelessWidget {
   /// Tint for the glyph; the theme's when null.
   final Color? color;
 
-  /// A filled button's own background (its glyph turns white on it).
-  final Color? fill;
+  /// A filled button's meaning, where it is not the plain main action.
+  final AppButtonTone? tone;
 
   /// The glyph's size; the theme's when null.
   final double? size;
@@ -192,7 +190,7 @@ class GlyphButton extends StatelessWidget {
       icon,
       semanticLabel: semanticLabel,
       color: color,
-      size: this.size,
+      size: size,
     );
     final extra = badge;
     final child = extra == null
@@ -201,21 +199,13 @@ class GlyphButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [glyph, const SizedBox(width: 8), extra],
           );
-    const size = Size(64, 48);
+    final meaning = tone;
     return filled
         ? FilledButton(
-            style: FilledButton.styleFrom(
-              minimumSize: size,
-              backgroundColor: fill,
-              foregroundColor: fill == null ? null : Colors.white,
-            ),
+            style: meaning == null ? null : AppButton.filled(meaning),
             onPressed: onPressed,
             child: child,
           )
-        : OutlinedButton(
-            style: OutlinedButton.styleFrom(minimumSize: size),
-            onPressed: onPressed,
-            child: child,
-          );
+        : OutlinedButton(onPressed: onPressed, child: child);
   }
 }

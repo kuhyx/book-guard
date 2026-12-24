@@ -92,7 +92,7 @@ class _SiteBarState extends State<SiteBar> {
           alignment: WrapAlignment.center,
           children: [
             for (final w in _waiting)
-              FilledButton.tonal(
+              OutlinedButton(
                 onPressed: () => showDialog<void>(
                   context: context,
                   builder: (_) =>

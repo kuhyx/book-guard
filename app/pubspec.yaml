@@ -15,7 +15,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.5.3
+      ref: design_system-v0.6.5
       path: design_system
   # Picks the book file (epub, pdf, mobi, ...) on both phone and desktop.
   file_selector: 1.1.0
@@ -26,11 +26,11 @@ dependencies:
   flutter_secure_storage: 11.2.0
   http: 1.7.0
   # The public browser build keeps its records in IndexedDB (lib/site).
-  idb_shim: 2.11.6
+  idb_shim: 2.11.7
   # Decodes the stored JPEG pixels *without* the EXIF turn, which is wrong
   # when the phone points straight down at a book, so the page can be
   # tried in all four orientations.
-  image: 4.13.1
+  image: 4.14.0
   # Session photos from the camera. Called with no resize/quality options so
   # the camera's original bytes -- and their EXIF capture time -- are uploaded.
   image_picker: 1.2.4

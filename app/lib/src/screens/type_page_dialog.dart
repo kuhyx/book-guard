@@ -132,10 +132,6 @@ class _Keypad extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       child: OutlinedButton(
         key: ValueKey('keypad-$id'),
-        style: OutlinedButton.styleFrom(
-          minimumSize: const Size(48, 52),
-          padding: EdgeInsets.zero,
-        ),
         onPressed: onTap,
         child: child,
       ),

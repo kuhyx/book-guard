@@ -141,6 +141,7 @@ class DayCell extends StatelessWidget {
     );
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),
+      // one-look: a calendar's day, filled by the pace met.
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.sm),
