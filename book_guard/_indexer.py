@@ -81,13 +81,19 @@ def kick(unit: str) -> None:
     if systemctl is None:
         _logger.warning("no systemctl; %s not started", unit)
         return
-    done = subprocess.run(
-        [systemctl, "--user", "start", "--no-block", unit],
-        check=False,
-        timeout=10,
-        capture_output=True,
-        text=True,
-    )
+    try:
+        done = subprocess.run(
+            [systemctl, "--user", "start", "--no-block", unit],
+            check=False,
+            timeout=10,
+            capture_output=True,
+            text=True,
+        )
+    except subprocess.TimeoutExpired:
+        # A PC that stands still. Often systemd took the start all the same, and
+        # the next inbox pass (2 min) asks again; this pass must not end on it.
+        _logger.warning("systemd gave no answer in 10 s to the start of %s", unit)
+        return
     if done.returncode != 0:
         _logger.warning("could not start %s: %s", unit, done.stderr.strip())
 

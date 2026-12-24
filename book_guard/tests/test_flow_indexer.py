@@ -94,6 +94,18 @@ def test_kick_starts_the_unit_without_waiting(
     assert ("could not start" in caplog.text) is logged
 
 
+def test_kick_survives_a_service_manager_that_does_not_answer(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    def run(cmd: list[str], *, timeout: float, **_kw: object) -> None:
+        raise subprocess.TimeoutExpired(cmd, timeout)
+
+    monkeypatch.setattr("book_guard._indexer.shutil.which", lambda _n: "/bin/sc")
+    monkeypatch.setattr("book_guard._indexer.subprocess.run", run)
+    _indexer.kick(_indexer.INDEX_UNIT)  # the pass goes on
+    assert "systemd gave no answer" in caplog.text
+
+
 def test_run_index_drains_files_dropped_mid_run(
     bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
 ) -> None:
