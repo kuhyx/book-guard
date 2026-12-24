@@ -139,12 +139,23 @@ flutter {
 // Release APKs are arm64-v8a only (see release-apk.yml). `flutter build
 // --target-platform` filters Flutter's own libraries but not the prebuilt
 // ones plugins ship in their AARs (libdartjni, and book-guard's tesseract and
-// leptonica), so those other-ABI copies are dropped here. Debug keeps every
-// ABI: the x86_64 emulator needs them.
+// leptonica), so those other-ABI copies are dropped here.
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         variant.packaging.jniLibs.excludes.addAll(
             listOf("lib/armeabi-v7a/**", "lib/x86/**", "lib/x86_64/**"),
         )
     }
+    // Debug APKs only reach the Pixel 6a (arm64-v8a) and the x86_64 emulator.
+    // Merging the unstripped 32-bit engine and the Vulkan validation layer
+    // (loaded only when the manifest sets EnableVulkanValidation; it does
+    // not) copied 600 MB more and took a debug build over 60 s.
+    onVariants(selector().withBuildType("debug")) { variant ->
+        variant.packaging.jniLibs.excludes.addAll(
+            listOf("lib/armeabi-v7a/**", "lib/x86/**", "**/libVkLayer_khronos_validation.so"),
+        )
+    }
 }
+
+// The Dart code compiles beside Kotlin, R8 and packaging: see flutter_worker.gradle.
+apply(from = rootProject.file("flutter_worker.gradle"))
