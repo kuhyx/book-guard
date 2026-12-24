@@ -61,9 +61,11 @@ stamp() {
 }
 
 # The units' python imports the CLI, from the live checkout (an editable
-# install made from a worktree would run that worktree instead).
+# install made from a worktree would run that worktree instead). Asked from /:
+# python looks in the current folder first, so a deploy started in a worktree
+# found that one and failed (2026-12-24).
 imports_live() {
-  [[ "$(/usr/bin/python3 -c 'import book_guard._cli, book_guard; print(book_guard.__file__)')" \
+  [[ "$(cd / && /usr/bin/python3 -c 'import book_guard._cli, book_guard; print(book_guard.__file__)')" \
     == "${LIVE}/book_guard/__init__.py" ]]
 }
 
