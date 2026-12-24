@@ -34,7 +34,12 @@ check "pre-commit" env SKIP=app-analyze,app-format,app-test,dependency-freshness
 check "pytest" .venv/bin/python -m pytest -p no:cacheprovider -q
 check "pytest 3.14" .venv/py314/bin/python -m pytest -p no:cacheprovider -q
 check "dart format" app_format
-check "app tests" env FLUTTER_TEST_JOBS=4 scripts/app_test_all.sh
+# One call per slice of at most 20 files: a call for all of them turns the
+# queue's exit 75 into 1, so a busy queue looked like a red test.
+slices=$((($(find app/test -name '*_test.dart' | wc -l) + 19) / 20))
+for ((k = 1; k <= slices; k++)); do
+	check "app tests $k/$slices" env FLUTTER_TEST_JOBS=4 scripts/app_test_all.sh "$k/$slices"
+done
 check "web build" app_web
 check "onnxruntime wheel" .venv/bin/python scripts/check_onnxruntime_wheel.py
 
