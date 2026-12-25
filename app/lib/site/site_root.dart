@@ -74,7 +74,7 @@ class _SiteRootState extends State<SiteRoot> {
     final phone =
         defaultTargetPlatform == TargetPlatform.android ||
         defaultTargetPlatform == TargetPlatform.iOS;
-    return Material(
+    return AppPanel(
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -99,18 +99,21 @@ class _SiteRootState extends State<SiteRoot> {
   Future<XFile?> _photo(BuildContext context, {required bool camera}) async {
     final own = await showDialog<bool>(
       context: context,
-      builder: (context) => SimpleDialog(
+      builder: (context) => AlertDialog(
         title: const Text('A photo of the page'),
-        children: [
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('A drawn sample page'),
-          ),
-          SimpleDialogOption(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('My own photo'),
-          ),
-        ],
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ListTile(
+              title: const Text('A drawn sample page'),
+              onTap: () => Navigator.of(context).pop(false),
+            ),
+            ListTile(
+              title: const Text('My own photo'),
+              onTap: () => Navigator.of(context).pop(true),
+            ),
+          ],
+        ),
       ),
     );
     if (own == null) return null;

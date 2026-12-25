@@ -51,28 +51,25 @@ bool missed(DayView v) =>
     !v.beforeQuotas &&
     !met(v);
 
-/// One dot for a weekday: a weekend day is larger and in the accent colour.
+/// One dot for a weekday: a weekend day is in the accent colour.
 class WeekdayDot extends StatelessWidget {
   /// Creates the dot.
-  const new({required this.weekend, super.key});
+  const new({required this.weekend, this.color, super.key});
 
   /// Whether it marks Saturday or Sunday.
   final bool weekend;
 
+  /// Overrides the colour, on a picked day's accent fill.
+  final Color? color;
+
   @override
-  Widget build(BuildContext context) {
-    final size = weekend ? 10.0 : 5.0;
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: weekend
+  Widget build(BuildContext context) => AppDot(
+    color:
+        color ??
+        (weekend
             ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).hintColor,
-      ),
-    );
-  }
+            : Theme.of(context).hintColor),
+  );
 }
 
 /// Seven dots, Monday first, over a month grid.
@@ -119,83 +116,60 @@ class DayCell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final status = context.statusColors;
     final v = view;
     final reached = met(v);
     final fell = missed(v);
-    final fill = reached
-        ? status.success.withValues(alpha: 0.25)
-        : fell
-        ? status.danger.withValues(alpha: 0.2)
-        : null;
-    final border = selected
-        ? theme.colorScheme.primary
-        : v.kind == DayKind.today
-        ? status.info
-        : theme.dividerColor;
     final muted = v.kind == DayKind.future || v.free || v.sick;
     final mark = cellMark(v);
-    final style = theme.textTheme.bodySmall?.copyWith(
-      color: muted ? theme.hintColor : null,
-      fontWeight: v.simulated != 0 ? FontWeight.bold : null,
-    );
+    // The cell's own ink, except where the mark is dimmed or on the accent.
+    final ink = selected
+        ? theme.colorScheme.onPrimary
+        : muted
+        ? theme.hintColor
+        : null;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),
-      // one-look: a calendar's day, filled by the pace met.
-      child: InkWell(
+      child: AppDayCell(
+        '${v.day.day}',
         onTap: onTap,
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-          decoration: BoxDecoration(
-            color: fill,
-            border: Border.all(color: border, width: selected ? 2 : 1),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Column(
-            children: [
-              if (showDot) WeekdayDot(weekend: isWeekend(v.day)),
-              FittedBox(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      '${v.day.day}',
-                      style: theme.textTheme.labelSmall?.copyWith(
-                        fontWeight: v.kind == DayKind.today
-                            ? FontWeight.bold
-                            : null,
-                      ),
-                    ),
-                    if (reached)
-                      Icon(Icons.check, size: 12, color: status.success)
-                    else if (fell)
-                      Icon(Icons.close, size: 12, color: status.danger),
-                  ],
+        selected: selected,
+        today: v.kind == DayKind.today,
+        muted: muted,
+        tone: reached
+            ? AppPillTone.success
+            : fell
+            ? AppPillTone.danger
+            : AppPillTone.neutral,
+        icon: reached
+            ? Icons.check
+            : fell
+            ? Icons.close
+            : null,
+        below: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (mark.icon case final icon?)
+                  Icon(icon, size: 14, color: ink),
+                Text(
+                  mark.number,
+                  style: TextStyle(
+                    color: ink,
+                    fontWeight: v.simulated != 0 ? FontWeight.bold : null,
+                  ),
+                  maxLines: 1,
+                  softWrap: false,
                 ),
+              ],
+            ),
+            if (showDot)
+              WeekdayDot(
+                weekend: isWeekend(v.day),
+                color: selected ? theme.colorScheme.onPrimary : null,
               ),
-              FittedBox(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (mark.icon case final icon?)
-                      Icon(
-                        icon,
-                        size: 14,
-                        color: muted ? theme.hintColor : null,
-                      ),
-                    Text(
-                      mark.number,
-                      style: style,
-                      maxLines: 1,
-                      softWrap: false,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          ],
         ),
       ),
     );

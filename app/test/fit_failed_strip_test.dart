@@ -4,6 +4,7 @@
 import 'package:book_guard_app/src/screens/failed_photo_card.dart';
 import 'package:book_guard_app/src/screens/photo_gallery.dart';
 import 'package:book_guard_app/src/screens/photos_screen.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,7 +54,7 @@ void main() {
     expectTappable(tester, thumb);
     await tester.tap(thumb);
     await settle(tester, 20);
-    final dialog = find.byType(Dialog);
+    final dialog = find.byType(AppPhotoViewer);
     expect(dialog, findsOneWidget);
     expect(
       find.descendant(of: dialog, matching: find.byType(RemoteImage)),
@@ -66,11 +67,11 @@ void main() {
     await settle(tester, 20);
     expect(api.flushes, greaterThan(before));
     // Gone: the screen as it was.
-    if (find.byType(Dialog).evaluate().isNotEmpty) {
-      await tester.tapAt(const Offset(20, 120));
+    if (dialog.evaluate().isNotEmpty) {
+      await tester.tap(find.byTooltip('Close'));
       await settle(tester, 20);
     }
-    expect(find.byType(Dialog), findsNothing);
+    expect(dialog, findsNothing);
     expectNoVerticalScroll(tester);
     expect(cards, findsWidgets);
     expectTappable(tester, find.byKey(const ValueKey('photo-p0.jpg')));

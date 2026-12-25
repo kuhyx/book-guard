@@ -127,26 +127,19 @@ class _StatusCueState extends State<StatusCue>
             offset: Offset(math.sin(_shake.value * 6 * math.pi) * 8, 0),
             child: child,
           ),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: tint.withValues(alpha: 0.16),
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: tint),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(AppSpacing.sm),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(widget.cue.glyph, color: tint),
-                  if (badge != null) ...[
-                    const SizedBox(width: AppSpacing.sm),
-                    // A long badge (an outage past midnight) wraps instead
-                    // of overflowing a narrow column.
-                    Flexible(child: badge),
-                  ],
+          child: Padding(
+            padding: const EdgeInsets.all(AppSpacing.sm),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(widget.cue.glyph, color: tint),
+                if (badge != null) ...[
+                  const SizedBox(width: AppSpacing.sm),
+                  // A long badge (an outage past midnight) wraps instead
+                  // of overflowing a narrow column.
+                  Flexible(child: badge),
                 ],
-              ),
+              ],
             ),
           ),
         ),
@@ -155,23 +148,8 @@ class _StatusCueState extends State<StatusCue>
   }
 }
 
-/// Shows [cue] as an icon-only snackbar (with its haptic); replaces the
+/// Shows [cue] as an icon-only toast (with its haptic); replaces the
 /// last one rather than queueing behind it. Returns without a messenger.
 void showCue(BuildContext context, Cue cue, {Widget? badge}) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  messenger
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        duration: cue.kind == CueKind.error
-            ? const Duration(seconds: 5)
-            : const Duration(seconds: 3),
-        content: Align(
-          alignment: Alignment.centerLeft,
-          child: StatusCue(cue, badge: badge),
-        ),
-      ),
-    );
+  showMark(context, StatusCue(cue, badge: badge));
 }

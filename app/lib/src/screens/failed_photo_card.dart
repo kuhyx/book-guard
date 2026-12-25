@@ -56,85 +56,83 @@ class FailedPhotoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final bytes = this.bytes;
     final page = failed.entry.page;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // one-look: the photo itself opens; no button look.
-            InkWell(
-              key: ValueKey('failed-photo-${failed.entry.name}'),
-              onTap: onOpen,
-              child: SizedBox(
-                width: 72,
-                height: 96,
-                child: bytes == null
-                    ? const Icon(
-                        Icons.image_not_supported,
-                        semanticLabel: 'photo gone',
-                      )
-                    : Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 144),
-              ),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppPhoto(
+            key: ValueKey('failed-photo-${failed.entry.name}'),
+            onTap: onOpen,
+            child: SizedBox(
+              width: 72,
+              height: 96,
+              child: bytes == null
+                  ? const Icon(
+                      Icons.image_not_supported,
+                      semanticLabel: 'photo gone',
+                    )
+                  : Image.memory(bytes, fit: BoxFit.cover, cacheWidth: 144),
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Wrap(
-                    spacing: AppSpacing.sm,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      LabelMark(failed.entry.label),
-                      RejectBadge(failed.reason),
-                      if (page != null) Text('$page'),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    runSpacing: AppSpacing.xs,
-                    children: [
-                      if (onBox case final onBox?)
-                        GlyphButton(
-                          icon: Icons.crop_free,
-                          semanticLabel: 'Box the number',
-                          onPressed: onBox,
-                        ),
-                      if (onType case final onType?)
-                        GlyphButton(
-                          icon: Icons.pin,
-                          semanticLabel: 'Type the page number',
-                          onPressed: onType,
-                        ),
-                      if (onKeep case final onKeep?)
-                        GlyphButton(
-                          icon: Icons.bookmark_add,
-                          semanticLabel: 'Keep as a page photo',
-                          filled: true,
-                          onPressed: onKeep,
-                        ),
-                      if (!failed.late)
-                        GlyphButton(
-                          icon: reported ? Icons.flag : Icons.outlined_flag,
-                          semanticLabel: reported
-                              ? 'Reported'
-                              : 'This should not fail',
-                          onPressed: reported ? null : onReport,
-                        ),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: AppSpacing.sm,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    LabelMark(failed.entry.label),
+                    RejectBadge(failed.reason),
+                    if (page != null) Text('$page'),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  children: [
+                    if (onBox case final onBox?)
                       GlyphButton(
-                        icon: Icons.close,
-                        semanticLabel: 'Dismiss',
-                        onPressed: onDismiss,
+                        icon: Icons.crop_free,
+                        semanticLabel: 'Box the number',
+                        onPressed: onBox,
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    if (onType case final onType?)
+                      GlyphButton(
+                        icon: Icons.pin,
+                        semanticLabel: 'Type the page number',
+                        onPressed: onType,
+                      ),
+                    if (onKeep case final onKeep?)
+                      GlyphButton(
+                        icon: Icons.bookmark_add,
+                        semanticLabel: 'Keep as a page photo',
+                        filled: true,
+                        onPressed: onKeep,
+                      ),
+                    if (!failed.late)
+                      GlyphButton(
+                        icon: reported ? Icons.flag : Icons.outlined_flag,
+                        semanticLabel: reported
+                            ? 'Reported'
+                            : 'This should not fail',
+                        onPressed: reported ? null : onReport,
+                      ),
+                    GlyphButton(
+                      icon: Icons.close,
+                      semanticLabel: 'Dismiss',
+                      onPressed: onDismiss,
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

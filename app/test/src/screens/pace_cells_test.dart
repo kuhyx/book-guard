@@ -2,6 +2,7 @@ import 'package:book_guard_app/src/pace/day_views.dart';
 import 'package:book_guard_app/src/screens/day_card.dart';
 import 'package:book_guard_app/src/screens/icon_num.dart';
 import 'package:book_guard_app/src/screens/pace_cells.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,7 +141,7 @@ void main() {
   });
 
   group('WeekdayDots', () {
-    testWidgets('seven dots, the weekend larger', (tester) async {
+    testWidgets('seven dots, the weekend in the accent colour', (tester) async {
       await pumpTab(tester, const WeekdayDots());
       final dots = tester.widgetList<WeekdayDot>(find.byType(WeekdayDot));
       expect(
@@ -149,19 +150,15 @@ void main() {
           false, false, false, false, false, true, true, //
         ],
       );
-      final sizes = [
-        for (final e in find.byType(WeekdayDot).evaluate())
-          tester
-              .getSize(
-                find.descendant(
-                  of: find.byWidget(e.widget),
-                  matching: find.byType(Container),
-                ),
-              )
-              .width,
+      final colors = [
+        for (final d in tester.widgetList<AppDot>(find.byType(AppDot))) d.color,
       ];
-      expect(sizes.take(5).every((w) => w == 5), isTrue);
-      expect(sizes.skip(5).every((w) => w == 10), isTrue);
+      final theme = Theme.of(tester.element(find.byType(WeekdayDots)));
+      expect(colors.take(5), everyElement(theme.hintColor));
+      expect(colors.skip(5), [
+        theme.colorScheme.primary,
+        theme.colorScheme.primary,
+      ]);
     });
   });
 }

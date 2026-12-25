@@ -142,68 +142,58 @@ class _PacePanelState extends State<PacePanel> {
         const WeekdayDots(),
         ..._grid(month),
         const SizedBox(height: AppSpacing.sm),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                OutlinedButton.icon(
-                  onPressed: _pickDay,
-                  icon: const Icon(
-                    Icons.calendar_today,
-                    semanticLabel: 'any day',
-                  ),
-                  label: Text(shortDay(_selected)),
+        AppCard(
+          margin: const EdgeInsets.all(AppSpacing.xs),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _pickDay,
+                icon: const Icon(
+                  Icons.calendar_today,
+                  semanticLabel: 'any day',
                 ),
-                const SizedBox(height: AppSpacing.sm),
-                DayDetails(view: day),
-              ],
-            ),
+                label: Text(shortDay(_selected)),
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              DayDetails(view: day),
+            ],
           ),
         ),
-        Card(
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.sm,
-              children: [
-                Icon(
-                  Icons.science,
-                  color: theme.hintColor,
-                  semanticLabel: 'simulate',
+        AppCard(
+          margin: const EdgeInsets.all(AppSpacing.xs),
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            children: [
+              Icon(
+                Icons.science,
+                color: theme.hintColor,
+                semanticLabel: 'simulate',
+              ),
+              IconButton(
+                icon: const Icon(
+                  Icons.remove,
+                  semanticLabel: '$_step pages fewer',
                 ),
+                onPressed: () => setState(() => _delta -= _step),
+              ),
+              Text(_signed(_delta)),
+              IconButton(
+                icon: const Icon(Icons.add, semanticLabel: '$_step pages more'),
+                onPressed: () => setState(() => _delta += _step),
+              ),
+              OutlinedButton.icon(
+                onPressed: _pickSimDay,
+                icon: const Icon(Icons.calendar_today, semanticLabel: 'on day'),
+                label: Text(shortDay(_simDay)),
+              ),
+              if (_delta != 0)
                 IconButton(
-                  icon: const Icon(
-                    Icons.remove,
-                    semanticLabel: '$_step pages fewer',
-                  ),
-                  onPressed: () => setState(() => _delta -= _step),
+                  icon: const Icon(Icons.restart_alt, semanticLabel: 'reset'),
+                  onPressed: () => setState(() => _delta = 0),
                 ),
-                Text(_signed(_delta)),
-                IconButton(
-                  icon: const Icon(
-                    Icons.add,
-                    semanticLabel: '$_step pages more',
-                  ),
-                  onPressed: () => setState(() => _delta += _step),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _pickSimDay,
-                  icon: const Icon(
-                    Icons.calendar_today,
-                    semanticLabel: 'on day',
-                  ),
-                  label: Text(shortDay(_simDay)),
-                ),
-                if (_delta != 0)
-                  IconButton(
-                    icon: const Icon(Icons.restart_alt, semanticLabel: 'reset'),
-                    onPressed: () => setState(() => _delta = 0),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ],

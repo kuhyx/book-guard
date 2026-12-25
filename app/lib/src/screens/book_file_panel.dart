@@ -104,41 +104,37 @@ class IndexJobCard extends StatelessWidget {
         : job.stage == 'done'
         ? colors.success
         : Theme.of(context).colorScheme.primary;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Icon(
-                  indexStageIcon(job, stale: job.isStale(now)),
-                  color: tint,
-                  semanticLabel: job.stage,
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                indexStageIcon(job, stale: job.isStale(now)),
+                color: tint,
+                semanticLabel: job.stage,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(job.file, overflow: TextOverflow.ellipsis)),
+              if (job.stage == 'embedding' && !failed)
+                Text('${job.done}/${job.total}'),
+              if (job.stage == 'done') Text('${job.total}'),
+              if (failed)
+                GlyphButton(
+                  icon: Icons.refresh,
+                  semanticLabel: 'Retry',
+                  onPressed: onRetry,
+                  color: colors.danger,
                 ),
-                const SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Text(job.file, overflow: TextOverflow.ellipsis),
-                ),
-                if (job.stage == 'embedding' && !failed)
-                  Text('${job.done}/${job.total}'),
-                if (job.stage == 'done') Text('${job.total}'),
-                if (failed)
-                  GlyphButton(
-                    icon: Icons.refresh,
-                    semanticLabel: 'Retry',
-                    onPressed: onRetry,
-                    color: colors.danger,
-                  ),
-              ],
-            ),
-            if (!job.finished && !failed) ...[
-              const SizedBox(height: AppSpacing.sm),
-              LinearProgressIndicator(value: job.fraction),
             ],
+          ),
+          if (!job.finished && !failed) ...[
+            const SizedBox(height: AppSpacing.sm),
+            LinearProgressIndicator(value: job.fraction),
           ],
-        ),
+        ],
       ),
     );
   }

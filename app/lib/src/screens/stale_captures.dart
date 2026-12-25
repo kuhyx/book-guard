@@ -116,43 +116,42 @@ class _StaleCapturesState extends State<StaleCaptures> {
   Widget _card(Capture c, Uint8List bytes) {
     final at = c.takenAt.toLocal();
     final read = _read[c.id];
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 64,
-              height: 96,
-              child: Image.memory(bytes, cacheWidth: 192, fit: BoxFit.cover),
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      padding: const EdgeInsets.all(AppSpacing.sm),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 64,
+            height: 96,
+            child: Image.memory(bytes, cacheWidth: 192, fit: BoxFit.cover),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          Expanded(
+            child: Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                LabelMark(c.label),
+                Text('${at.day}.${at.month}'),
+                if (read != null) Text('$read'),
+              ],
             ),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  LabelMark(c.label),
-                  Text('${at.day}.${at.month}'),
-                  if (read != null) Text('$read'),
-                ],
-              ),
-            ),
-            GlyphButton(
-              icon: Icons.bookmark_add,
-              semanticLabel: 'Keep as a page photo',
-              filled: true,
-              onPressed: () => unawaited(_keep(c, bytes)),
-            ),
-            const SizedBox(width: AppSpacing.sm),
-            GlyphButton(
-              icon: Icons.delete_outline,
-              semanticLabel: 'Delete the stored photo',
-              onPressed: () => unawaited(_delete(c)),
-            ),
-          ],
-        ),
+          ),
+          GlyphButton(
+            icon: Icons.bookmark_add,
+            semanticLabel: 'Keep as a page photo',
+            filled: true,
+            onPressed: () => unawaited(_keep(c, bytes)),
+          ),
+          const SizedBox(width: AppSpacing.sm),
+          GlyphButton(
+            icon: Icons.delete_outline,
+            semanticLabel: 'Delete the stored photo',
+            onPressed: () => unawaited(_delete(c)),
+          ),
+        ],
       ),
     );
   }

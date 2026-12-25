@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:book_guard_app/src/guard_api.dart';
@@ -17,33 +18,18 @@ String photoVerdict(PhotoInfo? photo) => '';
 void openPhoto(BuildContext context, GuardApi api, String file) =>
     showPhotoView(context, api.fetchBytes(file));
 
-/// The photo view every photo opens in: [bytes] full size and zoomable,
-/// with [actions] (glyph buttons) in a row under it.
+/// The photo view every photo opens in: [bytes] over the whole screen,
+/// zoomable, with [actions] (glyph buttons) in its top bar.
 void showPhotoView(
   BuildContext context,
   Future<Uint8List?> bytes, {
   List<Widget> actions = const [],
 }) {
-  final image = RemoteImage(bytes: bytes, fit: BoxFit.contain, zoom: true);
-  showDialog<void>(
-    context: context,
-    builder: (context) => Dialog(
-      child: actions.isEmpty
-          ? image
-          : Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(child: image),
-                // Inset, so no glyph sits under the dialog's round corner.
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.sm),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    children: actions,
-                  ),
-                ),
-              ],
-            ),
+  unawaited(
+    showPhoto(
+      context,
+      actions: actions,
+      child: RemoteImage(bytes: bytes, fit: BoxFit.contain),
     ),
   );
 }
@@ -145,13 +131,7 @@ class _Chip extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.85),
-      borderRadius: BorderRadius.circular(AppSpacing.xs),
-    ),
-    child: Padding(padding: const EdgeInsets.all(2), child: child),
-  );
+  Widget build(BuildContext context) => AppWell(child: child);
 }
 
 /// `15.10 16:25`; an icon when the camera wrote no time.
@@ -170,21 +150,13 @@ Widget _when(DateTime? taken) {
 /// An image fetched from the share, with a spinner and a broken-image icon.
 class RemoteImage extends StatelessWidget {
   /// Creates the image.
-  const new({
-    required this.bytes,
-    required this.fit,
-    this.zoom = false,
-    super.key,
-  });
+  const new({required this.bytes, required this.fit, super.key});
 
   /// The download.
   final Future<Uint8List?> bytes;
 
   /// How it fills its box.
   final BoxFit fit;
-
-  /// Pinch-to-zoom (the full-size view).
-  final bool zoom;
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Uint8List?>(
@@ -199,8 +171,7 @@ class RemoteImage extends StatelessWidget {
               : const Center(child: CircularProgressIndicator()),
         );
       }
-      final image = Image.memory(data, fit: fit);
-      return zoom ? InteractiveViewer(child: image) : image;
+      return Image.memory(data, fit: fit);
     },
   );
 }

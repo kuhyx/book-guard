@@ -1,6 +1,7 @@
 import 'package:book_guard_app/src/pace/day_views.dart';
 import 'package:book_guard_app/src/screens/icon_num.dart';
 import 'package:book_guard_app/src/screens/pace_cells.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,16 +37,15 @@ void main() {
       return taps;
     }
 
-    BoxDecoration decoration(WidgetTester tester) =>
-        tester.widget<Container>(find.byType(Container).first).decoration!
-            as BoxDecoration;
+    AppDayCell cell(WidgetTester tester) =>
+        tester.widget<AppDayCell>(find.byType(AppDayCell));
 
     testWidgets('a met day is green with a check, taps select it', (
       tester,
     ) async {
       expect(await pumpCell(tester, view()), 1);
       expect(find.text('22/17'), findsOneWidget);
-      expect(decoration(tester).color, isNotNull);
+      expect(cell(tester).tone, AppPillTone.success);
       expect(find.byIcon(Icons.check), findsOneWidget);
       expectNoWords(tester);
     });
@@ -54,9 +54,8 @@ void main() {
       tester,
     ) async {
       await pumpCell(tester, view(credited: 3), selected: true);
-      final box = decoration(tester);
-      expect(box.color, isNotNull);
-      expect((box.border! as Border).top.width, 2);
+      expect(cell(tester).tone, AppPillTone.danger);
+      expect(cell(tester).selected, isTrue);
       expect(find.byIcon(Icons.close), findsOneWidget);
     });
 
@@ -64,12 +63,14 @@ void main() {
       tester,
     ) async {
       await pumpCell(tester, view(kind: DayKind.today, credited: 1));
-      expect(decoration(tester).color, isNull);
+      expect(cell(tester).tone, AppPillTone.neutral);
+      expect(cell(tester).today, isTrue);
       await pumpCell(tester, view(free: true, credited: 3));
-      expect(decoration(tester).color, isNull);
+      expect(cell(tester).tone, AppPillTone.neutral);
+      expect(cell(tester).muted, isTrue);
       expect(find.byIcon(freeGlyph), findsOneWidget);
       await pumpCell(tester, view(kind: DayKind.future, simulated: 5));
-      expect(decoration(tester).color, isNull);
+      expect(cell(tester).tone, AppPillTone.neutral);
       final text = tester.widget<Text>(find.text('22/17'));
       expect(text.style?.fontWeight, FontWeight.bold);
     });

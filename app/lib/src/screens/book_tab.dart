@@ -198,7 +198,9 @@ class _BookTabState extends State<BookTab> {
             semanticLabel: 'No book yet',
           )
         else
-          Card(
+          AppCard(
+            margin: const EdgeInsets.all(AppSpacing.xs),
+            padding: EdgeInsets.zero,
             child: ListTile(
               isThreeLine: true,
               title: Text(book.title),

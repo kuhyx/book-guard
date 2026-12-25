@@ -58,24 +58,14 @@ class _IconTimeRangeDialogState extends State<IconTimeRangeDialog> {
           onChanged: (m) => onChanged(time.replacing(minute: m)),
         ),
         SizedBox(
-          width: AppSpacing.xl,
+          width: AppSpacing.xxl,
           child: nextDay
-              ? Container(
-                  key: const ValueKey('next-day'),
-                  margin: const EdgeInsets.only(left: AppSpacing.xs),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: context.statusColors.warning,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                  ),
-                  child: Text(
+              ? const Align(
+                  alignment: Alignment.centerRight,
+                  child: AppPill(
                     '+1',
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.labelMedium?.copyWith(
-                      color: context.statusColors.onStatus,
-                    ),
+                    key: ValueKey('next-day'),
+                    tone: AppPillTone.warning,
                   ),
                 )
               : null,

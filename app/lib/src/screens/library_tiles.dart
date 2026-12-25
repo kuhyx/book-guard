@@ -52,15 +52,11 @@ class BookTile extends StatelessWidget {
     final ink = fill.computeLuminance() > 0.3
         ? AppPalette.ink
         : AppPalette.textOnDark;
-    // one-look: content (a book's own colour tile, not a card).
-    return Material(
-      color: fill,
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      clipBehavior: Clip.antiAlias,
-      // one-look: content (the tap on the tile itself).
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
+    return AppPhoto(
+      onTap: onTap,
+      onLongPress: onLongPress,
+      child: ColoredBox(
+        color: fill,
         child: Semantics(
           label: book.title,
           child: Column(

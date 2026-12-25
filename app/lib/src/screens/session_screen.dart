@@ -95,17 +95,18 @@ class _Detail extends StatelessWidget {
           runSpacing: AppSpacing.sm,
           children: [
             for (final p in photos)
-              // one-look: the photo itself opens; no button look.
-              InkWell(
+              AppTap(
                 onTap: () => openPhoto(context, api, '${p['file']}'),
                 child: Column(
                   children: [
-                    SizedBox(
-                      width: 96,
-                      height: 128,
-                      child: RemoteImage(
-                        bytes: api.fetchBytes('${p['thumb']}'),
-                        fit: BoxFit.cover,
+                    AppPhoto(
+                      child: SizedBox(
+                        width: 96,
+                        height: 128,
+                        child: RemoteImage(
+                          bytes: api.fetchBytes('${p['thumb']}'),
+                          fit: BoxFit.cover,
+                        ),
                       ),
                     ),
                     _PhotoMark(p),

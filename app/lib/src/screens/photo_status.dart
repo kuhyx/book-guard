@@ -5,6 +5,7 @@ library;
 import 'package:book_guard_app/src/book_extras.dart';
 import 'package:book_guard_app/src/screens/reject_glyph.dart';
 import 'package:book_guard_app/src/ui/cues.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One state of a photo: a [cue], the page number it concerns, and (for a
@@ -107,19 +108,7 @@ class PhotoStatusChip extends StatelessWidget {
   }
 }
 
-/// A snackbar holding [status], replacing the one showing.
+/// A toast holding [status], replacing the one showing.
 void showPhotoStatus(BuildContext context, PhotoStatus status) {
-  final messenger = ScaffoldMessenger.maybeOf(context);
-  if (messenger == null) return;
-  messenger
-    ..clearSnackBars()
-    ..showSnackBar(
-      SnackBar(
-        behavior: SnackBarBehavior.floating,
-        content: Align(
-          alignment: Alignment.centerLeft,
-          child: PhotoStatusChip(status),
-        ),
-      ),
-    );
+  showMark(context, PhotoStatusChip(status));
 }

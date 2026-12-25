@@ -151,29 +151,10 @@ class PickerDay extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    // one-look: a calendar's day, the calendar is content.
-    return InkWell(
-      onTap: enabled ? onTap : null,
-      customBorder: const CircleBorder(),
-      child: Container(
-        alignment: Alignment.center,
-        decoration: selected
-            ? BoxDecoration(color: scheme.primary, shape: BoxShape.circle)
-            : null,
-        child: Text(
-          '$day',
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: selected
-                ? scheme.onPrimary
-                : enabled
-                ? null
-                : theme.disabledColor,
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => AppDayCell(
+    '$day',
+    onTap: enabled ? onTap : null,
+    selected: selected,
+    muted: !enabled,
+  );
 }

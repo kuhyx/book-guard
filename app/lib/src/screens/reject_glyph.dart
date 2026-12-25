@@ -120,20 +120,13 @@ class _RejectBadgeState extends State<RejectBadge> {
   Widget build(BuildContext context) {
     final glyph = rejectGlyph(widget.reason);
     final tint = glyph.tint(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: tint.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: tint),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xs),
-        child: Icon(
-          glyph.icon,
-          color: tint,
-          size: widget.size,
-          semanticLabel: glyph.semanticLabel,
-        ),
+    return Padding(
+      padding: const EdgeInsets.all(AppSpacing.xs),
+      child: Icon(
+        glyph.icon,
+        color: tint,
+        size: widget.size,
+        semanticLabel: glyph.semanticLabel,
       ),
     );
   }

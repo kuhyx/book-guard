@@ -84,7 +84,7 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, iconLabeled('start').first);
     await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(AppPhotoViewer), findsOneWidget);
     expect(api.fetched, contains('processed/a-start.jpg'));
   });
 

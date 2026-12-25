@@ -128,12 +128,18 @@ class _Keypad extends StatelessWidget {
   final VoidCallback onBack;
 
   // Keys share the dialog's width, never overflow a narrow screen.
-  Widget _key(String id, Widget child, VoidCallback onTap) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.all(3),
-      child: OutlinedButton(
+  Widget _key(
+    String id,
+    Widget child,
+    VoidCallback onTap, [
+    AppKeyKind kind = AppKeyKind.digit,
+  ]) => Expanded(
+    child: SizedBox(
+      // A 48 px key and the room AppKey keeps around it.
+      height: AppSpacing.xxl + AppSpacing.xs,
+      child: AppKey(
         key: ValueKey('keypad-$id'),
-        style: AppButton.big,
+        kind: kind,
         onPressed: onTap,
         child: child,
       ),
@@ -161,6 +167,7 @@ class _Keypad extends StatelessWidget {
               semanticLabel: 'Delete the last digit',
             ),
             onBack,
+            AppKeyKind.function,
           ),
           _digit('0'),
           // Keeps 0 under 8, as on a phone's keypad.

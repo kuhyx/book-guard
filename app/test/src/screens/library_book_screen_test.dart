@@ -5,6 +5,7 @@ import 'package:book_guard_app/src/library_store.dart';
 import 'package:book_guard_app/src/screens/library_book_screen.dart';
 import 'package:book_guard_app/src/screens/library_session_tile.dart';
 import 'package:book_guard_app/src/ui/cues.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -152,7 +153,7 @@ void main() {
     await expand(tester, '02.10.2026');
     await tester.tap(iconLabeled('check'));
     await tester.pumpAndSettle();
-    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.byType(AppPhotoViewer), findsOneWidget);
   });
 
   testWidgets('a new note is kept on the device and queued for the PC', (

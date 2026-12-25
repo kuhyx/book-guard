@@ -176,8 +176,10 @@ void main() {
     final fills = {
       for (var i = 0; i < 9; i++)
         tester
-            .widget<Material>(
-              find.descendant(of: tile(i), matching: find.byType(Material)),
+            .widget<ColoredBox>(
+              find
+                  .descendant(of: tile(i), matching: find.byType(ColoredBox))
+                  .first,
             )
             .color,
     };

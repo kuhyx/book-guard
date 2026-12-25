@@ -98,11 +98,11 @@ class _NumberWheelState extends State<NumberWheel> {
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Container(
-              height: NumberWheel.itemExtent,
-              decoration: BoxDecoration(
-                color: theme.colorScheme.primary.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(AppRadius.sm),
+            const AppWell(
+              child: SizedBox(
+                // The well pads by 12 px: the band stays one item high.
+                height: NumberWheel.itemExtent - 2 * 12,
+                width: double.infinity,
               ),
             ),
             ScrollConfiguration(
@@ -119,8 +119,7 @@ class _NumberWheelState extends State<NumberWheel> {
                     for (var i = 0; i < widget.count; i++)
                       Listener(
                         onPointerSignal: _onSignal,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.opaque,
+                        child: AppTap(
                           onTap: () => _toValue(i),
                           child: Center(child: Text(pad2(i), style: style)),
                         ),

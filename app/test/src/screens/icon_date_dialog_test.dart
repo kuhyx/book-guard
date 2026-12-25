@@ -114,7 +114,7 @@ void main() {
         .widget<Container>(
           find
               .ancestor(of: find.text('$d'), matching: find.byType(Container))
-              .at(1),
+              .first,
         )
         .color;
     expect(cellColour(1), isNull);
