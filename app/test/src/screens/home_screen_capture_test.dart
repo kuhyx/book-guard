@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:book_guard_app/src/dav_client.dart';
 import 'package:book_guard_app/src/guard_api.dart';
+import 'package:book_guard_app/src/guard_state.dart';
+import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/screens/home_screen.dart';
 import 'package:book_guard_app/src/screens/read_tab.dart';
 import 'package:design_system/design_system.dart';
@@ -11,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/finders_a.dart';
+import '../../support/finders_read.dart';
 import '../../support/states.dart';
 
 /// The home screen's part in keeping photos: a camera cut off by a
@@ -51,6 +54,43 @@ void main() {
       tester.widget<ReadTab>(find.byType(ReadTab)).captures.single.id,
       'a1',
     );
+  });
+
+  testWidgets('a start the PC refused stays open and goes up again', (
+    tester,
+  ) async {
+    final at = DateTime.now().subtract(const Duration(minutes: 32));
+    await api.journal.add(
+      JournalEntry(
+        name: 'start_a.jpg',
+        label: 'start',
+        sha: photoSha(Uint8List(1)),
+        takenAt: at,
+        page: 31,
+      ),
+    );
+    api.state = GuardState.fromJson(const {
+      'photos': [
+        {
+          'name': 'start_a.jpg',
+          'kind': 'page',
+          'status': 'rejected',
+          'reason': 'no EXIF capture time',
+        },
+      ],
+    });
+    await pump(tester);
+    await tester.tap(navTab(Icons.menu_book));
+    await settle(tester);
+    expect(spoken('Stop reading'), findsOneWidget);
+    expect(spoken('Start reading'), findsNothing);
+    await tester.pump(const Duration(seconds: 1));
+    await settle(tester);
+    expect(api.fetches, greaterThan(1));
+    // Once, however often the refusal is seen again.
+    expect(api.sent.single.type, 'type_page');
+    expect(api.sent.single.body, containsPair('page', 31));
+    expect(api.sent.single.body, containsPair('photo', 'start_a.jpg'));
   });
 
   testWidgets('a failing recovery never stops the app', (tester) async {

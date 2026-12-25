@@ -4,6 +4,7 @@ import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/page_reader.dart';
+import 'package:book_guard_app/src/refused_photos.dart';
 import 'package:book_guard_app/src/screens/book_tab.dart';
 import 'package:book_guard_app/src/screens/diagnostics_button.dart';
 import 'package:book_guard_app/src/screens/home_nav_bar.dart';
@@ -33,7 +34,11 @@ class HomeScreen extends StatefulWidget {
     this.reader,
     this.lostPhoto,
     this.photoSource = pickPhoto,
+    this.backupCue,
   });
+
+  /// In the bar while the phone keeps no backup.
+  final Widget? backupCue;
 
   /// Where session photos come from.
   final PhotoSource photoSource;
@@ -135,6 +140,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final waiting = await api.flush();
     try {
       state = await api.fetchState();
+      await api.resendRefused(state);
       answers = await api.collectAnswers();
     } on Exception catch (e) {
       error = e;
@@ -204,6 +210,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               )
             : null,
         actions: [
+          ?widget.backupCue,
           DiagnosticsButton(
             waiting: _waiting,
             onPressed: () => copyDiagnostics(context, widget.api),

@@ -1,3 +1,4 @@
+import 'package:book_guard_app/src/journal.dart';
 import 'package:book_guard_app/src/local_store.dart';
 import 'package:flutter/foundation.dart';
 
@@ -13,7 +14,8 @@ import 'package:flutter/foundation.dart';
 /// installed [primary] (no [restoredMarker] yet) it copies back every
 /// mirrored name [primary] lacks -- the reading position, font size,
 /// drafts, unsent outbox items -- and never overwrites a name [primary]
-/// already holds. On later runs it makes [mirror] match [primary]. Writes
+/// already holds; only the two photo journals are joined, as photos may
+/// have been taken before the backup was allowed. On later runs it makes [mirror] match [primary]. Writes
 /// to [mirror] begin only after that succeeded, so an unreadable backup is
 /// never replaced by a new install's empty state.
 class MirroredStore implements LocalStore {
@@ -37,11 +39,12 @@ class MirroredStore implements LocalStore {
 
   /// Whether [name] is worth keeping across an uninstall.
   ///
-  /// Not mirrored: what the PC re-sends (the snapshot, the ebook text and
-  /// map, the photo copies shown in the failed list) and the error log.
+  /// Not mirrored: what the PC re-sends (the ebook text and map, the photo
+  /// copies shown in the failed list) and the error log. The snapshot is,
+  /// although the PC re-sends it too: with no network after a reinstall it
+  /// alone knows of the open start.
   static bool mirrors(String name) =>
       name != loginFile &&
-      name != snapshotName &&
       name != 'errors.jsonl' &&
       !name.startsWith('backup/') &&
       !name.startsWith('photos/') &&
@@ -57,9 +60,15 @@ class MirroredStore implements LocalStore {
     try {
       if (await primary.read(restoredMarker) == null) {
         for (final name in await mirror.list('')) {
-          if (!mirrors(name) || await primary.read(name) != null) continue;
-          final bytes = await mirror.read(name);
-          if (bytes != null) await primary.write(name, bytes);
+          if (!mirrors(name)) continue;
+          final mine = await primary.read(name);
+          if (mine != null && name != Journal.file) continue;
+          final kept = await mirror.read(name);
+          if (kept == null) continue;
+          await primary.write(
+            name,
+            mine == null ? kept : Journal.joined(kept, mine),
+          );
         }
         await primary.write(restoredMarker, Uint8List.fromList(const [1]));
       }
@@ -105,8 +114,13 @@ class MirroredStore implements LocalStore {
 
   @override
   Future<void> write(String name, Uint8List bytes) async {
+    // Refetched every 10 s, mostly the same: shared storage is spared that.
+    final same =
+        name == snapshotName && listEquals(await primary.read(name), bytes);
     await primary.write(name, bytes);
-    if (mirrors(name)) await _mirrored(() => mirror.write(name, bytes));
+    if (!same && mirrors(name)) {
+      await _mirrored(() => mirror.write(name, bytes));
+    }
   }
 
   @override

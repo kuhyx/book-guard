@@ -26,7 +26,7 @@ from book_guard._constants import MAX_UPLOAD_DELAY
 from book_guard._flock import exclusive
 from book_guard._page_truth import file_ocr_miss
 from book_guard._photo import open_photo
-from book_guard._photo_context import context_for, parse_box
+from book_guard._photo_context import aware_or_none, context_for, parse_box
 from book_guard._photos import KEPT_PREFIX, OK, REJECTED, TYPED
 from book_guard._reader import read
 from book_guard._requests import DeferredError, Response
@@ -51,19 +51,24 @@ def _too_late(record: PhotoRecord) -> bool:
     return late and not record.name.startswith(KEPT_PREFIX)
 
 
-def _timed(paths: Paths, record: PhotoRecord | None) -> PhotoRecord | None:
-    """``record`` with its capture time, read again off the photo if missing.
+def _timed(
+    paths: Paths, record: PhotoRecord | None, request: dict[str, Any]
+) -> PhotoRecord | None:
+    """``record`` with a capture time: read off the photo again if missing.
 
     A photo refused for its time (2026-12-25: a camera app's stray NUL) keeps
-    its file: once the time can be read, the number typed for it counts.
+    its file: once the time can be read, the number typed for it counts. With
+    none on the photo, the phone's ``taken_at`` stands in, as in the sidecar.
     """
     if record is None or record.taken_at:
         return record
     filed = paths.processed / f"{record.sha[:12]}-{record.name}"
     photo = open_photo(filed) if filed.is_file() else None
-    if photo is None or photo.taken_at is None:
-        return record
-    return replace(record, taken_at=photo.taken_at.isoformat())
+    taken = photo.taken_at if photo else None
+    noted = aware_or_none(request.get("taken_at"))
+    if taken is None and noted is not None:
+        taken = min(noted, datetime.fromisoformat(record.uploaded_at))
+    return replace(record, taken_at=taken.isoformat()) if taken else record
 
 
 def _no_photo(record: PhotoRecord | None) -> Response:
@@ -82,7 +87,7 @@ def box_photo(paths: Paths, request: dict[str, Any]) -> Response:
     with exclusive(paths):
         records = _photos.load(paths.photos)
         record = next((r for r in records.values() if r.name == name), None)
-        record = _timed(paths, record)
+        record = _timed(paths, record, request)
         if record is None or not record.taken_at or _too_late(record):
             return _no_photo(record)
         if record.kind == PAGE and record.status == OK:
@@ -140,7 +145,7 @@ def type_page(paths: Paths, request: dict[str, Any]) -> Response:
     with exclusive(paths):
         records = _photos.load(paths.photos)
         record = next((r for r in records.values() if r.name == name), None)
-        record = _timed(paths, record)
+        record = _timed(paths, record, request)
         if record is None and (paths.inbox / name).is_file():
             # The phone queues the number right behind the photo, and the PC
             # answers it before the photo is read (still settling, or its

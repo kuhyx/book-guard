@@ -89,6 +89,8 @@ void main() {
     await settle(tester, 10);
     expect(api.photos, {'start_IMG.jpg': _bytes});
     expect(api.notes['start_IMG.jpg']?.page, 252);
+    // Sent later, but for the minute it was taken.
+    expect(api.times['start_IMG.jpg'], kept.takenAt);
     expect(await api.captures.pending(), isEmpty);
     expect((await _events(api)).skip(4), [
       'resumed',

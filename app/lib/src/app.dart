@@ -30,7 +30,12 @@ class BookGuardApp extends StatefulWidget {
     this.apiFactory,
     this.pageReader,
     this.storeFactory,
+    this.backupCue,
   });
+
+  /// Stands in the bars while the phone keeps no backup; null on the
+  /// desktop, which has nothing to back up.
+  final Widget? backupCue;
 
   /// On-device page-number reading; null on the desktop.
   final PageReader? pageReader;
@@ -114,11 +119,16 @@ class _BookGuardAppState extends State<BookGuardApp> {
       home: _loading
           ? const Scaffold(body: Center(child: CircularProgressIndicator()))
           : api == null
-          ? SettingsScreen(store: widget.loginStore, onSaved: _onSaved)
+          ? SettingsScreen(
+              store: widget.loginStore,
+              onSaved: _onSaved,
+              backupCue: widget.backupCue,
+            )
           : HomeScreen(
               api: api,
               desktop: widget.desktop,
               reader: widget.pageReader,
+              backupCue: widget.backupCue,
               lostPhoto: widget.desktop ? null : retrieveLostPhoto,
               // The Navigator lives below MaterialApp, so HomeScreen pushes
               // this page with its own context.

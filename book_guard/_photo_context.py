@@ -77,7 +77,7 @@ def _int_or_none(raw: object) -> int | None:
     return raw if isinstance(raw, int) and not isinstance(raw, bool) else None
 
 
-def _aware_or_none(raw: object) -> datetime | None:
+def aware_or_none(raw: object) -> datetime | None:
     """An ISO time with its offset, or ``None`` (a bare one is ambiguous)."""
     if raw is None:
         return None
@@ -105,7 +105,7 @@ def read_sidecar(photo: Path) -> Sidecar:
         hint=_int_or_none(raw.get("page")),
         box=parse_box(raw.get("box")),
         ocr_page=_int_or_none(raw.get("ocr_page")),
-        taken_at=_aware_or_none(raw.get("taken_at")),
+        taken_at=aware_or_none(raw.get("taken_at")),
     )
 
 

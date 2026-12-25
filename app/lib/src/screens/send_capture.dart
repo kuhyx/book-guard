@@ -66,6 +66,7 @@ Future<void> sendCapture({
     capture.fileName,
     bytes,
     page: page,
+    takenAt: capture.takenAt,
     box: review.box,
     ocrPage: review.ocrPage,
     isbn: isbn,

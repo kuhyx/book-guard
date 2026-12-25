@@ -102,6 +102,8 @@ void main() {
         'ebook/font',
         'outbox/1.body',
         'outbox/1.path',
+        // The PC re-sends it too, but only once there is a network.
+        'state.json',
       ]);
       expect(await store.list('ebook/'), hasLength(4));
       await store.delete('outbox/1.body');
@@ -141,6 +143,18 @@ void main() {
     final again = MirroredStore(fresh, mirror);
     await again.restore();
     expect(await again.list('outbox/'), isEmpty);
+  });
+
+  test('an unchanged snapshot is not copied out again', () async {
+    final mirror = MemoryStore();
+    final store = MirroredStore(MemoryStore(), mirror);
+    await store.restore();
+    await store.write('state.json', _b('{}'));
+    await mirror.delete('state.json');
+    await store.write('state.json', _b('{}'));
+    expect(await mirror.list(''), isEmpty);
+    await store.write('state.json', _b('{"a":1}'));
+    expect(await _s(mirror, 'state.json'), '{"a":1}');
   });
 
   test('a start catches the mirror up with the phone', () async {

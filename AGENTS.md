@@ -52,19 +52,14 @@ Full notes, read before a run, a device check, a build or a golden:
 - **No check page** (`CHECK_DROP_DATE` 2026-11-27): a stop makes the session
   `needs-quiz`. Older photos pair as before (`_check_photos.claims_check`,
   ids unchanged); later only an old app's `check<N>_` photo is a check.
-- **The app is offline-first.** Every upload goes through its outbox; it
-  must keep working (photos, page numbers, summary queued) with
-  the PC and the network both gone. App data lives in its support folder
-  and survives `adb install -r`. An uninstall no longer loses it: everything
-  durable in the store (reading position, font, drafts, outbox, captures,
-  notes, journal; not the PC's snapshot nor ebook text/maps) is mirrored
-  to `/sdcard/BookGuard/` (`backup_store.dart`, `MirroredStore`), and the
-  dufs login to `/sdcard/BookGuard/login.json` in plain text
-  (`login_store.dart`; the keystore alone dies with the app). A fresh store
-  restores from it before the first screen, only filling names it lacks;
-  a mirror that could not be read is never written over. It needs "all
-  files access" (asked once per install; or
-  `adb shell appops set com.kuhy.book_guard_app MANAGE_EXTERNAL_STORAGE allow`).
+- **The app is offline-first, and a session outlives the app.** Every
+  upload goes through its outbox; it must keep working (photos, page
+  numbers, summary queued) with the PC and the network both gone, across
+  updates, a kill, and an uninstall (mirror in `/sdcard/BookGuard/`, needs
+  "all files access"). An open start ends only by a stop, never because the
+  PC refused its photo. How, and why: `app/AGENTS.md`; read it before
+  touching `backup_store.dart`, `journal.dart`, `local_session.dart` or
+  `refused_photos.dart`.
 - **Haiku only, then local.** Every Claude call defaults to
   `DEFAULT_MODEL = "haiku"`; another model only via an explicit per-run
   `--model`. Never a config value. Only when Claude fails (outage, usage
@@ -188,6 +183,8 @@ Full notes, read before a run, a device check, a build or a golden:
   process deadlocks; use the `*_unlocked` helper inside a held lock).
 - **EXIF capture time is the session clock**: DateTimeOriginal, falling back
   to IFD0 DateTime + OffsetTime (what the Android camera intent writes).
+  Stray NULs are cut (his own camera app writes one too many); with no
+  readable time at all, the sidecar's `taken_at` (the phone's clock) counts.
 - **Never ship a penalty before its reward**: the 19:00 / 4h base cuts in the
   consumers are date-gated to `GATE_START_DATE`.
 - **In-app reading is credited in estimated paper pages** (`_ebook_map`,

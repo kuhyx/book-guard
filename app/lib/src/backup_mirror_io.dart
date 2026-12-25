@@ -18,7 +18,21 @@ const kBackupDir = _namespace == ''
 Future<LocalStore?>? _opened;
 
 /// The backup store, opened once per run (see `openBackupMirror`).
-Future<LocalStore?> openBackupMirror() => _opened ??= _open();
+Future<LocalStore?> openBackupMirror({bool again = false}) {
+  if (again) _opened = null;
+  return _opened ??= _open();
+}
+
+// coverage:ignore-start
+/// Whether the backup is off for want of "all files access".
+Future<bool> backupMissing() async =>
+    Platform.isAndroid && !await Permission.manageExternalStorage.isGranted;
+
+/// Opens the system page that grants it; back once that page is left.
+Future<void> askForBackup() async {
+  await Permission.manageExternalStorage.request();
+}
+// coverage:ignore-end
 
 Future<LocalStore?> _open() async {
   if (!Platform.isAndroid) return null;
@@ -35,7 +49,8 @@ Future<LocalStore?> _open() async {
 /// Whether "all files access" is held. When it is not, asks once per
 /// install (a marker in the app's own folder remembers): the system page
 /// opens, kuhy flips one switch, and the restore runs right away. Never on
-/// every launch -- an optional permission must not feel mandatory.
+/// every launch: from then on `BackupCue` stands in the bar until it is
+/// granted.
 Future<bool> _granted() async {
   if (await Permission.manageExternalStorage.isGranted) return true;
   final base = await getApplicationSupportDirectory();

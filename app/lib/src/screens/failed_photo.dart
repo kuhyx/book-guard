@@ -23,7 +23,7 @@ class FailedPhoto {
 
   /// Rejected as uploaded too late: never re-numbered for a session, only
   /// kept as a page photo or dropped (the 26-day-old start of 2026-11-22).
-  bool get late => pc?.reason.startsWith(lateUploadReason) ?? false;
+  bool get late => pc?.late ?? false;
 }
 
 /// The photos taken here that failed: the PC rejected them, or the phone

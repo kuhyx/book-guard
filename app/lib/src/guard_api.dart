@@ -8,6 +8,7 @@ import 'package:book_guard_app/src/dav_client.dart';
 import 'package:book_guard_app/src/error_log.dart';
 import 'package:book_guard_app/src/guard_response.dart';
 import 'package:book_guard_app/src/guard_state.dart';
+import 'package:book_guard_app/src/iso_offset.dart';
 import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/local_store.dart';
 import 'package:book_guard_app/src/outbox.dart';
@@ -189,8 +190,11 @@ class GuardApi {
     int? pencilPage,
   }) async {
     final name = safeName('${label}_$fileName');
+    final taken = takenAt ?? DateTime.now();
     final note = {
       'page': page,
+      // The session clock should the camera write no time the PC can read.
+      'taken_at': isoWithOffset(taken),
       if (box != null) 'box': [box.left, box.top, box.right, box.bottom],
       'ocr_page': ?ocrPage,
     };
@@ -205,7 +209,7 @@ class GuardApi {
         name: name,
         label: label,
         sha: photoSha(bytes),
-        takenAt: takenAt ?? DateTime.now(),
+        takenAt: taken,
         page: page,
         isbn: isbn,
         pencilPage: pencilPage,

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/journal.dart';
+import 'package:book_guard_app/src/refused_photos.dart';
 import 'package:crypto/crypto.dart';
 
 export 'package:book_guard_app/src/journal.dart';
@@ -56,7 +57,11 @@ class LocalView {
 /// The phone's view of photos [journal] holds that [state] does not yet
 /// show; null when the PC has read every one of them.
 LocalView? localView(GuardState? state, List<JournalEntry> journal) {
-  final known = knownToPc(state, journal);
+  // A photo refused for its file still stands here (see refusedOpen).
+  final known = knownToPc(
+    state,
+    journal,
+  ).difference(refusedOpen(state, journal));
   final pending = [
     for (final e in journal)
       if (!known.contains(e.name)) e,

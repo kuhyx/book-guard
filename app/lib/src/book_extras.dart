@@ -50,6 +50,10 @@ class CurrentChapter {
   String get label => 'Chapter $number of $of: $title';
 }
 
+/// The PC's reason for a photo uploaded over 7 days after it was taken: it
+/// may only be kept as a page photo (off every session) or dropped.
+const lateUploadReason = 'uploaded more than 7 days after it was taken';
+
 /// One uploaded photo, as the PC read it.
 class PhotoInfo {
   /// Creates a photo.
@@ -108,6 +112,9 @@ class PhotoInfo {
 
   /// Whether the PC took it as what it was meant to be.
   bool get accepted => status == 'ok' && kind != 'other';
+
+  /// Refused as uploaded too late: never evidence for a session again.
+  bool get late => reason.startsWith(lateUploadReason);
 
   /// What the PC took the photo for (drawn as a glyph, never as a word).
   PhotoKind get what => switch (kind) {

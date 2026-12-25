@@ -9,7 +9,12 @@
         android:maxSdkVersion="29"/>
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="29"/>
+    <!-- No Google copy: restored after a reinstall, it would pass for the
+         app's own newer state and be written over /sdcard/BookGuard.
+         hasFragileUserData: an uninstall offers to keep the app's data. -->
     <application
+        android:allowBackup="false"
+        android:hasFragileUserData="true"
         android:label="BookGuard"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">

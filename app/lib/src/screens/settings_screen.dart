@@ -14,7 +14,17 @@ import 'package:material_ui/material_ui.dart';
 /// reddens the empty ones and shows an error cue.
 class SettingsScreen extends StatefulWidget {
   /// Creates the screen.
-  const new({required this.store, required this.onSaved, super.key, this.api});
+  const new({
+    required this.store,
+    required this.onSaved,
+    super.key,
+    this.api,
+    this.backupCue,
+  });
+
+  /// In the bar while the phone keeps no backup: on a reinstall the login
+  /// comes back by allowing it, with nothing typed.
+  final Widget? backupCue;
 
   /// The connected API; null on the first run (no reading settings yet).
   final GuardApi? api;
@@ -83,7 +93,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+    appBar: AppBar(actions: [?widget.backupCue]),
     body: ListView(
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [

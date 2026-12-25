@@ -41,6 +41,12 @@ It sends it as soon as the PC can take it.
 When offline, the app joins the start and the stop in a session.
 It does that the *exact* same way the PC will.
 Then a stop shows the summary at once.
+The app keeps your start until you send a stop.
+It keeps the start when the PC drops the photo of it.
+It keeps the start when you take the app off and install it again.
+For that, the app must see all files on the phone.
+If it can not, the top bar shows a small card sign.
+You tap the sign, and then you turn the switch on.
 Since 2026-11-27, the app skips the check page.
 
 **The PC takes the phone's page tag as the page.**

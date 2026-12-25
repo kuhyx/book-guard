@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from datetime import timedelta
 import json
 import os
 from typing import TYPE_CHECKING
@@ -29,6 +30,7 @@ from book_guard.tests._flow_helpers import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from datetime import datetime
     from pathlib import Path
 
     from book_guard._pagenum import Context
@@ -95,6 +97,31 @@ def test_a_time_that_can_be_read_now_saves_a_refused_photo(
     assert _reread.type_page(bg_paths, {"photo": name, "page": 31}).ok
     (record,) = _photos.load(bg_paths.photos).values()
     assert (record.page, record.status, record.taken) == (31, OK, T0)
+
+
+@pytest.mark.parametrize(
+    ("noted", "clock"),
+    [
+        ((T0 - timedelta(minutes=4)).isoformat(), T0 - timedelta(minutes=4)),
+        ((T0 + timedelta(minutes=4)).isoformat(), T0),
+        ("noon", None),
+    ],
+)
+def test_the_phones_time_saves_a_refused_photo_with_none(
+    bg_paths: Paths,
+    monkeypatch: pytest.MonkeyPatch,
+    noted: str,
+    clock: datetime | None,
+) -> None:
+    """The app sends a refused session photo's number and time again."""
+    name = _chapter_opener(bg_paths)
+    (record,) = _photos.load(bg_paths.photos).values()
+    seed_photos(bg_paths, replace(record, taken_at="", uploaded_at=T0.isoformat()))
+    monkeypatch.setattr(_reread, "read", _reader([]))
+    request = {"photo": name, "page": 31, "taken_at": noted}
+    assert _reread.type_page(bg_paths, request).ok == (clock is not None)
+    (record,) = _photos.load(bg_paths.photos).values()
+    assert record.taken_at == (clock.isoformat() if clock else "")
 
 
 def test_a_read_number_is_never_overridden(bg_paths: Paths) -> None:

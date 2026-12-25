@@ -10,16 +10,14 @@ import 'package:book_guard_app/src/ui/cues.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
+export 'package:book_guard_app/src/book_extras.dart' show lateUploadReason;
+
 /// What the phone says when it found no number on a photo the PC has not
 /// read yet (the card for it is drawn before the PC answers).
 const phoneFoundNone = 'the phone found no page number';
 
 /// The reason of a box that held no number.
 const noNumberReason = 'no page number found';
-
-/// The PC's reason for a photo uploaded over 7 days after it was taken: it
-/// may only be kept as a page photo (off every session) or dropped.
-const lateUploadReason = 'uploaded more than 7 days after it was taken';
 
 const Color _violet = Color(0xFF8E6BC9);
 const Color _blue = Color(0xFF4F8FD6);

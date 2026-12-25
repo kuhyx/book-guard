@@ -108,6 +108,9 @@ class FakeApi extends GuardApi {
   /// What each queued photo's sidecar said, by name.
   final Map<String, ({int page, Box? box})> notes = {};
 
+  /// When each queued photo was said to be taken, by name.
+  final Map<String, DateTime?> times = {};
+
   /// How many times the outbox was flushed.
   int flushes = 0;
 
@@ -134,6 +137,7 @@ class FakeApi extends GuardApi {
     final name = safeName('${label}_$fileName');
     photos[name] = bytes;
     notes[name] = (page: page, box: box);
+    times[name] = takenAt;
     pencils[name] = pencilPage;
     ocrs[name] = ocrPage;
     return name;
