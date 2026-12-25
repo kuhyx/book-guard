@@ -82,6 +82,21 @@ def test_unknown_photo_or_no_capture_time(bg_paths: Paths) -> None:
     assert _reread.type_page(bg_paths, {"photo": name, "page": 1}).code == "no_photo"
 
 
+def test_a_time_that_can_be_read_now_saves_a_refused_photo(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Refused for its EXIF time once (2026-12-25): the number typed counts."""
+    name = _chapter_opener(bg_paths)
+    (record,) = _photos.load(bg_paths.photos).values()
+    seed_photos(bg_paths, replace(record, taken_at="", uploaded_at=T0.isoformat()))
+    opened = PhotoFile(sha=record.sha, taken_at=T0, jpeg_b64="x")
+    monkeypatch.setattr(_reread, "open_photo", lambda _path: opened)
+    monkeypatch.setattr(_reread, "read", _reader([]))
+    assert _reread.type_page(bg_paths, {"photo": name, "page": 31}).ok
+    (record,) = _photos.load(bg_paths.photos).values()
+    assert (record.page, record.status, record.taken) == (31, OK, T0)
+
+
 def test_a_read_number_is_never_overridden(bg_paths: Paths) -> None:
     seed_photos(bg_paths, rec("start_b", 51, T0))
     response = _reread.type_page(bg_paths, {"photo": "start_b.jpg", "page": 3})

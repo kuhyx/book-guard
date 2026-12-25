@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import pytest
@@ -41,6 +41,13 @@ def test_sidecar_path(tmp_path: Path) -> None:
         ('{"page": 29, "ocr_page": 2}', Sidecar(hint=29, ocr_page=2)),
         ('{"page": 29, "ocr_page": "2"}', Sidecar(hint=29)),
         ('{"ocr_page": true}', Sidecar()),
+        (
+            '{"page": 31, "taken_at": "2026-12-25T10:32:44Z"}',
+            Sidecar(31, taken_at=datetime(2026, 12, 25, 10, 32, 44, tzinfo=UTC)),
+        ),
+        ('{"page": 31, "taken_at": "2026-12-25T11:32:44"}', Sidecar(31)),
+        ('{"page": 31, "taken_at": "noon"}', Sidecar(31)),
+        ('{"page": 31, "taken_at": 5}', Sidecar(31)),
         ("[1]", Sidecar()),
         ("not json", Sidecar()),
     ],

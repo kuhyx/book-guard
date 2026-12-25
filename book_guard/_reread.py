@@ -25,6 +25,7 @@ from book_guard import _ledger, _photos
 from book_guard._constants import MAX_UPLOAD_DELAY
 from book_guard._flock import exclusive
 from book_guard._page_truth import file_ocr_miss
+from book_guard._photo import open_photo
 from book_guard._photo_context import context_for, parse_box
 from book_guard._photos import KEPT_PREFIX, OK, REJECTED, TYPED
 from book_guard._reader import read
@@ -50,6 +51,21 @@ def _too_late(record: PhotoRecord) -> bool:
     return late and not record.name.startswith(KEPT_PREFIX)
 
 
+def _timed(paths: Paths, record: PhotoRecord | None) -> PhotoRecord | None:
+    """``record`` with its capture time, read again off the photo if missing.
+
+    A photo refused for its time (2026-12-25: a camera app's stray NUL) keeps
+    its file: once the time can be read, the number typed for it counts.
+    """
+    if record is None or record.taken_at:
+        return record
+    filed = paths.processed / f"{record.sha[:12]}-{record.name}"
+    photo = open_photo(filed) if filed.is_file() else None
+    if photo is None or photo.taken_at is None:
+        return record
+    return replace(record, taken_at=photo.taken_at.isoformat())
+
+
 def _no_photo(record: PhotoRecord | None) -> Response:
     """No such photo (or no capture time), or one :func:`_too_late` to use."""
     if record is None or not record.taken_at:
@@ -66,6 +82,7 @@ def box_photo(paths: Paths, request: dict[str, Any]) -> Response:
     with exclusive(paths):
         records = _photos.load(paths.photos)
         record = next((r for r in records.values() if r.name == name), None)
+        record = _timed(paths, record)
         if record is None or not record.taken_at or _too_late(record):
             return _no_photo(record)
         if record.kind == PAGE and record.status == OK:
@@ -123,6 +140,7 @@ def type_page(paths: Paths, request: dict[str, Any]) -> Response:
     with exclusive(paths):
         records = _photos.load(paths.photos)
         record = next((r for r in records.values() if r.name == name), None)
+        record = _timed(paths, record)
         if record is None and (paths.inbox / name).is_file():
             # The phone queues the number right behind the photo, and the PC
             # answers it before the photo is read (still settling, or its

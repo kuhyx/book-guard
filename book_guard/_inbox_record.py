@@ -9,7 +9,8 @@ none. See that module for the whole rule.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING
+import logging
+from typing import TYPE_CHECKING, Final
 
 from book_guard import _page_truth
 from book_guard._constants import MAX_UPLOAD_DELAY
@@ -39,6 +40,8 @@ if TYPE_CHECKING:
 
     Reader = Callable[[Path, Context], Reading]
     BarcodeReader = Callable[[Path], str | None]
+
+_logger: Final = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -107,13 +110,18 @@ def classify(
 
     Returns the record and the turn that makes it upright (for the thumb).
     """
+    note = read_sidecar(path)
+    if photo.taken_at is None and note.taken_at is not None:
+        # A camera app may write no time, or one nobody can read: the phone
+        # knows when it took the photo, and a session must not be lost for it.
+        _logger.warning("%s has no EXIF time; taking the phone's", path.name)
+        photo = replace(photo, taken_at=min(note.taken_at, uploaded))
     if photo.taken_at is None:
         return rejected(photo, path, uploaded, "no EXIF capture time"), 0
     kept = path.name.startswith(KEPT_PREFIX)
     if uploaded - photo.taken_at > MAX_UPLOAD_DELAY and not kept:
         reason = "uploaded more than 7 days after it was taken"
         return rejected(photo, path, uploaded, reason), 0
-    note = read_sidecar(path)
     if note.hint is None:
         return _isbn_or_needs_number(photo, path, uploaded, known.barcode), 0
     context = replace(

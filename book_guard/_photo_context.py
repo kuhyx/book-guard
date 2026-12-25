@@ -4,7 +4,8 @@
 The app names every upload after its button -- ``start_``, ``stop_``,
 ``check<N>_`` -- and may drop a sidecar ``<photo>.json`` *before* the photo:
 
-    {"page": 51, "ocr_page": 31, "box": [left, top, right, bottom]}
+    {"page": 51, "ocr_page": 31, "box": [left, top, right, bottom],
+     "taken_at": "2026-12-25T11:32:44+01:00"}
 
 ``page`` is what the phone's own OCR read (and the reader confirmed or
 corrected): it is the page, taken as is -- the PC does not re-read or
@@ -12,12 +13,15 @@ second-guess it, and a photo without one is rejected (``needs number``).
 ``ocr_page`` is what the OCR alone offered; it is left out when the OCR
 offered nothing, and when it differs from ``page`` the OCR was corrected
 (:mod:`book_guard._page_truth`). ``box`` is where the number is, in the
-stored file's pixels (before EXIF); the PC no longer reads it.
+stored file's pixels (before EXIF); the PC no longer reads it. ``taken_at``
+is when the camera gave the phone the photo: the session clock only when the
+photo itself carries no readable EXIF time.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 import json
 import logging
 import re
@@ -31,7 +35,6 @@ from book_guard._sessions import build_sessions, open_start
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
-    from datetime import datetime
     from pathlib import Path
 
     from book_guard._ledger import Ledger
@@ -52,6 +55,7 @@ class Sidecar:
     hint: int | None = None
     box: Box | None = None
     ocr_page: int | None = None
+    taken_at: datetime | None = None
 
 
 def sidecar_path(photo: Path) -> Path:
@@ -73,6 +77,18 @@ def _int_or_none(raw: object) -> int | None:
     return raw if isinstance(raw, int) and not isinstance(raw, bool) else None
 
 
+def _aware_or_none(raw: object) -> datetime | None:
+    """An ISO time with its offset, or ``None`` (a bare one is ambiguous)."""
+    if raw is None:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(raw))
+    except ValueError:
+        _logger.warning("a sidecar's taken_at is no ISO time: %r", raw)
+        return None
+    return moment if moment.tzinfo else None
+
+
 def read_sidecar(photo: Path) -> Sidecar:
     """``photo``'s note, or an empty one (missing, or not the expected shape)."""
     note = sidecar_path(photo)
@@ -89,6 +105,7 @@ def read_sidecar(photo: Path) -> Sidecar:
         hint=_int_or_none(raw.get("page")),
         box=parse_box(raw.get("box")),
         ocr_page=_int_or_none(raw.get("ocr_page")),
+        taken_at=_aware_or_none(raw.get("taken_at")),
     )
 
 

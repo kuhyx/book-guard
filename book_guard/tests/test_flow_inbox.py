@@ -159,6 +159,37 @@ def test_rejections_are_recorded(
     assert record.taken_at == taken_at
 
 
+@pytest.mark.parametrize(
+    ("noted", "clock"),
+    [(T0, T0), (UPLOADED + timedelta(hours=2), UPLOADED)],
+)
+def test_the_phones_time_stands_in_for_a_missing_exif_time(
+    bg_paths: Paths,
+    monkeypatch: pytest.MonkeyPatch,
+    noted: datetime,
+    clock: datetime,
+) -> None:
+    """A camera that writes no time loses no session; never after the upload."""
+    path = _drop(bg_paths, "t.jpg")
+    note = {"page": 12, "taken_at": noted.isoformat()}
+    sidecar_path(path).write_text(json.dumps(note), encoding="utf-8")
+    _fake_open(monkeypatch, {"t.jpg": _photo("t", None)})
+    (record,) = _inbox.process_inbox(bg_paths, reader=_page_reader(), now=NOW).read
+    assert (record.status, record.page) == ("ok", 12)
+    assert record.taken_at == clock.isoformat()
+
+
+def test_the_photos_own_time_wins_over_the_phones(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = _drop(bg_paths, "o.jpg")
+    note = {"page": 12, "taken_at": UPLOADED.isoformat()}
+    sidecar_path(path).write_text(json.dumps(note), encoding="utf-8")
+    _fake_open(monkeypatch, {"o.jpg": _photo("o")})
+    (record,) = _inbox.process_inbox(bg_paths, reader=_page_reader(), now=NOW).read
+    assert record.taken_at == T0.isoformat()
+
+
 def test_a_week_old_photo_still_counts(
     bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -98,6 +98,19 @@ def test_malformed_offset_is_local_zone(tmp_path: Path, bad: str) -> None:
     assert _taken(path) == _local("2026-10-01T21:04:05")
 
 
+def test_stray_nuls_do_not_hide_the_time(tmp_path: Path) -> None:
+    """A camera app that ends its strings twice (2026-12-25: a lost session)."""
+    path = _jpeg(
+        tmp_path / "n.jpg",
+        original="2026:12:25 11:32:41\0",
+        original_offset="+01:00\0",
+    )
+    tz = timezone(timedelta(hours=1))
+    assert _taken(path) == datetime(2026, 12, 25, 11, 32, 41, tzinfo=tz)
+    path = _jpeg(tmp_path / "m.jpg", original="\0", ifd0="2026:12:25 11:32:41\0")
+    assert _taken(path) == _local("2026-12-25 11:32:41")
+
+
 def test_no_timestamp_at_all(tmp_path: Path) -> None:
     assert _taken(_jpeg(tmp_path / "e.jpg")) is None
 

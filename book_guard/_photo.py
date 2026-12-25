@@ -51,9 +51,20 @@ def sha256_of(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _exif_text(raw: object) -> str:
+    """An EXIF string without its padding, NULs included.
+
+    EXIF ends a string with one NUL and Pillow drops that one only. The
+    reader's own camera app wrote two, so its time read ``...11:32:41\\0``,
+    both photos of a session were refused and the session was lost
+    (2026-12-25).
+    """
+    return str(raw or "").strip("\0 \t\r\n")
+
+
 def _parse_offset(raw: object) -> timezone | None:
     """``+02:00`` as a tzinfo, or ``None`` when absent or malformed."""
-    text = str(raw or "").strip()
+    text = _exif_text(raw)
     sign = {"+": 1, "-": -1}.get(text[:1])
     parts = text[1:].split(":")
     if (
@@ -74,18 +85,18 @@ def capture_time(image: Image.Image) -> datetime | None:
     """
     exif = image.getexif()
     ifd = exif.get_ifd(_EXIF_IFD)
-    raw = ifd.get(_DATETIME_ORIGINAL)
+    raw = _exif_text(ifd.get(_DATETIME_ORIGINAL))
     offset_raw = ifd.get(_OFFSET_TIME_ORIGINAL)
     if not raw:
         # Photos taken through the in-app camera (Android camera intent, via
         # image_picker) carry no DateTimeOriginal -- only IFD0 DateTime and
         # OffsetTime, which the camera stamps at capture (measured on the
         # Pixel 6a, 2026-09-26: DateTime = shutter time to the second).
-        raw = exif.get(_DATETIME)
+        raw = _exif_text(exif.get(_DATETIME))
         offset_raw = ifd.get(_OFFSET_TIME)
     if not raw:
         return None
-    match = _EXIF_STAMP.fullmatch(str(raw).strip())
+    match = _EXIF_STAMP.fullmatch(raw)
     if match is None:
         return None
     offset = _parse_offset(offset_raw)
