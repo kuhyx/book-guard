@@ -112,8 +112,6 @@ class LengthBar extends StatelessWidget {
           Expanded(
             child: LinearProgressIndicator(
               value: full ? 1 : length / summaryTarget,
-              minHeight: 8,
-              borderRadius: BorderRadius.circular(4),
               semanticsLabel: 'length',
             ),
           ),

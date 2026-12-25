@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/ui/icon_field.dart';
 import 'package:book_guard_app/src/ui/reply_cue.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -132,14 +133,14 @@ class _Keypad extends StatelessWidget {
       padding: const EdgeInsets.all(3),
       child: OutlinedButton(
         key: ValueKey('keypad-$id'),
+        style: AppButton.big,
         onPressed: onTap,
         child: child,
       ),
     ),
   );
 
-  Widget _digit(String d) =>
-      _key(d, Text(d, style: const TextStyle(fontSize: 22)), () => onDigit(d));
+  Widget _digit(String d) => _key(d, Text(d), () => onDigit(d));
 
   @override
   Widget build(BuildContext context) => Column(

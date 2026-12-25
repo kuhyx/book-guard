@@ -176,8 +176,8 @@ void main() {
     final fills = {
       for (var i = 0; i < 9; i++)
         tester
-            .widget<Card>(
-              find.descendant(of: tile(i), matching: find.byType(Card)),
+            .widget<Material>(
+              find.descendant(of: tile(i), matching: find.byType(Material)),
             )
             .color,
     };

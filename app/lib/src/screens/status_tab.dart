@@ -99,39 +99,35 @@ class _ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final status = error is DavException ? (error as DavException).status : -1;
     final offline = status == 0;
     final at = since?.toLocal();
-    final tint = theme.colorScheme.onErrorContainer;
-    return Card(
-      color: theme.colorScheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Wrap(
-          spacing: AppSpacing.md,
-          runSpacing: AppSpacing.xs,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            Icon(
-              offline ? Icons.cloud_off : Icons.error,
-              color: tint,
-              semanticLabel: offline ? 'PC unreachable' : 'request failed',
+    final tint = context.statusColors.danger;
+    return AppCard(
+      margin: const EdgeInsets.all(AppSpacing.xs),
+      child: Wrap(
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Icon(
+            offline ? Icons.cloud_off : Icons.error,
+            color: tint,
+            semanticLabel: offline ? 'PC unreachable' : 'request failed',
+          ),
+          if (status > 0) IconNum(Icons.http, '$status', tint: tint),
+          if (offline && at != null)
+            IconNum(
+              Icons.history,
+              '${at.day.toString().padLeft(2, '0')}.'
+              '${at.month.toString().padLeft(2, '0')} '
+              '${at.hour.toString().padLeft(2, '0')}:'
+              '${at.minute.toString().padLeft(2, '0')}',
+              tint: tint,
             ),
-            if (status > 0) IconNum(Icons.http, '$status', tint: tint),
-            if (offline && at != null)
-              IconNum(
-                Icons.history,
-                '${at.day.toString().padLeft(2, '0')}.'
-                '${at.month.toString().padLeft(2, '0')} '
-                '${at.hour.toString().padLeft(2, '0')}:'
-                '${at.minute.toString().padLeft(2, '0')}',
-                tint: tint,
-              ),
-            if (offline && waiting > 0)
-              IconNum(Icons.outbox, '$waiting', tint: tint),
-          ],
-        ),
+          if (offline && waiting > 0)
+            IconNum(Icons.outbox, '$waiting', tint: tint),
+        ],
       ),
     );
   }

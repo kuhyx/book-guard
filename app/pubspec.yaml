@@ -1,7 +1,7 @@
 name: book_guard_app
 description: "book-guard's phone + desktop client: sessions, book, summary."
 publish_to: 'none'
-version: 1.0.1+2
+version: 1.0.2+3
 
 environment:
   sdk: ^3.13.3
