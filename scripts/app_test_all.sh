@@ -3,11 +3,11 @@
 # app_test_all.sh -- the whole app suite as slices, one flutter run each.
 #
 # One `flutter test -j 1` over all ~100 files held a build slot for 62 s
-# (2026-11-21, perf.heavybuild). -j 2 does not fit the 2 GiB capped scope
-# and a single bundled entry point breaks test isolation (a widget binding
-# mocks HTTP for the desktop wrapper tests), so the suite runs as slices of
-# at most MAX_FILES files: each slice is its own `flutter test` process and
-# holds the slot for about 20 s (30 s under a concurrent build).
+# (2026-11-21, perf.heavybuild). -j 2 does not fit the 2 GiB capped scope,
+# so the suite runs as slices of at most MAX_FILES files: each slice is its
+# own `flutter test` process and holds the slot for about 20 s (30 s under a
+# concurrent build). Under the board's build wrapper a plain `flutter test`
+# compiles all files as one program (app/dart_test.yaml) and takes ~25 s.
 #
 # Usage: scripts/app_test_all.sh        every slice, one after another
 #        scripts/app_test_all.sh K/N    slice K of N only (a call of its own)

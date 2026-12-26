@@ -1,0 +1,3 @@
+# The board's build wrapper (todoImplementer, DOCS-turns-builds-speed.md) reads these two lines.
+# buildlock: one-compile
+# buildlock: one-bundle-coverage

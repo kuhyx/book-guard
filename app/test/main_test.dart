@@ -14,6 +14,9 @@ void main() {
     tester,
   ) async {
     FlutterSecureStorage.setMockInitialValues({});
+    // runApp draws a frame at the time of the last frame. After other tests in
+    // the same process that is their time, ahead of this test's own clock.
+    await tester.pump();
     unawaited(entry.main());
     await settle(tester);
     // Tests run on the VM, so this is the phone build (kIsWeb is false).
