@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
+import 'package:book_guard_app/src/phone_grade.dart';
+import 'package:book_guard_app/src/phone_pages.dart';
 import 'package:book_guard_app/src/screens/grader_note.dart';
 import 'package:book_guard_app/src/screens/session_times.dart';
 import 'package:book_guard_app/src/screens/summary_section.dart';
@@ -62,6 +64,7 @@ class _SummaryPanelState extends State<SummaryPanel> {
   void initState() {
     super.initState();
     unawaited(_restore());
+    unawaited(keepSessionDetail(widget.api, widget.session));
     _arm();
     _text.addListener(
       () => unawaited(widget.api.saveDraft(widget.session.id, _text.text)),
@@ -128,13 +131,15 @@ class _SummaryPanelState extends State<SummaryPanel> {
       _failedSend = false;
       _reply = null;
     });
+    final summary = _text.text.trim();
+    final book = widget.state?.book;
     final GuardResponse response;
     try {
       // Queued, never waited on: the verdict comes back as a late answer
       // and the Read tab moves on at once (the summary is with the grader).
       response = await widget.api.sendQueued('summary', {
         'session_id': session.id,
-        'summary': _text.text.trim(),
+        'summary': summary,
       }, wait: false);
     } on Exception catch (error) {
       unawaited(widget.api.errors.log('summary', '$error'));
@@ -154,6 +159,9 @@ class _SummaryPanelState extends State<SummaryPanel> {
       await widget.api.cancelGrading(session.id); // the draft is the rewrite
     } else if (passed != null) {
       await widget.api.doneGrading(session.id);
+    }
+    if (response.code == 'queued') {
+      unawaited(askPhoneIfUnsent(widget.api, session, book, summary));
     }
     // The home screen refreshes even if this tab is gone by now.
     unawaited(widget.onChanged());

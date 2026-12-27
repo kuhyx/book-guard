@@ -106,6 +106,8 @@ The grader never fails a summary for missed facts or broad themes.
 It also lets claims pass that the photos show too.
 On 2026-11-27, a check of all 7 real fails found each one false.
 
+With the PC off, [the phone gives a hint](DOCS-phone-fallback.md).
+
 ## The ledger keeps each passed session
 
 A passed session adds a signed `credit` row to `~/.local/share/book_guard/ledger.json`.

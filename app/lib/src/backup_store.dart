@@ -48,6 +48,8 @@ class MirroredStore implements LocalStore {
       name != 'errors.jsonl' &&
       !name.startsWith('backup/') &&
       !name.startsWith('photos/') &&
+      // The phone's own feedback and page text: never leave the app.
+      !name.startsWith('phone_') &&
       !(name.startsWith('ebook/') &&
           (name.endsWith('.txt') || name.endsWith('.map.json')));
 

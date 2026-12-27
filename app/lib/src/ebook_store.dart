@@ -5,6 +5,7 @@ import 'package:book_guard_app/src/ebook_map.dart';
 import 'package:book_guard_app/src/ebook_models.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
+import 'package:book_guard_app/src/phone_pages.dart';
 import 'package:book_guard_app/src/responses.dart';
 import 'package:crypto/crypto.dart';
 
@@ -128,6 +129,7 @@ extension EbookStore on GuardApi {
       endedAt: now,
     );
     await store.write('$_done${start.id}.json', _bytes(done.toJson()));
+    await _keepForPhone(done.info.id, start, endOffset);
     final request = {
       'id': requestId,
       'type': 'ebook_session',
@@ -147,6 +149,18 @@ extension EbookStore on GuardApi {
     await cancelReading(start.isbn);
     await flush();
     return done;
+  }
+
+  /// Keeps what was on screen, for the phone's feedback while the PC is off.
+  Future<void> _keepForPhone(String id, ReadingStart start, int end) async {
+    final raw = await store.read('$_dir${start.isbn}.txt');
+    if (raw == null) return;
+    final text = utf8.decode(raw);
+    final to = end.clamp(0, text.length);
+    await store.write(
+      '$phoneTextPrefix$id',
+      _bytes(text.substring(start.offset.clamp(0, to), to)),
+    );
   }
 
   /// Sessions stopped here that the PC may not list yet.

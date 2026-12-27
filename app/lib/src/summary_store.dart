@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:book_guard_app/src/guard_api.dart';
+import 'package:book_guard_app/src/phone_pages.dart';
 import 'package:book_guard_app/src/session_info.dart';
 
 /// A summary survives leaving the tab: its text is kept as a draft, and a
@@ -19,10 +20,13 @@ extension SummaryStore on GuardApi {
       store.write('drafts/$sessionId', Uint8List.fromList(utf8.encode(text)));
 
   /// Marks [sessionId]'s summary as sent to the grader.
-  Future<void> markGrading(String sessionId) => store.write(
-    'grading/$sessionId',
-    Uint8List.fromList(utf8.encode(DateTime.now().toIso8601String())),
-  );
+  Future<void> markGrading(String sessionId) async {
+    await store.delete('$phoneNotePrefix$sessionId');
+    await store.write(
+      'grading/$sessionId',
+      Uint8List.fromList(utf8.encode(DateTime.now().toIso8601String())),
+    );
+  }
 
   /// When [sessionId]'s summary went to the grader, if it is still out.
   Future<DateTime?> gradingSince(String sessionId) async {
@@ -31,8 +35,10 @@ extension SummaryStore on GuardApi {
   }
 
   /// Sending [sessionId]'s summary failed: it can be sent again.
-  Future<void> cancelGrading(String sessionId) =>
-      store.delete('grading/$sessionId');
+  Future<void> cancelGrading(String sessionId) async {
+    await store.delete('grading/$sessionId');
+    await store.delete('$phoneNotePrefix$sessionId');
+  }
 
   /// Squares [session]'s draft and marker with the PC's verdict, which may
   /// have arrived while the tab was gone: a credit forgets both; a failure
@@ -52,7 +58,9 @@ extension SummaryStore on GuardApi {
 
   /// [sessionId] was graded: forget its draft and its marker.
   Future<void> doneGrading(String sessionId) async {
-    await store.delete('grading/$sessionId');
+    await cancelGrading(sessionId);
+    await store.delete('$phoneTextPrefix$sessionId');
+    await store.delete('$phoneDetailPrefix$sessionId');
     await store.delete('drafts/$sessionId');
   }
 }

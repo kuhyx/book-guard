@@ -25,6 +25,10 @@ ANSWER: Final = (
     ' sentences addressed to the reader>", "missing": ["<topic>", ...]}'
 )
 
+REWRITE_MISSING: Final = (
+    'On a FAIL, list in "missing" the points it still does not touch.'
+)
+
 UNVERIFIABLE: Final = (
     " Anything in the summary you cannot check against the text above is NEVER"
     " a reason to fail -- it is expected, it comes from pages you were not"
@@ -56,5 +60,5 @@ def rewrite_rules(checklist: tuple[str, ...]) -> list[str]:
             " details is never a real reason). Never judge pace, time or the"
             " stop page, and never fail for anything you cannot verify."
         ),
-        ('On a FAIL, list in "missing" the points it still does not touch.'),
+        REWRITE_MISSING,
     ]

@@ -1,6 +1,7 @@
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/screens/ebook_entry.dart';
+import 'package:book_guard_app/src/screens/phone_feedback.dart';
 import 'package:book_guard_app/src/screens/photo_status.dart';
 import 'package:book_guard_app/src/screens/read_support.dart';
 import 'package:book_guard_app/src/screens/summary_panel.dart';
@@ -77,6 +78,7 @@ class ReadSessionPage extends StatelessWidget {
             child: PhotoStatusChip(status, key: ObjectKey(status)),
           ),
         ],
+        PhoneFeedback(api: api),
         if (quiz.isNotEmpty)
           SummaryPanel(
             key: ValueKey(quiz.first.id),

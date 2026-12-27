@@ -30,14 +30,14 @@ dependencies:
   # Decodes the stored JPEG pixels *without* the EXIF turn, which is wrong
   # when the phone points straight down at a book, so the page can be
   # tried in all four orientations.
-  image: 4.14.0
+  image: 4.15.1
   # Session photos from the camera. Called with no resize/quality options so
   # the camera's original bytes -- and their EXIF capture time -- are uploaded.
   image_picker: 1.2.4
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.3
+      ref: kuhy-credit-v0.4.4
       path: kuhy_credit/flutter
   material_ui: 1.14.0
   path: 1.9.1
@@ -46,14 +46,12 @@ dependencies:
   # "All files access", so the backup in /sdcard/BookGuard can be written and
   # read back after an uninstall (backup_mirror_io.dart).
   permission_handler: 13.1.1
-
-# kuhy_credit pins an older design_system; the app decides.
-dependency_overrides:
-  design_system:
+  # Claude on the phone, for feedback while the PC is off (phone_grade.dart).
+  phone_claude:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.7.6
-      path: design_system
+      ref: phone_claude-v0.1.0
+      path: phone_claude
 
 dev_dependencies:
   flutter_launcher_icons: 0.14.4
