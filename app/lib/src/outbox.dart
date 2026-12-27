@@ -38,6 +38,9 @@ class Outbox {
   /// null when it went.
   void Function(String path, DavException? error)? onSent;
 
+  /// Asked before an item is sent; false holds it, and all behind it.
+  Future<bool> Function(String path)? beforeSend;
+
   static const _pathSuffix = '.path';
   static const _root = 'Reading';
 
@@ -53,6 +56,21 @@ class Outbox {
   /// How many items are waiting.
   Future<int> pending() async =>
       (await store.list(dir)).where((n) => n.endsWith(_pathSuffix)).length;
+
+  /// The path of the first waiting item [wanted], or null.
+  Future<String?> waitingPath(
+    bool Function(String path, Uint8List body) wanted,
+  ) async {
+    for (final name in await store.list(dir)) {
+      if (!name.endsWith(_pathSuffix)) continue;
+      final id = name.substring(0, name.length - _pathSuffix.length);
+      final path = await store.read(name);
+      final body = await store.read('$id.body');
+      if (path == null || body == null) continue;
+      if (wanted(utf8.decode(path), body)) return utf8.decode(path);
+    }
+    return null;
+  }
 
   /// Sends what is waiting, oldest first; returns how many still wait.
   ///
@@ -86,6 +104,7 @@ class Outbox {
       final body = await store.read('$id.body');
       if (body != null) {
         try {
+          if (!(await beforeSend?.call(path) ?? true)) return items.length - i;
           await dav.put('$_root/$path', body);
         } on DavException catch (error) {
           lastError = error;

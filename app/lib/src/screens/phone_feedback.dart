@@ -12,6 +12,15 @@ const _verdicts = {
   'contradicts': 'Something in it seems to contradict the pages.',
 };
 
+// The small model knows less than Claude: its words claim no match.
+const _smallVerdicts = {
+  'ok': 'The small model saw nothing against it.',
+  'other_text': 'The small model is not sure it is about these pages.',
+  'contradicts': 'The small model thinks something may contradict the pages.',
+};
+
+const _nothingToDo = 'Nothing to do: the PC grades it when it is back.';
+
 const _errors = {
   'too_short': 'It is very short: the PC fails that without reading it.',
   'no_pages': 'The phone has no copy of these pages, so it cannot check.',
@@ -23,6 +32,7 @@ const _errors = {
   'no_vision': 'Only Claude can read the page photos, and it could not.',
   'timeout': 'The phone took too long.',
   'busy_update': 'The Claude app is updating.',
+  'not_allowed': 'Update the Claude app on this phone.',
 };
 
 /// What the phone made of the summaries the PC has not graded yet. Never a
@@ -67,6 +77,16 @@ class _PhoneFeedbackState extends State<PhoneFeedback> {
     if (mounted) setState(() => _notes = notes);
   }
 
+  String _line(PhoneNote note) {
+    if (note.asking) return 'Asking the phone…';
+    final verdicts = note.by == AnsweredBy.phoneModel
+        ? _smallVerdicts
+        : _verdicts;
+    return verdicts[note.verdict] ??
+        _errors[note.error] ??
+        'The phone could not check it.';
+  }
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,15 +101,13 @@ class _PhoneFeedbackState extends State<PhoneFeedback> {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                _verdicts[note.verdict] ??
-                    _errors[note.error] ??
-                    'The phone could not check it.',
-              ),
+              Text(_line(note)),
               if (note.by case final by?) AnsweredByLabel(by),
               const SizedBox(height: AppSpacing.sm),
-              const Text(
-                'Not credited: only the PC grades it, when it is back.',
+              Text(
+                note.error == null
+                    ? 'Not credited: only the PC grades it, when it is back.'
+                    : 'Not credited. $_nothingToDo',
               ),
             ],
           ),

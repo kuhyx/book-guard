@@ -121,16 +121,17 @@ class PhoneStretch {
   }
 
   /// The short prompt for the small model; empty when there is no text for
-  /// it to judge against.
+  /// it to judge against, or more than it can be shown: it gives no verdict
+  /// on pages it did not see.
   String get localPrompt {
     final text = span.isNotEmpty
         ? span
         : [start.text, check?.text ?? '', end.text].join('\n').trim();
-    if (text.isEmpty) return '';
+    if (text.isEmpty || text.length > 2800) return '';
     return [
       'Book: $label.',
       '--- text of the pages ---',
-      _cut(text, 2800),
+      text,
       "--- the reader's summary ---",
       _cut(summary.trim(), 1200),
       '---',

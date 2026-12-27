@@ -155,7 +155,8 @@ void main() {
           seen.add(await outsidePhone());
           expect(share.files, isEmpty);
         }
-        expect(phone.asks, hasLength(5));
+        // Without the Claude app (the last one) nothing is asked.
+        expect(phone.asks, hasLength(4));
         expect(seen.first, isNotEmpty);
         for (final other in seen.skip(1)) {
           expect(other, seen.first);
@@ -246,5 +247,115 @@ void main() {
       expect((await note()).error, 'no_pages');
       expect(phone.asks, isEmpty);
     });
+  });
+
+  group('a question still open', () {
+    late Completer<PhoneAnswer> answer;
+
+    setUp(() {
+      answer = Completer<PhoneAnswer>();
+      phone.onAsk = (_) => answer.future;
+    });
+
+    late Future<void> running;
+
+    Future<void> open() async {
+      running = submit(_ebook);
+      while (phone.asks.isEmpty) {
+        await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    GuardApi restarted() => GuardApi(
+      share.dav(),
+      store: store,
+      pollEvery: Duration.zero,
+      timeout: const Duration(milliseconds: 50),
+    );
+
+    test('is on disk before it is asked', () async {
+      await open();
+      expect((await phoneNotes(api)).single.asking, isTrue);
+      answer.complete(_verdict('ok'));
+      await running;
+      expect((await phoneNotes(api)).single.verdict, 'ok');
+    });
+
+    test('goes on while the PC is off', () async {
+      await open();
+      expect(await api.flush(), 1);
+      expect(phone.cancelled, isEmpty);
+      answer.complete(_verdict('ok'));
+      await running;
+    });
+
+    test('is withdrawn before the summary goes to the PC', () async {
+      await open();
+      share.down = false;
+      expect(await api.flush(), 0);
+      await running;
+      expect(phone.cancelled, [phone.asks.single.id]);
+      expect(await phoneNotes(api), isEmpty);
+    });
+
+    test('holds the summary while it cannot be withdrawn', () async {
+      await open();
+      phone.cancelConfirmed = false;
+      share.down = false;
+      expect(await api.flush(), 1);
+      expect(share.files, isEmpty);
+      answer.complete(_verdict('ok'));
+      await running;
+    });
+
+    test('is asked again under its id after a restart', () async {
+      await open();
+      final first = phone.asks.single.id;
+      phone.onAsk = null;
+      await resumePhoneAsks(restarted());
+      expect(phone.asks.last.id, first);
+      expect(phone.asks, hasLength(2));
+      expect((await phoneNotes(api)).single.verdict, 'ok');
+    });
+
+    test('is withdrawn after a restart too, before the PC gets it', () async {
+      await open();
+      share.down = false;
+      final again = restarted();
+      expect(await again.flush(), 0);
+      expect(phone.cancelled, [phone.asks.single.id]);
+      await resumePhoneAsks(again);
+      expect(phone.asks, hasLength(1));
+      expect(await phoneNotes(api), isEmpty);
+    });
+
+    test('is withdrawn when the summary is taken back', () async {
+      await open();
+      await api.cancelGrading(_ebook.id);
+      await running;
+      expect(phone.cancelled, [phone.asks.single.id]);
+      expect(await phoneNotes(api), isEmpty);
+    });
+  });
+
+  test('without the Claude app nothing is noted, however short', () async {
+    phone.error = const PhoneClaudeException(PhoneClaudeException.notInstalled);
+    await submit(_ebook, 'short');
+    expect(await store.list(phoneNotePrefix), isEmpty);
+  });
+
+  test('a summary the PC already has is not put to the phone', () async {
+    share.down = false;
+    await api.markGrading(_ebook.id);
+    await api.sendQueued('summary', {
+      'session_id': _ebook.id,
+      'summary': _summary,
+    }, wait: false);
+    await api.flush();
+    share.down = true;
+    await api.sendQueued('summary', {'session_id': 'other'}, wait: false);
+    await askPhoneIfUnsent(api, _ebook, null, _summary);
+    expect(phone.asks, isEmpty);
+    expect(await store.list(phoneNotePrefix), isEmpty);
   });
 }

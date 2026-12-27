@@ -32,18 +32,20 @@ void main() {
     });
   }
 
-  test("the small model's prompt is cut short", () {
-    final stretch = PhoneStretch(
-      label: 'L',
-      isbn: 'i',
-      pages: 2,
-      start: (page: 1, text: ''),
-      end: (page: 2, text: ''),
-      span: 'a' * 5000,
-      summary: 'b' * 5000,
-    );
-    expect(stretch.localPrompt.length, lessThan(4700));
-    expect(stretch.localPrompt, contains('verdict'));
+  PhoneStretch long(int pageChars) => PhoneStretch(
+    label: 'L',
+    isbn: 'i',
+    pages: 2,
+    start: (page: 1, text: ''),
+    end: (page: 2, text: ''),
+    span: 'a' * pageChars,
+    summary: 'b' * 5000,
+  );
+
+  test('the small model judges only pages it is shown whole', () {
+    expect(long(2800).localPrompt, contains('a' * 2800));
+    expect(long(2800).localPrompt.length, lessThan(4700));
+    expect(long(2801).localPrompt, '');
   });
 
   test('without any page text there is nothing for it to judge', () {

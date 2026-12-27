@@ -4,6 +4,7 @@ import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/page_reader.dart';
+import 'package:book_guard_app/src/phone_grade.dart';
 import 'package:book_guard_app/src/refused_photos.dart';
 import 'package:book_guard_app/src/screens/book_tab.dart';
 import 'package:book_guard_app/src/screens/diagnostics_button.dart';
@@ -138,6 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     GuardState? state;
     var answers = <LateAnswer>[];
     final waiting = await api.flush();
+    unawaited(resumePhoneAsks(api));
     try {
       state = await api.fetchState();
       await api.resendRefused(state);

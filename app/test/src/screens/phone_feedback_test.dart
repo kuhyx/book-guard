@@ -61,6 +61,26 @@ void main() {
     expect(find.textContaining('looks like the pages'), findsNothing);
   });
 
+  testWidgets('the small model claims no match; an open question shows', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    await note(api, 'a', {
+      'span': 'p. 1-2',
+      'verdict': 'ok',
+      'by': 'phoneModel',
+    });
+    await note(api, 'b', {'span': 'p. 3-4', 'ask': 'open-question'});
+    await pumpTab(
+      tester,
+      SingleChildScrollView(child: PhoneFeedback(api: api)),
+    );
+    await settle(tester);
+    expect(find.textContaining('saw nothing against it'), findsOneWidget);
+    expect(find.textContaining('looks like the pages'), findsNothing);
+    expect(find.text('Asking the phone…'), findsOneWidget);
+  });
+
   testWidgets('a summary the PC cannot take is shown to the phone', (
     tester,
   ) async {

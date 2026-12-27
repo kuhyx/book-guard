@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:book_guard_app/src/guard_api.dart';
+import 'package:book_guard_app/src/phone_grade.dart';
 import 'package:book_guard_app/src/phone_pages.dart';
 import 'package:book_guard_app/src/session_info.dart';
 
@@ -21,7 +22,7 @@ extension SummaryStore on GuardApi {
 
   /// Marks [sessionId]'s summary as sent to the grader.
   Future<void> markGrading(String sessionId) async {
-    await store.delete('$phoneNotePrefix$sessionId');
+    await dropPhoneNote(this, sessionId);
     await store.write(
       'grading/$sessionId',
       Uint8List.fromList(utf8.encode(DateTime.now().toIso8601String())),
@@ -37,7 +38,7 @@ extension SummaryStore on GuardApi {
   /// Sending [sessionId]'s summary failed: it can be sent again.
   Future<void> cancelGrading(String sessionId) async {
     await store.delete('grading/$sessionId');
-    await store.delete('$phoneNotePrefix$sessionId');
+    await dropPhoneNote(this, sessionId);
   }
 
   /// Squares [session]'s draft and marker with the PC's verdict, which may

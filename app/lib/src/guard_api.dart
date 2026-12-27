@@ -13,6 +13,7 @@ import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/local_store.dart';
 import 'package:book_guard_app/src/outbox.dart';
 import 'package:book_guard_app/src/page_number.dart';
+import 'package:book_guard_app/src/phone_grade.dart';
 import 'package:book_guard_app/src/photo_reports.dart';
 import 'package:book_guard_app/src/responses.dart';
 import 'package:book_guard_app/src/snapshot.dart';
@@ -49,6 +50,7 @@ class GuardApi {
     eventbox = Outbox(this.store, dav, dir: 'eventbox/');
     errors = ErrorLog(this.store, outbox, host: host, events: eventbox);
     outbox.onSent = UploadLog(errors).call;
+    outbox.beforeSend = (path) => withdrawPhoneAsk(this, path);
     journal = Journal(this.store);
     captures = Captures(this.store);
   }
@@ -61,6 +63,9 @@ class GuardApi {
 
   /// Everything waiting to go to the PC.
   late final Outbox outbox;
+
+  /// The ids of the phone questions this run of the app has open.
+  final phoneAsking = <String>{};
 
   /// The device's failures, mirrored to the PC's `errors.jsonl`.
   late final ErrorLog errors;
