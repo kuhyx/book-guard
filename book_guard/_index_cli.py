@@ -7,7 +7,7 @@ import logging
 import sys
 from typing import TYPE_CHECKING, Final
 
-from book_guard import _ebook
+from book_guard import _ebook, _ebook_pictures
 from book_guard._actions import notify
 from book_guard._embed import EmbedderUnavailableError
 from book_guard._indexer import run_index
@@ -46,6 +46,10 @@ def cmd_index(_args: argparse.Namespace) -> int:
     if _ebook.refresh(paths()):
         write_next_file(paths(), snapshot(paths()))
         _out("in-app reader: page map ready")
+    # After the map is out: cutting a PDF's pictures takes a while.
+    if _ebook_pictures.serve(paths()):
+        write_next_file(paths(), snapshot(paths()))
+        _out("in-app reader: pictures ready")
     if messages:
         notify(f"{GLYPH[BOOK]} {GLYPH[OK]}", icon="emblem-ok")
     return 0

@@ -44,7 +44,7 @@ from typing import TYPE_CHECKING, Any, Final
 
 import freedays
 
-from book_guard import _ebook, _indexjob, _sick
+from book_guard import _ebook_pictures, _indexjob, _sick
 from book_guard import _photos as _photo_cache
 from book_guard._bookindex import index_path
 from book_guard._errlog import claude_outage
@@ -183,7 +183,7 @@ def to_json(paths: Paths, snap: Snapshot) -> dict[str, Any]:
             "chapters": [{"start": c.start, "title": c.title} for c in book.chapters],
             "chapter": _chapter(snap),
             "latest_page": _latest_page(snap),
-            "ebook": _ebook.state_info(paths, book.isbn),
+            "ebook": _ebook_pictures.state_info(paths, book.isbn),
         },
         "pace": {
             "month": pace.month.isoformat()[:7],

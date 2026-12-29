@@ -9,7 +9,7 @@ import subprocess
 import time
 from typing import TYPE_CHECKING, Final
 
-from book_guard import _ebook, _ledger
+from book_guard import _ebook, _ebook_pictures, _ledger
 from book_guard._app_handlers import HANDLERS
 from book_guard._autogrant import auto_grant
 from book_guard._books import current, normalise_chapters, register
@@ -127,6 +127,9 @@ def process(
     # file in another language needs the model: the index unit's work.
     if _ebook.refresh(paths, later=lambda: kick(INDEX_UNIT)):
         write_next_file(paths, snap)
+    # A book that just became the current one, or got its map just now.
+    if _ebook_pictures.pending(paths):
+        kick(INDEX_UNIT)
     if result.read:
         notify(toast_body(snap), icon=toast_icon(snap))
     # Last: the photos are out before a summary is even looked at.
