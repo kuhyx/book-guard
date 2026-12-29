@@ -114,4 +114,52 @@ void main() {
       contains('"event":"resumed"'),
     ]);
   });
+
+  testWidgets('a hidden app asks the PC nothing, and asks at once on return', (
+    tester,
+  ) async {
+    await pump(tester);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await settle(tester);
+    final left = api.fetches;
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(seconds: 1));
+    }
+    expect(api.fetches, left);
+    [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump();
+    expect(api.fetches, left + 1);
+  });
+
+  testWidgets('a hidden app goes on while a photo waits to be sent', (
+    tester,
+  ) async {
+    api.offline = true;
+    await pump(tester);
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await settle(tester);
+    final left = api.flushes;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(api.flushes, greaterThan(left));
+    api.offline = false;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    final sent = api.flushes;
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(api.flushes, sent);
+  });
 }

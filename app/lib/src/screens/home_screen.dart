@@ -20,8 +20,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Four icon tabs over one live snapshot: status, read, book, library.
 ///
-/// The snapshot is refetched every [refreshEvery] and after every action,
-/// because the PC changes it on its own (a photo read, a summary graded).
+/// While on screen the snapshot is refetched every [refreshEvery], and always
+/// after an action, because the PC changes it on its own (a photo read, a
+/// summary graded).
 /// Each refresh first sends whatever the outbox holds; with the PC out of
 /// reach the last snapshot stays, overlaid with the photos taken since.
 class HomeScreen extends StatefulWidget {
@@ -76,22 +77,41 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Set<String> _grading = const {};
   int _waiting = 0;
 
+  /// Off screen the PC is asked nothing, unless a write still waits: a
+  /// request each [HomeScreen.refreshEvery] kept the phone's radio on
+  /// (18 of the app's 47 mAh in 4 h, 2026-12-29).
+  bool _hidden = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     unawaited(_start());
-    _timer = Timer.periodic(widget.refreshEvery, (_) => refresh());
+    _timer = Timer.periodic(widget.refreshEvery, (_) {
+      if (!_hidden || _waiting > 0) unawaited(refresh());
+    });
   }
 
   /// Leaving the app mid-photo is how a photo got lost once: the log says
   /// when it happened.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.resumed) {
+    final wasHidden = _hidden;
+    if (state == AppLifecycleState.paused) {
+      _hidden = true;
+      unawaited(_left(state.name));
+    } else if (state == AppLifecycleState.resumed) {
+      _hidden = false;
       unawaited(widget.api.errors.event('app', state.name));
+      if (wasHidden) unawaited(refresh());
     }
+  }
+
+  /// Logs the leaving and sends it with whatever else waits, while the radio
+  /// is still on from the last look.
+  Future<void> _left(String event) async {
+    await widget.api.errors.event('app', event);
+    if (mounted) await refresh();
   }
 
   /// Shows the last snapshot at once, then asks the PC.
