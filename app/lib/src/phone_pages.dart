@@ -8,7 +8,8 @@ import 'package:phone_claude/phone_claude.dart';
 /// Store prefix of what the phone said about a summary.
 const phoneNotePrefix = 'phone_grade/';
 
-/// Store prefix of the text read in the app, kept for the phone.
+/// Store prefix of the text read in the app. Not written any more (in-app
+/// reading asks for no summary); read for a summary queued before that.
 const phoneTextPrefix = 'phone_text/';
 
 /// Store prefix of the PC's session detail (the photos' text).

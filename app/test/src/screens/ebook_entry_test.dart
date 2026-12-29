@@ -46,32 +46,6 @@ void main() {
     await settle(tester);
   }
 
-  AppSession stopped({String key = 'abcdef0123456789'}) => AppSession(
-    key: key,
-    requestId: 'req$key',
-    startPage: 20,
-    endPage: 25,
-    startedAt: DateTime.utc(2026, 10, 23, 18),
-    endedAt: DateTime.utc(2026, 10, 23, 19),
-  );
-
-  Future<void> keep(AppSession session) async {
-    final map = EbookMap.fromJson(ebookMapJson())!;
-    final start = ReadingStart(
-      id: session.key,
-      isbn: ebookIsbn,
-      offset: map.offsetAt(session.startPage),
-      startedAt: session.startedAt,
-      textSha: shaOf(ebookText),
-    );
-    await api.stopReading(
-      start,
-      map.offsetAt(session.endPage),
-      map,
-      session.endedAt,
-    );
-  }
-
   testWidgets('nothing without a page map', (tester) async {
     await pump(tester, sampleState());
     expect(iconLabeled('Read in app'), findsNothing);
@@ -125,51 +99,26 @@ void main() {
     expect(iconLabeled('Since'), findsOneWidget);
   });
 
-  testWidgets('a stopped session asks for its summary at once', (tester) async {
-    await keep(stopped());
-    await pump(tester, ebookState());
-    expect(find.byType(SummaryPanel), findsOneWidget);
-    // Once the PC lists it, the Read tab's own summary panel has it.
-    await pump(
-      tester,
-      ebookState(
-        sessions: [
-          {
-            'id': 'session:ebook-abcdef0123456789',
-            'status': 'needs-quiz',
-            'start_page': 20,
-            'end_page': 25,
-            'estimated': true,
-          },
-        ],
-      ),
-    );
-    expect(find.byType(SummaryPanel), findsNothing);
-    expect(await api.appSessions(), isEmpty);
-  });
-
-  testWidgets('a session the PC refused is dropped', (tester) async {
-    await keep(stopped());
-    final kept = (await api.appSessions()).single;
-    await api.store.write('refused/${kept.requestId}', Uint8List(1));
-    await pump(tester, ebookState());
-    expect(find.byType(SummaryPanel), findsNothing);
-    expect(await api.appSessions(), isEmpty);
-  });
-
-  testWidgets('a refusal arriving with a later refresh drops it too', (
+  testWidgets('a start left long ago is not offered to go on with', (
     tester,
   ) async {
-    await keep(stopped());
+    await api.startReading(
+      ReadingStart(
+        id: 'abcdef0123456789',
+        isbn: ebookIsbn,
+        offset: 0,
+        startedAt: now.subtract(const Duration(minutes: 40)),
+        textSha: shaOf(ebookText),
+      ).paused(now.subtract(const Duration(minutes: 39))),
+    );
     await pump(tester, ebookState());
-    expect(find.byType(SummaryPanel), findsOneWidget);
-    final kept = (await api.appSessions()).single;
-    await api.store.write('refused/${kept.requestId}', Uint8List(1));
-    await pump(tester, ebookState()); // the same snapshot, fetched again
-    expect(find.byType(SummaryPanel), findsNothing);
+    expect(iconLabeled('Read in app'), findsOneWidget);
+    expect(iconLabeled('Continue reading in app'), findsNothing);
   });
 
-  testWidgets('stopping in the reader shows the summary box', (tester) async {
+  testWidgets('closing the reader counts the reading, no summary asked', (
+    tester,
+  ) async {
     await pump(tester, ebookState(latestPage: 20));
     await tester.tap(iconLabeled('Read in app'));
     await tester.pumpAndSettle();
@@ -185,8 +134,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.byType(EbookReaderScreen), findsNothing);
-    expect(find.byType(SummaryPanel), findsOneWidget);
-    // The saved session is shown as a glyph and its page range.
+    expect(find.byType(SummaryPanel), findsNothing);
+    // The session sent is shown as a glyph and its page range.
     expect(cueGlyph(Icons.chrome_reader_mode), findsOneWidget);
     expect(
       find.descendant(

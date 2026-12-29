@@ -65,6 +65,10 @@ class EbookSpan:
     isbn: str
     start_offset: int
     end_offset: int
+    later: tuple[str, ...] = ()
+    """The ids of the reads joined to this one (``_ebook_credit.joined``)."""
+    pauses: float = 0.0
+    """Seconds the book was closed between them: not reading time."""
 
 
 @dataclass
@@ -103,6 +107,12 @@ class Session:
         return f"session:{self.start.sha[:16]}-{self.end.sha[:16]}"
 
     @property
+    def ledger_ids(self) -> tuple[str, ...]:
+        """The ids its credit is under: one, or one per joined in-app read."""
+        later = self.ebook.later if self.ebook is not None else ()
+        return (self.session_id, *(f"session:ebook-{key}" for key in later))
+
+    @property
     def pages(self) -> int:
         """Pages read: both the start and the stop page count.
 
@@ -114,7 +124,8 @@ class Session:
     @property
     def seconds(self) -> float:
         """Time read: the photos' span, narrowed by any time the reader set."""
-        return (self.ended_at - self.started_at).total_seconds()
+        pauses = self.ebook.pauses if self.ebook is not None else 0.0
+        return (self.ended_at - self.started_at).total_seconds() - pauses
 
     @property
     def minutes(self) -> int:

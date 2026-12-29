@@ -23,10 +23,11 @@ from book_guard._constants import (
     RESPLIT_DATE,
 )
 from book_guard._daily_lock import kept, one_number
+from book_guard._ebook_credit import joined
 from book_guard._ebook_overlap import book_of, breaks, clashes
 from book_guard._ledger import ESCAPE, ESCAPE_UNDONE
 from book_guard._pace import Pace, compute_pace
-from book_guard._quiz import credited
+from book_guard._quiz import READING, credited
 from book_guard._session_times import (
     SessionTimes,
     apply_times,
@@ -69,8 +70,9 @@ class SessionView:
 
     @property
     def last_verdict(self) -> Entry | None:
-        """The newest credit/reject row, if the summary was graded at all."""
-        return self.verdicts[-1] if self.verdicts else None
+        """The newest credit/reject row, if a summary was graded at all."""
+        graded = [e for e in self.verdicts if e.detail.get("grader") != READING]
+        return graded[-1] if graded else None
 
 
 @dataclass(frozen=True)
@@ -106,17 +108,18 @@ def _session_views(
     times: SessionTimes,
     app: list[Session],
 ) -> list[SessionView]:
-    """Photo sessions and in-app sessions, in the order they ended."""
+    """Photo sessions and in-app sessions (joined), in the order they ended."""
     verdicts = ledger.verdicts()
     signed = widened(ledger)
     views = []
     paper = build_sessions(_manual_pages.pages(ledger, records), breaks(app, ledger))
-    for session in sorted([*paper, *app], key=lambda s: s.end.taken):
+    for session in sorted([*paper, *joined(app)], key=lambda s: s.end.taken):
         apply_times(session, times)
         apply_widened(session, signed)
-        found = verdicts.get(session.session_id, [])
+        parts = [verdicts.get(i, []) for i in session.ledger_ids]
+        found = [e for rows in parts for e in rows]
         status = OVERLAP if clashes(session, app) else session.state
-        if credited(found):
+        if all(credited(rows) for rows in parts):
             status = CREDITED
         book = book_of(ledger, session)
         views.append(SessionView(session, book, status, tuple(found)))

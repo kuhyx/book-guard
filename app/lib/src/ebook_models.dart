@@ -17,6 +17,16 @@ class Ebook {
   final List<BookPicture> pictures;
 }
 
+/// The longest break between two reads the PC still joins into one session
+/// (`JOIN_GAP` in `book_guard/_ebook_credit.py`).
+const joinGap = Duration(minutes: 10);
+
+/// The longest wall-clock span a session may have (`MAX_SESSION` on the PC).
+const maxSession = Duration(hours: 6);
+
+/// What the reads joined to a new one already add up to.
+typedef ReadBefore = ({int pages, int seconds});
+
 /// Reading started in the app (by opening the reader): kept on the device
 /// at once, so killing or restarting the app in between changes nothing.
 class ReadingStart {
@@ -27,6 +37,8 @@ class ReadingStart {
     required this.offset,
     required this.startedAt,
     required this.textSha,
+    this.before = (pages: 0, seconds: 0),
+    this.pausedAt,
   });
 
   /// Parses the stored form; null if it is not one.
@@ -41,6 +53,14 @@ class ReadingStart {
       offset: offset,
       startedAt: at,
       textSha: '${json['text_sha']}',
+      before: switch (json) {
+        {'before_pages': final int pages, 'before_seconds': final int s} => (
+          pages: pages,
+          seconds: s,
+        ),
+        _ => (pages: 0, seconds: 0),
+      },
+      pausedAt: DateTime.tryParse('${json['paused_at']}'),
     );
   }
 
@@ -59,6 +79,39 @@ class ReadingStart {
   /// The text it was read in.
   final String textSha;
 
+  /// The reads just before it that the PC joins to it: the pace is judged
+  /// over the whole.
+  final ReadBefore before;
+
+  /// When the app was left with too little read to send; null while reading.
+  final DateTime? pausedAt;
+
+  ReadingStart _with({required DateTime startedAt, DateTime? pausedAt}) =>
+      ReadingStart(
+        id: id,
+        isbn: isbn,
+        offset: offset,
+        startedAt: startedAt,
+        textSha: textSha,
+        before: before,
+        pausedAt: pausedAt,
+      );
+
+  /// This start with the app left at [now]: the time away is not reading.
+  ReadingStart paused(DateTime now) =>
+      _with(startedAt: startedAt, pausedAt: now);
+
+  /// This start gone on with at [now], moved on by the time away; null when
+  /// it is over: away for more than [joinGap], or begun over [maxSession]
+  /// ago (the app was killed mid-session).
+  ReadingStart? resumed(DateTime now) {
+    final left = pausedAt;
+    final away = left == null ? Duration.zero : now.difference(left);
+    final start = startedAt.add(away);
+    if (away > joinGap || now.difference(start) > maxSession) return null;
+    return left == null ? this : _with(startedAt: start);
+  }
+
   /// The stored form.
   Map<String, Object?> toJson() => {
     'id': id,
@@ -66,39 +119,29 @@ class ReadingStart {
     'offset': offset,
     'started_at': startedAt.toUtc().toIso8601String(),
     'text_sha': textSha,
+    'before_pages': before.pages,
+    'before_seconds': before.seconds,
+    'paused_at': pausedAt?.toUtc().toIso8601String(),
   };
 }
 
-/// A session read in the app and stopped, kept until the PC lists it, so
-/// its summary can be written at once -- even with the PC off.
+/// A session read in the app and stopped: queued for the PC, which credits
+/// it as it stands (no summary is asked for).
 class AppSession {
   /// Creates a session.
   const new({
     required this.key,
-    required this.requestId,
     required this.startPage,
     required this.endPage,
     required this.startedAt,
     required this.endedAt,
   });
 
-  /// Parses the stored form.
-  factory fromJson(Map<String, dynamic> json) => AppSession(
-    key: '${json['key']}',
-    requestId: '${json['request_id']}',
-    startPage: json['start_page'] as int,
-    endPage: json['end_page'] as int,
-    startedAt: DateTime.parse('${json['started_at']}'),
-    endedAt: DateTime.parse('${json['ended_at']}'),
-  );
-
   /// The app's id for it.
   final String key;
 
-  /// The `ebook_session` request that carries it to the PC.
-  final String requestId;
-
-  /// Where reading started (estimated paper page).
+  /// Where reading started (estimated paper page), the reads joined to it
+  /// (see [joinGap]) included.
   final int startPage;
 
   /// The first page not read (estimated).
@@ -110,30 +153,17 @@ class AppSession {
   /// When it stopped (the reader was left).
   final DateTime endedAt;
 
-  /// The PC's id for it.
-  String get sessionId => 'session:ebook-$key';
-
-  /// It as the summary panel takes it, the way the PC will list it.
+  /// It the way the PC will list it.
   SessionInfo get info => SessionInfo(
-    id: sessionId,
+    id: 'session:ebook-$key',
     startPage: startPage,
     endPage: endPage,
     checkPage: null,
     pages: endPage - startPage,
     minutes: endedAt.difference(startedAt).inMinutes,
-    status: 'needs-quiz',
+    status: 'credited',
     startedAt: startedAt,
     endedAt: endedAt,
     estimated: true,
   );
-
-  /// The stored form.
-  Map<String, Object?> toJson() => {
-    'key': key,
-    'request_id': requestId,
-    'start_page': startPage,
-    'end_page': endPage,
-    'started_at': startedAt.toUtc().toIso8601String(),
-    'ended_at': endedAt.toUtc().toIso8601String(),
-  };
 }

@@ -14,6 +14,7 @@ from book_guard._app_handlers import HANDLERS
 from book_guard._autogrant import auto_grant
 from book_guard._books import current, normalise_chapters, register
 from book_guard._constants import ESCAPE_PHRASE, UPLOAD_SETTLE_SECONDS
+from book_guard._ebook_credit import credit_reads
 from book_guard._flock import exclusive
 from book_guard._grade_pass import GRADE_UNIT, waiting
 from book_guard._grading import register_isbn
@@ -116,6 +117,8 @@ def process(
     # hold up the next photo pass. Book files are never indexed here --
     # photos come first; the index unit does it in the background.
     handle_requests(paths, HANDLERS, skip=GRADED)
+    for row in credit_reads(paths):
+        _logger.info("%s: read in the app, %s pages credited", row.day, row.amount)
     if mark_queued(paths):
         kick(INDEX_UNIT)
     if grant := auto_grant(paths):

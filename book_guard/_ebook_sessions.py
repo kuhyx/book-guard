@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Krzysztof Rudnicki. MIT License.
 """Sessions read in the app: recorded from the app's request, kept forever.
 
-The app's reader taps Start (offset + wall-clock time, kept on the phone)
-and Stop, then queues one ``ebook_session`` request through its outbox:
+Opening the app's reader starts a read (offset + wall-clock time, kept on the
+phone); closing it, or leaving the app, ends it and queues one
+``ebook_session`` request through the outbox:
 
     {"session": "<app id>", "isbn": str, "start_offset": int,
      "end_offset": int, "started_at": iso, "ended_at": iso, "text_sha": str}
@@ -11,12 +12,12 @@ The PC checks it, estimates its physical pages with its own page map (the
 copy on the share is never trusted) and appends it to
 ``data_dir/ebook_sessions.json`` -- append-only, like everything else that
 records reading. From then on it is a :class:`~book_guard._sessions.Session`
-like any photo pair: too fast below 35 s a page, else waiting for its
-summary, graded on the exact text that was on screen, credited through
-``_quiz.record_verdict`` and the bonus rule.
+like any photo pair, but one that needs no summary: too fast below 35 s a
+page, else credited by the same pass and joined to the read just before it
+(``_ebook_credit``).
 
-Time is plain wall-clock between the two taps: the app may be closed or
-killed in between. What is refused (nothing is stored): a session over
+Time is plain wall-clock between the two ends: the app may be killed in
+between. What is refused (nothing is stored): a session over
 :data:`MAX_SESSION`, one that ended in the future or more than
 :data:`MAX_UPLOAD_DELAY` ago, less than a page, a text the PC no longer
 serves, and any overlap -- with another in-app session, a paper session

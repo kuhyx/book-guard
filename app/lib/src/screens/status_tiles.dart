@@ -18,9 +18,11 @@ import 'package:material_ui/material_ui.dart';
 const recentSessions = 6;
 
 /// Whether [session] still waits on the reader: its summary, a failed one
-/// to rewrite included (an older PC's `needs-check-photo` too).
+/// to rewrite included (an older PC's `needs-check-photo` too). Reading in
+/// the app never does.
 bool isOpen(SessionInfo session) =>
-    session.status == 'needs-check-photo' || session.status == 'needs-quiz';
+    !session.estimated &&
+    (session.status == 'needs-check-photo' || session.status == 'needs-quiz');
 
 /// The pace card; a tap opens the week, month and simulation cells in a
 /// sheet, so the tab itself never scrolls.

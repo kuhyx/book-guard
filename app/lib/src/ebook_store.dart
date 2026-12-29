@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -6,8 +7,6 @@ import 'package:book_guard_app/src/ebook_models.dart';
 import 'package:book_guard_app/src/ebook_picture.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
-import 'package:book_guard_app/src/phone_pages.dart';
-import 'package:book_guard_app/src/responses.dart';
 import 'package:crypto/crypto.dart';
 
 export 'package:book_guard_app/src/ebook_map.dart';
@@ -15,7 +14,7 @@ export 'package:book_guard_app/src/ebook_models.dart';
 export 'package:book_guard_app/src/ebook_picture.dart';
 
 /// The in-app reader's device side: the downloaded text and map, where the
-/// reader is, a running session, and finished ones waiting for the PC.
+/// reader is, and a running session.
 ///
 /// Everything lives in the app's own store (its support folder on the
 /// phone), so reading works with the PC and the network both gone; the
@@ -23,7 +22,6 @@ export 'package:book_guard_app/src/ebook_picture.dart';
 /// `ebook_session` request (`book_guard/_ebook_sessions.py`).
 extension EbookStore on GuardApi {
   static const _dir = 'ebook/';
-  static const _done = 'ebook/sessions/';
   static const _pending = 'pending/';
 
   Uint8List _bytes(Object? json) =>
@@ -164,9 +162,29 @@ extension EbookStore on GuardApi {
   Future<void> cancelReading(String isbn) =>
       store.delete('$_dir$isbn.start.json');
 
-  /// Stops [start] at [endOffset] and [now]: keeps the session for its
-  /// summary and queues it for the PC. The PC computes the credited pages
-  /// with its own map; [map] only names them here.
+  /// What the reads just before one starting at [offset] and [now] add up
+  /// to, when the PC will join them: the book closed for [joinGap] at most
+  /// and opened again on the same page.
+  Future<ReadBefore> readBefore(EbookMap map, int offset, DateTime now) async {
+    if (await _json('$_dir${map.isbn}.last.json') case {
+      'offset': final int end,
+      'ended_at': final String at,
+      'pages': final int pages,
+      'seconds': final int seconds,
+    }) {
+      final gap = now.difference(DateTime.parse(at));
+      if (!gap.isNegative &&
+          gap <= joinGap &&
+          map.pageAt(end) == map.pageAt(offset)) {
+        return (pages: pages, seconds: seconds);
+      }
+    }
+    return (pages: 0, seconds: 0);
+  }
+
+  /// Stops [start] at [endOffset] and [now]: queues the session for the PC,
+  /// which credits it. The PC computes the credited pages with its own map;
+  /// [map] only names them here.
   Future<AppSession> stopReading(
     ReadingStart start,
     int endOffset,
@@ -174,16 +192,14 @@ extension EbookStore on GuardApi {
     DateTime now,
   ) async {
     final requestId = newId();
+    final first = map.pageAt(start.offset) - start.before.pages;
     final done = AppSession(
       key: start.id,
-      requestId: requestId,
-      startPage: map.pageAt(start.offset),
+      startPage: first,
       endPage: map.pageAt(endOffset),
       startedAt: start.startedAt,
       endedAt: now,
     );
-    await store.write('$_done${start.id}.json', _bytes(done.toJson()));
-    await _keepForPhone(done.info.id, start, endOffset);
     final request = {
       'id': requestId,
       'type': 'ebook_session',
@@ -200,34 +216,19 @@ extension EbookStore on GuardApi {
       '$_pending$requestId',
       Uint8List.fromList(utf8.encode('In-app reading ${done.info.span}')),
     );
+    await store.write(
+      '$_dir${start.isbn}.last.json',
+      _bytes({
+        'offset': endOffset,
+        'ended_at': now.toUtc().toIso8601String(),
+        'pages': done.endPage - first,
+        'seconds':
+            now.difference(start.startedAt).inSeconds + start.before.seconds,
+      }),
+    );
     await cancelReading(start.isbn);
-    await flush();
+    // Not waited for: with the PC off it would hold up closing the book.
+    unawaited(flush());
     return done;
   }
-
-  /// Keeps what was on screen, for the phone's feedback while the PC is off.
-  Future<void> _keepForPhone(String id, ReadingStart start, int end) async {
-    final raw = await store.read('$_dir${start.isbn}.txt');
-    if (raw == null) return;
-    final text = utf8.decode(raw);
-    final to = end.clamp(0, text.length);
-    await store.write(
-      '$phoneTextPrefix$id',
-      _bytes(text.substring(start.offset.clamp(0, to), to)),
-    );
-  }
-
-  /// Sessions stopped here that the PC may not list yet.
-  Future<List<AppSession>> appSessions() async => [
-    for (final name in await store.list(_done))
-      if (await _json(name) case final Map<String, dynamic> json)
-        AppSession.fromJson(json),
-  ];
-
-  /// Drops [key] from [appSessions] (the PC lists or refused it).
-  Future<void> forgetAppSession(String key) => store.delete('$_done$key.json');
-
-  /// Whether the PC refused [session] (its answer has arrived).
-  Future<bool> refused(AppSession session) async =>
-      await store.read('$refusedPrefix${session.requestId}') != null;
 }

@@ -135,44 +135,8 @@ A photo of a contents page takes the same path, down to `qwen3-vl:30b-a3b-instru
 ### You can read the ebook in the app
 
 A book with an ebook file also lets you read it in the app.
-The `Read` tab shows a "Read in app" button for it.
-The PC counts those reads in rough paper pages.
-It counts the pages of the book that you set up in the tool.
-The ebook may well have a new print or a new tongue.
-So the PC maps its text to paper pages through your photos.
-The PC finds the text of each photo in the ebook.
-It weighs word stems by `idf` in spans of 1800 chars.
-The map draws straight lines through those points.
-It adds the two ends of the text as points too.
-The last end marks the last page of your book.
-The map needs at least 3 found pages.
-A file in a new tongue needs 4, as the PC then goes by sense.
-`book-guard ebook-map` prints the points and the error in pages.
-
-The PC serves the text and the map as `Reading/ebooks/<isbn>.txt` and `.map.json`.
-The PC also cuts the images out of a PDF.
-It can't cut out a chart that the PDF draws with lines.
-The app shows each image in its place.
-A tap on it fills the screen.
-The app keeps all of this for offline use.
-The read screen starts a session, and the phone keeps it at once.
-You leave it with a slide to the left, the back key, or `Escape`.
-Then the app queues an `ebook_session` request through its queue.
-The session counts plain wall clock time from start to end.
-The app takes up a killed session for up to 6 hours.
-The phone drops the session if you read less than one page.
-It also drops it past 6 hours, or at less than 35 seconds a page.
-
-The PC counts the pages once more with its own copy of the map.
-It stores the session in `ebook_sessions.json`, and it only adds to that file.
-From then on, the PC treats it like each other session.
-It gets 35 seconds a page, 6 hours at most, and no check page.
-The grader checks the summary on the *exact* text that the screen showed.
-It earns credit and the bonus in the same way.
-The app shows its pages as `≈ p.` in each place.
-Its ledger row has `detail.source == "ebook"` and `detail.estimated == "1"`.
-It can't share time with a paper session.
-The PC drops a paper session that spans it later.
+The PC gives credit for those reads with no summary.
+`DOCS-in-app-reading.md` tells how it counts them.
 
 ## Each PC holds the same ledger
 

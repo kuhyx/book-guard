@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:book_guard_app/src/ebook_store.dart';
 import 'package:book_guard_app/src/screens/ebook_reader.dart';
 import 'package:book_guard_app/src/ui/cues.dart';
@@ -21,6 +23,34 @@ void main() {
   });
 
   EbookMap map() => reader.ebook.map;
+
+  /// The `ebook_session` requests queued for the PC, oldest first.
+  Future<List<Map<String, dynamic>>> sent() async => [
+    for (final name in await api.store.list('outbox/'))
+      if (name.endsWith('.body'))
+        jsonDecode(utf8.decode((await api.store.read(name))!))
+            as Map<String, dynamic>,
+  ];
+
+  void pass(Duration time) => reader.now = reader.now.add(time);
+
+  Future<void> leaveApp(WidgetTester tester) async {
+    [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> comeBack(WidgetTester tester) async {
+    [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pumpAndSettle();
+  }
 
   ReadingStart startAgo(Duration ago, {String id = 'kept0123'}) => ReadingStart(
     id: id,
@@ -86,7 +116,7 @@ void main() {
     expect(done.endPage, greaterThan(20));
     expect(await api.readingPosition(ebookIsbn), at);
     expect(await api.readingStart(ebookIsbn), isNull);
-    expect((await api.appSessions()).single.endPage, done.endPage);
+    expect((await sent()).single['end_offset'], at);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
@@ -99,7 +129,7 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
     expect(await api.readingStart(ebookIsbn), isNull);
-    expect(await api.appSessions(), isEmpty);
+    expect(await sent(), isEmpty);
   });
 
   testWidgets('over 6 h since the start is dropped silently', (tester) async {
@@ -110,7 +140,7 @@ void main() {
     expect(reader.closedWith, isNull);
     expect(find.byType(SnackBar), findsNothing);
     expect(await api.readingStart(ebookIsbn), isNull);
-    expect(await api.appSessions(), isEmpty);
+    expect(await sent(), isEmpty);
   });
 
   testWidgets('flipping through is not saved, a fast-forward glyph says so', (
@@ -124,7 +154,7 @@ void main() {
     expect(cueGlyph(Icons.fast_forward), findsOneWidget);
     expect(cueOf(CueKind.warn), findsOneWidget);
     expect(await api.readingStart(ebookIsbn), isNull);
-    expect(await api.appSessions(), isEmpty);
+    expect(await sent(), isEmpty);
   });
 
   testWidgets('system back goes through the same stop', (tester) async {
@@ -144,6 +174,119 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(reader.closedWith, isNotNull);
+  });
+
+  group('leaving the app', () {
+    testWidgets('sends what was read, without closing the book', (
+      tester,
+    ) async {
+      await reader.open(tester, latestPage: 20);
+      await reader.forward(tester, 4);
+      final at = reader.shown(tester);
+      final since = reader.now;
+      pass(const Duration(hours: 1));
+      await leaveApp(tester);
+      expect(reader.closed, isFalse);
+      final request = (await sent()).single;
+      expect(request['end_offset'], at);
+      expect(request['started_at'], since.toIso8601String());
+      expect(request['ended_at'], reader.now.toIso8601String());
+      expect(await api.readingStart(ebookIsbn), isNull);
+      expect(await api.readingPosition(ebookIsbn), at);
+      await comeBack(tester);
+    });
+
+    testWidgets('back soon: the reading goes on from there, as one', (
+      tester,
+    ) async {
+      await reader.open(tester, latestPage: 20, paperStart: 18);
+      await reader.forward(tester, 4);
+      pass(const Duration(hours: 1));
+      await leaveApp(tester);
+      final first = (await sent()).single;
+      pass(const Duration(minutes: 5));
+      ScaffoldMessenger.of(tester.element(find.byType(EbookReaderScreen)))
+          .removeCurrentSnackBar();
+      await comeBack(tester);
+      expect(cueGlyph(Icons.photo_camera), findsNothing); // said once
+      final next = (await api.readingStart(ebookIsbn))!;
+      expect(next.id, isNot(first['session']));
+      expect(next.offset, first['end_offset']);
+      expect(next.startedAt, reader.now);
+      expect(next.before.seconds, 3600);
+      await reader.forward(tester, 4);
+      pass(const Duration(hours: 1));
+      await reader.swipeOut(tester);
+      expect(await sent(), hasLength(2));
+      expect(reader.closedWith!.startPage, 20); // the whole, both reads
+      expect(
+        reader.closedWith!.endPage,
+        greaterThan(map().pageAt(first['end_offset'] as int)),
+      );
+    });
+
+    testWidgets('back soon and closed: what was sent is what shows', (
+      tester,
+    ) async {
+      await reader.open(tester, latestPage: 20);
+      await reader.forward(tester, 4);
+      final at = reader.shown(tester);
+      pass(const Duration(hours: 1));
+      await leaveApp(tester);
+      pass(const Duration(minutes: 5));
+      await comeBack(tester);
+      await reader.swipeOut(tester);
+      expect(await sent(), hasLength(1));
+      expect(reader.closedWith!.endPage, map().pageAt(at));
+      expect(await api.readingStart(ebookIsbn), isNull);
+    });
+
+    testWidgets('back after a long break: a session of its own', (
+      tester,
+    ) async {
+      await reader.open(tester, latestPage: 20);
+      await reader.forward(tester, 4);
+      pass(const Duration(hours: 1));
+      await leaveApp(tester);
+      pass(const Duration(hours: 1));
+      await comeBack(tester);
+      final next = (await api.readingStart(ebookIsbn))!;
+      expect(next.before, (pages: 0, seconds: 0));
+      await reader.swipeOut(tester);
+      expect(reader.closedWith, isNull);
+      expect(await sent(), hasLength(1));
+    });
+
+    testWidgets('too little to send is kept, the time away not counted', (
+      tester,
+    ) async {
+      await reader.open(tester, latestPage: 20);
+      final id = (await api.readingStart(ebookIsbn))!.id;
+      final since = reader.now;
+      pass(const Duration(minutes: 1));
+      await leaveApp(tester);
+      expect(await sent(), isEmpty);
+      expect((await api.readingStart(ebookIsbn))!.pausedAt, reader.now);
+      pass(const Duration(minutes: 9));
+      await comeBack(tester);
+      final next = (await api.readingStart(ebookIsbn))!;
+      expect(next.id, id);
+      expect(next.pausedAt, isNull);
+      expect(next.startedAt, since.add(const Duration(minutes: 9)));
+    });
+
+    testWidgets('while the book closes, nothing is sent twice', (tester) async {
+      await reader.open(tester, latestPage: 20);
+      await reader.forward(tester, 4);
+      pass(const Duration(hours: 1));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pump();
+      await leaveApp(tester);
+      await comeBack(tester);
+      expect(reader.closed, isTrue);
+      expect(await sent(), hasLength(1));
+      expect(await api.readingStart(ebookIsbn), isNull);
+    });
   });
 
   testWidgets('starting here names the paper start photo it closed', (

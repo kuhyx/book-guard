@@ -23,6 +23,7 @@ from book_guard import _ledger, _notes, _summaries
 from book_guard._atomic_json import write_json
 from book_guard._books import Book, all_books
 from book_guard._ledger import CREDIT
+from book_guard._quiz import READING
 from book_guard._session_files import photo_ref, session_numbers
 
 if TYPE_CHECKING:
@@ -103,7 +104,10 @@ def _session(
         **_numbers(d, s),
         "status": view.status if view else ("credited" if credited else "failed-quiz"),
         "credited": credited,
-        "attempts": [_attempt(r, full) for r in rows],
+        # Read in the app: credited as it was read, no summary was sent.
+        "attempts": [
+            _attempt(r, full) for r in rows if r.detail.get("grader") != READING
+        ],
         "photos": [p for p in photos if p],
     }
 
@@ -112,7 +116,12 @@ def _sessions(
     ledger: _ledger.Ledger, snap: Snapshot, full: dict[str, str]
 ) -> list[dict[str, Any]]:
     views = {v.session.session_id: v for v in snap.sessions}
-    verdicts = {k: v for k, v in ledger.verdicts().items() if k.startswith("session:")}
+    # A joined in-app session has a row per read: one entry, not one each.
+    whole = {i: sid for sid, v in views.items() for i in v.session.ledger_ids}
+    verdicts: dict[str, list[Entry]] = {}
+    for sid, rows in ledger.verdicts().items():
+        if sid.startswith("session:"):
+            verdicts.setdefault(whole.get(sid, sid), []).extend(rows)
     ids = list(verdicts) + [sid for sid in views if sid not in verdicts]
     found = [_session(sid, verdicts.get(sid, []), views.get(sid), full) for sid in ids]
     return sorted(found, key=lambda s: s["ended_at"] or "")

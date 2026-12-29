@@ -115,9 +115,14 @@ class GuardState {
   final PaceInputs? paceInputs;
 
   /// Sessions waiting for a summary. An older PC's `needs-check-photo`
-  /// counts too: no check page is asked for since 2026-11-27.
+  /// counts too: no check page is asked for since 2026-11-27. Read in the
+  /// app, a session never asks: the PC credits it by its reading data.
   List<SessionInfo> get needSummary => sessions
-      .where((s) => s.status == 'needs-quiz' || s.status == 'needs-check-photo')
+      .where(
+        (s) =>
+            !s.estimated &&
+            (s.status == 'needs-quiz' || s.status == 'needs-check-photo'),
+      )
       .toList();
 }
 

@@ -38,6 +38,9 @@ if TYPE_CHECKING:
 _logger: Final = logging.getLogger(__name__)
 
 MIN_SUMMARY_CHARS: Final = 150
+READING: Final = "reading"
+"""``detail.grader`` of an in-app read credited by its own reading data
+(:mod:`book_guard._ebook_credit`): no summary was asked for."""
 GRADER_VOTES: Final = 3
 """Independent grading calls per summary; the majority decides."""
 
@@ -53,7 +56,7 @@ class Verdict:
     ungraded: bool = False
     """Credited without a grader: none answered for :data:`GRADER_GRACE`."""
     grader: str = ""
-    """Who judged it: ``claude:<model>`` or ``local:<model>``."""
+    """Who judged it: ``claude:<model>``, ``local:<model>`` or :data:`READING`."""
     votes: tuple[bool, ...] = ()
     """Each grading call's pass/fail, in order."""
     floor_waived: bool = False

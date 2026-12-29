@@ -1,4 +1,5 @@
 import 'package:book_guard_app/src/guard_state.dart';
+import 'package:book_guard_app/src/screens/status_tiles.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/states.dart';
@@ -40,6 +41,17 @@ void main() {
     expect([bare.id, bare.endPage, bare.pages, bare.minutes], ['', 0, 0, 0]);
     expect(bare.checkPage, isNull);
     expect(bare.startedAt, isNull);
+  });
+
+  test('reading in the app never waits for a summary', () {
+    final state = GuardState.fromJson(const {
+      'sessions': [
+        {'id': 'session:a-b', 'status': 'needs-quiz'},
+        {'id': 'session:ebook-c', 'status': 'needs-quiz', 'estimated': true},
+      ],
+    });
+    expect(state.needSummary.map((s) => s.id), ['session:a-b']);
+    expect(state.sessions.where(isOpen).map((s) => s.id), ['session:a-b']);
   });
 
   test('an empty document gives safe defaults', () {

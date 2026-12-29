@@ -1,8 +1,5 @@
 import 'package:book_guard_app/src/ebook_store.dart';
 
-/// The longest wall-clock span a session may have (`MAX_SESSION` on the PC).
-const maxSession = Duration(hours: 6);
-
 /// Under this per page, the PC counts the session as flipped through.
 const minSecondsPerPage = 35;
 
@@ -19,7 +16,8 @@ enum ReaderExit {
   /// Started more than [maxSession] ago: dropped silently.
   tooLong,
 
-  /// Under [minSecondsPerPage] a page: dropped, with a toast.
+  /// Under [minSecondsPerPage] a page, the reads joined to it included:
+  /// dropped, with a toast.
   tooFast,
 
   /// Stopped and queued for the PC.
@@ -38,11 +36,10 @@ ReaderExit judgeExit(
   final elapsed = now.difference(start.startedAt);
   if (pages <= 0) return ReaderExit.underAPage;
   if (elapsed > maxSession) return ReaderExit.tooLong;
-  if (elapsed.inSeconds < pages * minSecondsPerPage) return ReaderExit.tooFast;
+  final (pages: pagesBefore, seconds: secondsBefore) = start.before;
+  if (elapsed.inSeconds + secondsBefore <
+      (pages + pagesBefore) * minSecondsPerPage) {
+    return ReaderExit.tooFast;
+  }
   return ReaderExit.stop;
 }
-
-/// Whether a start kept on the device is too old to go on with at [now]
-/// (the app was killed mid-session long ago): it is dropped on opening.
-bool isStale(ReadingStart start, DateTime now) =>
-    now.difference(start.startedAt) > maxSession;

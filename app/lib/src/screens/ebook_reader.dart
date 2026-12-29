@@ -20,7 +20,9 @@ import 'package:material_ui/material_ui.dart';
 /// starts there unless one from the last 6 h is still running (the app
 /// was killed mid-read). Every way out -- the swipe, system back, Escape
 /// -- stops it without a question and pops with the [AppSession] when the
-/// PC will count it. The time counted is plain wall-clock from the start.
+/// PC will count it. Leaving the app (home, screen off, swiped away) stops
+/// it too, and coming back starts the next one: the PC joins the two after
+/// a short break. The time counted is wall-clock with the book on screen.
 class EbookReaderScreen extends StatefulWidget {
   /// Creates the reader.
   const new({
@@ -77,8 +79,15 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
   int _offset = 0;
   double _font = ReadingStyle.phoneFont;
   ReadingStart? _start;
-  Future<void>? _starting;
+
+  /// The session saved when the app was left, while the reading since goes on
+  /// from it.
+  AppSession? _saved;
   bool _exiting = false;
+
+  /// Loading, leaving the app, coming back and closing, one after another.
+  Future<void> _steps = Future.value();
+  late final AppLifecycleListener _lifecycle;
 
   EbookMap get _map => widget.ebook.map;
   String get _text => widget.ebook.text;
@@ -90,14 +99,24 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
     unawaited(
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky),
     );
-    unawaited(_starting = _load());
+    _lifecycle = AppLifecycleListener(onHide: _onHide, onShow: _onShow);
+    _step(_load);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
     super.dispose();
   }
+
+  void _step(Future<void> Function() step) =>
+      unawaited(_steps = _steps.whenComplete(step));
+
+  /// The first visible character now; null while the place still loads.
+  int? get _here => _opened == null
+      ? null
+      : _scroll.currentState?.firstVisibleOffset() ?? _offset;
 
   /// The reader's own place, unless the paper reading is further on.
   int _resume(int? saved) {
@@ -111,45 +130,81 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
     final api = widget.api;
     final saved = await api.readingPosition(_isbn);
     final font = await api.savedFontSize();
-    var start = await api.readingStart(_isbn);
+    final kept = await api.readingStart(_isbn);
     if (!mounted || _exiting) return;
     final at = _resume(saved);
     setState(() {
       _opened = _offset = at;
       _font = ReadingStyle.sizeFor(font, MediaQuery.sizeOf(context).width);
     });
-    final now = widget.clock();
-    if (start != null && isStale(start, now)) {
-      await api.cancelReading(_isbn);
-      start = null;
-    }
-    if (start == null) {
-      start = ReadingStart(
-        id: api.newId(),
-        isbn: _isbn,
-        offset: at,
-        startedAt: now,
-        textSha: _map.textSha,
+    final fresh = await _begin(kept, at, widget.clock());
+    final paper = widget.paperStart;
+    if (fresh && paper != null && mounted) {
+      // Reading here closed the open paper start: its page is shown and
+      // the next paper photo is a new start.
+      showCue(
+        context,
+        const Cue(
+          CueKind.warn,
+          icon: Icons.photo_camera,
+          semanticLabel:
+              'Reading here closed the open start photo: take a new '
+              'start photo when you go back to paper',
+        ),
+        badge: Text('$paper'),
       );
-      await api.startReading(start);
-      final paper = widget.paperStart;
-      if (paper != null && mounted) {
-        // Reading here closed the open paper start: its page is shown and
-        // the next paper photo is a new start.
-        showCue(
-          context,
-          const Cue(
-            CueKind.warn,
-            icon: Icons.photo_camera,
-            semanticLabel:
-                'Reading here closed the open start photo: take a new '
-                'start photo when you go back to paper',
-          ),
-          badge: Text('$paper'),
-        );
-      }
     }
+  }
+
+  /// Goes on with [kept], or starts at [offset] and [now]; whether it is a
+  /// new start.
+  Future<bool> _begin(ReadingStart? kept, int offset, DateTime now) async {
+    final api = widget.api;
+    final on = kept?.resumed(now);
+    final start =
+        on ??
+        ReadingStart(
+          id: api.newId(),
+          isbn: _isbn,
+          offset: offset,
+          startedAt: now,
+          textSha: _map.textSha,
+          before: await api.readBefore(_map, offset, now),
+        );
+    if (start != kept) await api.startReading(start);
+    if (start.before.pages == 0) _saved = null;
     _start = start;
+    return on == null;
+  }
+
+  /// The app was left: what was read goes to the PC now, because it may
+  /// never come back. Too little to count is kept, its clock stopped.
+  void _onHide() {
+    final here = _here;
+    final now = widget.clock();
+    _step(() async {
+      final start = _start;
+      if (start == null) return;
+      final api = widget.api;
+      final offset = here ?? _offset;
+      await api.savePosition(_isbn, offset);
+      if (judgeExit(start, offset, _map, now) == ReaderExit.stop) {
+        _start = null;
+        _saved = await api.stopReading(start, offset, _map, now);
+      } else {
+        await api.startReading(_start = start.paused(now));
+      }
+    });
+  }
+
+  /// The app is back on the book: reading goes on from here.
+  void _onShow() {
+    if (_exiting) return;
+    final here = _here;
+    final now = widget.clock();
+    _step(() async {
+      if (mounted) await _begin(_start, here ?? _offset, now);
+    });
   }
 
   void _settled(int offset) {
@@ -158,18 +213,21 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
   }
 
   /// The one way out: stop (or drop) the session, then pop.
-  Future<void> _exit() async {
+  void _exit() {
     if (_exiting) return;
     _exiting = true;
-    await _starting;
+    _step(_close);
+  }
+
+  Future<void> _close() async {
     if (!mounted) return;
     final api = widget.api;
-    final opened = _opened != null;
-    final offset = _scroll.currentState?.firstVisibleOffset() ?? _offset;
-    if (opened) await api.savePosition(_isbn, offset);
+    final offset = _here ?? _offset;
+    if (_opened != null) await api.savePosition(_isbn, offset);
     final start = _start;
+    _start = null; // over: leaving the app from here on adds nothing
     final now = widget.clock();
-    AppSession? done;
+    var done = _saved;
     switch (judgeExit(start, offset, _map, now)) {
       case ReaderExit.none:
         break;
@@ -201,14 +259,14 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
     return PopScope<AppSession>(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_exit());
+        if (!didPop) _exit();
       },
       child: Scaffold(
         backgroundColor: ReadingStyle.paper,
         body: ReaderInput(
           onNext: () => _page(1),
           onPrevious: () => _page(-1),
-          onExit: () => unawaited(_exit()),
+          onExit: _exit,
           child: opened == null || _paragraphs.length == 0
               ? const SizedBox.expand()
               : SafeArea(

@@ -91,7 +91,40 @@ void main() {
       expect(await restarted.readingStart(ebookIsbn), isNull);
     });
 
-    test('stopping queues the session and keeps it for its summary', () async {
+    test('a start left with too little read survives a restart', () async {
+      final left = ReadingStart(
+        id: 'abcdef0123456789',
+        isbn: ebookIsbn,
+        offset: 400,
+        startedAt: DateTime.utc(2026, 10, 23, 18),
+        textSha: shaOf(ebookText),
+        before: (pages: 3, seconds: 400),
+      ).paused(DateTime.utc(2026, 10, 23, 18, 1));
+      await api.startReading(left);
+      final kept = (await api.readingStart(ebookIsbn))!;
+      expect(kept.before, (pages: 3, seconds: 400));
+      expect(kept.pausedAt, DateTime.utc(2026, 10, 23, 18, 1));
+    });
+
+    test('a start stored by an older app has nothing before it', () async {
+      await api.store.write(
+        'ebook/$ebookIsbn.start.json',
+        utf8.encode(
+          jsonEncode({
+            'id': 'abcdef0123456789',
+            'isbn': ebookIsbn,
+            'offset': 400,
+            'started_at': '2026-10-23T18:00:00.000Z',
+            'text_sha': shaOf(ebookText),
+          }),
+        ),
+      );
+      final kept = (await api.readingStart(ebookIsbn))!;
+      expect(kept.before, (pages: 0, seconds: 0));
+      expect(kept.pausedAt, isNull);
+    });
+
+    test('stopping queues the session, asking for nothing more', () async {
       final book = await api.syncEbook(ebookIsbn, ref());
       final start = ReadingStart(
         id: 'abcdef0123456789',
@@ -108,14 +141,14 @@ void main() {
         book.map,
         DateTime.utc(2026, 10, 23, 19),
       );
-      expect(done.sessionId, 'session:ebook-abcdef0123456789');
       expect((done.startPage, done.endPage), (10, 20));
       expect(await api.readingStart(ebookIsbn), isNull);
-      final info = (await api.appSessions()).single.info;
+      expect(api.flushes, 1);
+      final info = done.info;
       expect(info.id, 'session:ebook-abcdef0123456789');
       expect(info.pages, 10);
       expect(info.minutes, 60);
-      expect(info.status, 'needs-quiz');
+      expect(info.status, 'credited');
       expect(info.estimated, isTrue);
       expect(info.span, '≈ p. 10-20');
       final queued = await api.store.list('outbox/');
@@ -132,36 +165,90 @@ void main() {
       expect(request['end_offset'], end);
       expect(request['text_sha'], shaOf(ebookText));
       expect(request['started_at'], '2026-10-23T18:00:00.000Z');
-      await api.forgetAppSession(done.key);
-      expect(await api.appSessions(), isEmpty);
     });
 
-    test('a session the PC refused is known as refused', () async {
-      final share = FakeShare()
-        ..answer = (r) => {'id': r['id'], 'ok': false, 'message': 'no'};
-      final real = GuardApi(share.dav(), store: api.store);
-      share.files['Reading/ebooks/$ebookIsbn.map.json'] =
-          ebookFiles()['ebooks/$ebookIsbn.map.json']!;
-      share.files['Reading/ebooks/$ebookIsbn.txt'] =
-          ebookFiles()['ebooks/$ebookIsbn.txt']!;
-      final book = await real.syncEbook(ebookIsbn, ref());
-      final start = ReadingStart(
-        id: 'abcdef0123456789',
-        isbn: ebookIsbn,
-        offset: 0,
-        startedAt: DateTime.utc(2026, 10, 23, 18),
-        textSha: book!.map.textSha,
-      );
-      final done = await real.stopReading(
-        start,
+    test('with the PC off, stopping does not wait for the upload', () async {
+      final book = await api.syncEbook(ebookIsbn, ref());
+      final share = FakeShare()..down = true;
+      final offline = GuardApi(share.dav(), store: api.store);
+      await offline.stopReading(
+        ReadingStart(
+          id: 'abcdef0123456789',
+          isbn: ebookIsbn,
+          offset: 0,
+          startedAt: DateTime.utc(2026, 10, 23, 18),
+          textSha: book!.map.textSha,
+        ),
         book.map.offsetAt(20),
         book.map,
         DateTime.utc(2026, 10, 23, 19),
       );
-      expect(await real.refused(done), isFalse);
-      final answers = await real.collectAnswers();
-      expect(answers.single.response.ok, isFalse);
-      expect(await real.refused(done), isTrue);
+      expect(await offline.flush(), 1); // still queued
+      share.down = false;
+      expect(await offline.flush(), 0);
+      expect(
+        share.files.keys.where((n) => n.startsWith('Reading/requests/')),
+        hasLength(1),
+      );
+    });
+
+    group('reads the PC joins', () {
+      final ended = DateTime.utc(2026, 10, 23, 19);
+      late EbookMap map;
+
+      setUp(() async {
+        map = (await api.syncEbook(ebookIsbn, ref()))!.map;
+      });
+
+      Future<AppSession> read(
+        int from,
+        int to, {
+        required DateTime until,
+        ReadBefore before = (pages: 0, seconds: 0),
+      }) => api.stopReading(
+        ReadingStart(
+          id: 'read$from-$to',
+          isbn: ebookIsbn,
+          offset: map.offsetAt(from),
+          startedAt: until.subtract(const Duration(minutes: 5)),
+          textSha: map.textSha,
+          before: before,
+        ),
+        map.offsetAt(to),
+        map,
+        until,
+      );
+
+      test('nothing read before', () async {
+        expect(await api.readBefore(map, 0, ended), (pages: 0, seconds: 0));
+      });
+
+      test('soon after, on the same page, they add up', () async {
+        await read(12, 15, until: ended);
+        final at = map.offsetAt(15);
+        final soon = ended.add(joinGap);
+        final before = await api.readBefore(map, at, soon);
+        expect(before, (pages: 3, seconds: 300));
+        final later = soon.add(const Duration(minutes: 5));
+        final whole = await read(15, 17, until: later, before: before);
+        expect((whole.startPage, whole.endPage), (12, 17)); // one session
+        expect(await api.readBefore(map, map.offsetAt(17), later), (
+          pages: 5,
+          seconds: 600,
+        ));
+      });
+
+      test('later, or on another page, it is a new session', () async {
+        await read(12, 15, until: ended);
+        const none = (pages: 0, seconds: 0);
+        final at = map.offsetAt(15);
+        final late = ended.add(joinGap + const Duration(seconds: 1));
+        expect(await api.readBefore(map, at, late), none);
+        expect(await api.readBefore(map, map.offsetAt(17), ended), none);
+        // A clock set back is not a break.
+        final back = ended.subtract(const Duration(minutes: 1));
+        expect(await api.readBefore(map, at, back), none);
+      });
     });
   });
 }

@@ -6,7 +6,8 @@ share. It writes ``Reading/requests/<id>.json``; the next pass (the path unit
 fires on the write) handles it and writes ``Reading/responses/<id>.json``,
 which the app polls. Everything a request can do, the CLI can do too --
 there is no action here that bypasses the grader or mints a credit (a
-summary waiting out a grader outage is credited by ``quiz_one`` itself).
+summary waiting out a grader outage is credited by ``quiz_one`` itself, a
+session read in the app by ``_ebook_credit`` from its reading data).
 
 Request types:
 
@@ -21,9 +22,9 @@ Request types:
 * ``ebook_session`` -- a session read in the app (``_ebook_sessions``)
 
 Requests whose type is in :data:`FIRST` are handled before the rest of a
-pass: the app queues an in-app session and then its summary, and request
-ids are random, so by name the summary could come first and find no
-session to grade.
+pass: an app from before 2026-12-29 queues an in-app session and then its
+summary, and request ids are random, so by name the summary could come
+first and find no session to grade.
 """
 
 from __future__ import annotations

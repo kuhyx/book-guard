@@ -7,7 +7,6 @@ import 'package:book_guard_app/src/screens/book_cues.dart';
 import 'package:book_guard_app/src/screens/ebook_reader.dart';
 import 'package:book_guard_app/src/screens/reading_settings.dart';
 import 'package:book_guard_app/src/screens/session_times.dart' show hhmm;
-import 'package:book_guard_app/src/screens/summary_panel.dart';
 import 'package:book_guard_app/src/ui/cues.dart';
 import 'package:book_guard_app/src/ui/icon_field.dart';
 import 'package:design_system/design_system.dart';
@@ -15,10 +14,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// The Read tab's way into in-app reading: a reader button with the
 /// estimated page (`≈ N`) for the current book once the PC has a page map
-/// for it (a clock and the start time while a session runs), and the
-/// summary box of a session stopped here that the PC does not list yet
-/// (offline, or not processed): it can be written at once and goes up
-/// through the outbox.
+/// for it (a clock and the start time while a session runs). A session read
+/// here asks for nothing more: leaving the reader queues it and the PC
+/// credits it.
 ///
 /// The book's text and map are downloaded once and kept on the device, so
 /// the reader opens with the PC and the network both gone.
@@ -56,7 +54,6 @@ class _EbookEntryState extends State<EbookEntry> {
   Ebook? _ebook;
   ReadingStart? _running;
   int? _position;
-  List<AppSession> _stopped = const [];
   bool _tried = false;
   bool _keeping = false;
   String _synced = '';
@@ -72,9 +69,7 @@ class _EbookEntryState extends State<EbookEntry> {
   @override
   void didUpdateWidget(EbookEntry old) {
     super.didUpdateWidget(old);
-    // Every refresh squares the stopped sessions with the PC's list (a few
-    // small files); the 1 MB text is only re-read when the book or its map
-    // changed.
+    // The 1 MB text is only re-read when the book or its map changed.
     if (_key(widget.state) != _key(old.state)) {
       unawaited(_load());
     } else if (widget.state != old.state) {
@@ -86,29 +81,18 @@ class _EbookEntryState extends State<EbookEntry> {
       '${state?.book?.isbn}|${state?.book?.ebook?.version}';
 
   /// The kept copy at once, then the PC's newer one if there is one (only
-  /// with [book]); and the stopped sessions the PC now lists (or refused)
-  /// are forgotten.
+  /// with [book]).
   Future<void> _load({bool book = true}) async {
     final api = widget.api;
     final info = _book;
-    final listed = {
-      for (final s in widget.state?.sessions ?? const <SessionInfo>[]) s.id,
-    };
-    final stopped = <AppSession>[];
-    for (final s in await api.appSessions()) {
-      if (listed.contains(s.sessionId) || await api.refused(s)) {
-        await api.forgetAppSession(s.key);
-      } else {
-        stopped.add(s);
-      }
-    }
     final isbn = info?.isbn ?? '';
     var ebook = !book
         ? _ebook
         : isbn.isEmpty
         ? null
         : await api.cachedEbook(isbn);
-    final running = isbn.isEmpty ? null : await api.readingStart(isbn);
+    final kept = isbn.isEmpty ? null : await api.readingStart(isbn);
+    final running = kept?.resumed(widget.clock());
     final position = isbn.isEmpty ? null : await api.readingPosition(isbn);
     final ref = info?.ebook;
     final key = _key(widget.state);
@@ -121,7 +105,6 @@ class _EbookEntryState extends State<EbookEntry> {
       _ebook = ebook;
       _running = running;
       _position = position;
-      _stopped = stopped;
       _tried = true;
     });
     // The button is up: the text can be read while the pictures come in.
@@ -149,13 +132,12 @@ class _EbookEntryState extends State<EbookEntry> {
     await _load();
     unawaited(widget.onChanged());
     if (done != null && mounted) {
-      // Saved: its summary is written below.
       showCue(
         context,
         const Cue(
           CueKind.ok,
           icon: Icons.chrome_reader_mode,
-          semanticLabel: 'In-app reading saved: write its summary below',
+          semanticLabel: 'In-app reading counted',
         ),
         badge: Text(pageSpan(done.info)),
       );
@@ -173,13 +155,6 @@ class _EbookEntryState extends State<EbookEntry> {
   Widget build(BuildContext context) {
     final book = _book;
     final ebook = _ebook;
-    final listed = {
-      for (final s in widget.state?.sessions ?? const <SessionInfo>[]) s.id,
-    };
-    final stopped = [
-      for (final s in _stopped)
-        if (!listed.contains(s.sessionId)) s,
-    ];
     final running = _running;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -231,15 +206,6 @@ class _EbookEntryState extends State<EbookEntry> {
                   'The book for in-app reading downloads when the PC is '
                   'reachable',
             ),
-          ),
-        for (final s in stopped)
-          SummaryPanel(
-            key: ValueKey(s.sessionId),
-            api: widget.api,
-            session: s.info,
-            state: widget.state,
-            pace: widget.state?.pace,
-            onChanged: widget.onChanged,
           ),
       ],
     );
