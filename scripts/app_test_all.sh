@@ -1,6 +1,6 @@
 #!/bin/bash
 # ============================================================================
-# app_test_all.sh -- the whole app suite as slices, one flutter run each.
+# app_test_all.sh -- the whole app suite: one run, or one slice of it.
 #
 # One `flutter test -j 1` over all ~100 files held a build slot for 62 s
 # (2026-11-21, perf.heavybuild). -j 2 does not fit the 2 GiB capped scope,
@@ -9,7 +9,10 @@
 # concurrent build). Under the board's build wrapper a plain `flutter test`
 # compiles all files as one program (app/dart_test.yaml) and takes ~25 s.
 #
-# Usage: scripts/app_test_all.sh        every slice, one after another
+# So with no argument it is that one run under the wrapper: seven slices in a
+# row took ~105 s (2026-12-29), ~10 s of each the same compile again.
+#
+# Usage: scripts/app_test_all.sh        the whole suite
 #        scripts/app_test_all.sh K/N    slice K of N only (a call of its own)
 # ============================================================================
 
@@ -27,6 +30,11 @@ readonly FLUTTER
 die() {
     echo "app_test_all: $*" >&2
     exit 2
+}
+
+# The board's build wrapper stands in for flutter/fvm on PATH.
+is_wrapped() {
+    [[ "$(command -v "${FLUTTER[0]}")" == "${HOME}/.cache/todoImplementer/"* ]]
 }
 
 # Runs slice $1 (1-based) of $2 over the sorted test files in TESTS:
@@ -54,6 +62,9 @@ main() {
         ((${#TESTS[@]} <= n * MAX_FILES)) || die "N=${n} makes slices over ${MAX_FILES} files"
         run_slice "$k" "$n"
         return
+    fi
+    if is_wrapped; then
+        exec "${FLUTTER[@]}" test --reporter=compact
     fi
     local k rc=0
     for ((k = 1; k <= n; k++)); do
