@@ -19,12 +19,13 @@ import logging
 import os
 import shutil
 import subprocess
+import time
 from typing import TYPE_CHECKING, Final
 
 from book_guard import _indexjob
 from book_guard._attach import attach_dropped
 from book_guard._booktext import SUPPORTED
-from book_guard._flock import try_exclusive
+from book_guard._flock import being_written, try_exclusive
 
 if TYPE_CHECKING:
     from contextlib import AbstractContextManager
@@ -35,6 +36,10 @@ if TYPE_CHECKING:
 _logger: Final = logging.getLogger(__name__)
 
 INDEX_UNIT: Final = "book-guard-index.service"
+
+_UPLOAD_POLL: Final = 1.0
+_UPLOAD_WAIT_MAX: Final = 120.0
+"""Seconds one run waits for uploads; a longer one starts the unit as it ends."""
 
 
 def index_lock(paths: Paths) -> AbstractContextManager[bool]:
@@ -102,12 +107,24 @@ def run_index(paths: Paths) -> list[str] | None:
     """Index every waiting book file; ``None`` if another run has the lock.
 
     Loops until ``books/`` is empty, so a file dropped mid-run (whose path
-    event the busy oneshot unit dropped) is not left for the timer.
+    event the busy oneshot unit dropped) is not left for the timer. The path
+    unit fires as an upload *starts*, so for the same reason a file still
+    being written is waited for here.
     """
     with index_lock(paths) as mine:
         if not mine:
             return None
         messages: list[str] = []
-        while batch := attach_dropped(paths):
-            messages += batch
-        return messages
+        waited = 0.0
+        while True:
+            # Asked before the pass: an upload that ends in between is in it.
+            uploading = any(being_written(p) for p in queued(paths))
+            if batch := attach_dropped(paths):
+                messages += batch
+            elif uploading and waited < _UPLOAD_WAIT_MAX:
+                if not waited:
+                    _logger.info("a book file is still uploading; waiting for it")
+                time.sleep(_UPLOAD_POLL)
+                waited += _UPLOAD_POLL
+            else:
+                return messages

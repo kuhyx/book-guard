@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from book_guard import _cli, _index_cli, _indexer, _indexjob, _sync
+from book_guard._flock import being_written
 from book_guard.tests._flow_helpers import LONG_TEXT, add_book
 from book_guard.tests._index_helpers import drop
 
@@ -112,6 +113,60 @@ def test_run_index_drains_files_dropped_mid_run(
     batches = iter([["one"], ["two"], []])
     monkeypatch.setattr(_indexer, "attach_dropped", lambda _p: next(batches))
     assert _indexer.run_index(bg_paths) == ["one", "two"]
+
+
+def test_being_written_is_about_an_open_writer(
+    bg_paths: Paths, caplog: pytest.LogCaptureFixture
+) -> None:
+    path = drop(bg_paths)
+    with path.open("a", encoding="utf-8"):
+        assert being_written(path)
+    with path.open(encoding="utf-8"):
+        assert not being_written(path)  # a reader is no upload
+    path.unlink()
+    assert not being_written(path)
+    assert "cannot tell if war.txt is still uploading" in caplog.text
+
+
+def test_run_index_waits_for_an_upload_to_end(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # 2026-12-29: a 15 MB PDF took 8 s to upload, the unit started on its
+    # first byte and called the half file broken ("Couldn't read xref table").
+    caplog.set_level("INFO")
+    add_book(bg_paths)
+    half = len(LONG_TEXT) // 2
+    path = drop(bg_paths, text=LONG_TEXT[:half])
+    slept: list[float] = []
+    with path.open("a", encoding="utf-8") as upload:
+
+        def more_arrives(seconds: float) -> None:
+            slept.append(seconds)
+            if len(slept) == 2:
+                upload.write(LONG_TEXT[half:])
+                upload.close()
+
+        monkeypatch.setattr("book_guard._indexer.time.sleep", more_arrives)
+        messages = _indexer.run_index(bg_paths) or []
+    assert [m.split(":")[0] for m in messages] == ["Attached war.txt"]
+    assert len(slept) == 2
+    assert caplog.text.count("a book file is still uploading") == 1
+    done = bg_paths.books / "done" / "war.txt"
+    assert done.read_text(encoding="utf-8") == LONG_TEXT
+
+
+def test_run_index_leaves_an_endless_upload_queued(
+    bg_paths: Paths, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    add_book(bg_paths)
+    path = drop(bg_paths)
+    slept: list[float] = []
+    monkeypatch.setattr("book_guard._indexer.time.sleep", slept.append)
+    with path.open("a", encoding="utf-8"):
+        assert _indexer.run_index(bg_paths) == []
+    assert sum(slept) == _indexer._UPLOAD_WAIT_MAX
+    assert path.exists()  # not failed: the end of the upload starts the unit
+    assert not (bg_paths.books / "failed").exists()
 
 
 def test_process_marks_and_kicks_but_never_indexes(

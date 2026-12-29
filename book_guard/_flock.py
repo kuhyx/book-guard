@@ -11,12 +11,16 @@ holder dies, so it can never go stale.
 from __future__ import annotations
 
 from contextlib import contextmanager
+import errno
 import fcntl
 import logging
+import os
+import signal
 from typing import TYPE_CHECKING, Final
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
+    from pathlib import Path
 
     from book_guard._paths import Paths
 
@@ -54,3 +58,27 @@ def try_exclusive(paths: Paths, name: str) -> Iterator[bool]:
             yield True
         finally:
             fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def being_written(path: Path) -> bool:
+    """Whether any process still has ``path`` open for writing (an upload).
+
+    Asks the kernel, not the clock: it refuses a read lease on a file that a
+    writer holds open, so an upload that stalls on a bad connection still
+    counts, and a finished one is free at once. Where no lease can be asked
+    for (the file is gone, another owner, another filesystem) it says no.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY)
+        try:
+            # A writer that opens the file meanwhile makes the kernel signal
+            # the lease holder; the default SIGIO would kill this process.
+            fcntl.fcntl(fd, fcntl.F_SETSIG, signal.SIGURG)
+            fcntl.fcntl(fd, fcntl.F_SETLEASE, fcntl.F_RDLCK)
+        finally:
+            os.close(fd)  # drops the lease
+    except OSError as exc:
+        if exc.errno == errno.EAGAIN:  # the kernel's "a writer has it open"
+            return True
+        _logger.warning("cannot tell if %s is still uploading (%s)", path.name, exc)
+    return False

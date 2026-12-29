@@ -231,6 +231,7 @@ The pass just marks it `uploaded` and starts `book-guard-index.service`.
 That one shot job runs the `book-guard index` command at low rank.
 It takes just spare `CPU` and `IO` time.
 `book-guard-index.path` and a spare `book-guard-index.timer` start the job too.
+The job reads just whole files.
 The embedding step saves its state as it goes.
 So a killed run can pick up the book where it stopped.
 The PC writes each stage into `state.json` as `index_job`.

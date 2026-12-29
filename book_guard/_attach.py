@@ -18,6 +18,7 @@ from book_guard import _indexjob, _ledger
 from book_guard._books import current
 from book_guard._booktext import SUPPORTED, BookTextError, extract
 from book_guard._embed import build
+from book_guard._flock import being_written
 
 if TYPE_CHECKING:
     from book_guard._paths import Paths
@@ -85,7 +86,9 @@ def attach_dropped(paths: Paths) -> list[str]:
     """Attach every book file dropped into ``Reading/books/``; returns messages.
 
     A handled file is moved to ``books/done/`` (or ``books/failed/`` with the
-    reason in a ``.txt`` beside it) so it is never indexed twice.
+    reason in a ``.txt`` beside it) so it is never indexed twice. A file that
+    is still uploading stays where it is: its first half reads as a broken
+    book (a PDF) or, worse, as a whole short one (a text file).
     """
     folder = paths.books
     if not folder.is_dir():
@@ -94,7 +97,7 @@ def attach_dropped(paths: Paths) -> list[str]:
     for path in sorted(folder.iterdir()):
         if not path.is_file() or not _inside(folder, path):
             continue
-        if path.suffix.lower() not in SUPPORTED:
+        if path.suffix.lower() not in SUPPORTED or being_written(path):
             continue
         _indexjob.write(paths, path.name, "uploaded")
         try:
