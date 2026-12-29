@@ -24,7 +24,7 @@
 # DEPLOY_FORCE=1 redoes every step.
 #
 # Idempotent. Exits non-zero unless the checkout matches origin/main and the
-# desktop bundle and APK it built exist.
+# desktop bundle and APK it built exist (or the app store has the release).
 # ============================================================================
 
 set -euo pipefail
@@ -35,6 +35,7 @@ readonly PHONE_DEPLOY="${HOME}/.claude/scripts/phone_deploy.sh"
 readonly CAPPED="${HOME}/.claude/scripts/capped.sh"
 readonly APK="${HOME}/src/book-guard/app/build/app/outputs/flutter-apk/app-release.apk"
 readonly STAMPS="${XDG_STATE_HOME:-${HOME}/.local/state}/book-guard/deploy"
+readonly INSTALL_LOG="${STAMPS}/phone_install.log"
 
 die() {
   echo "deploy: $*" >&2
@@ -123,7 +124,14 @@ phone_build_and_install() {
   for stage in kernel aot dart kotlin assemble; do
     CAP_MEM=4G "${CAPPED}" "${PHONE_DEPLOY}" "${LIVE}/app" --stage "${stage}" || return
   done
-  "${PHONE_DEPLOY}" "${LIVE}/app" --stage install
+  mkdir -p "${STAMPS}"
+  "${PHONE_DEPLOY}" "${LIVE}/app" --stage install | tee "${INSTALL_LOG}"
+}
+
+# The app store builds a commit once: when another session has just released
+# this one, nothing is built here and no APK is left in this checkout.
+published() {
+  [[ -s "${APK}" ]] || grep -qs '^PHONE_DEPLOY .*"via":"app-store"' "${INSTALL_LOG}"
 }
 
 # Stamped only after an install: a phone out of reach builds it again next time.
@@ -138,8 +146,8 @@ else
     30 | 40) echo "deploy: phone out of reach or leased (${status}), APK not installed" ;;
     *) die "phone_deploy failed (${status})" ;;
   esac
-  [[ "${status}" -ne 0 || -s "${APK}" ]] ||
-    die "no release APK at ${APK}"
+  [[ "${status}" -ne 0 ]] || published ||
+    die "no release APK at ${APK}, and the app store did not report one"
   [[ "${status}" -ne 0 ]] || stamp phone "${phone_key}"
 fi
 echo "deploy: ok at $(git -C "${LIVE}" rev-parse --short HEAD)"
