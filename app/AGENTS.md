@@ -10,7 +10,8 @@ network, and the app removed and installed again, in any mix.
 - Everything durable in the store is mirrored to `/sdcard/BookGuard/`
   (`backup_store.dart`, `MirroredStore`), which an uninstall leaves alone:
   reading position, font, drafts, outbox, captures, notes, journal and the
-  last snapshot. Not the ebook text and maps: the PC sends them again.
+  last snapshot. Not the ebook's text, map and pictures: the PC sends
+  them again.
 - The snapshot is mirrored although the PC re-sends it too: with no network
   after a reinstall it alone knows of an open start the PC has read.
 - The dufs login is copied to `/sdcard/BookGuard/login.json` in plain text

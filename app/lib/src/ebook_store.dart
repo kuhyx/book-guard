@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:book_guard_app/src/ebook_map.dart';
 import 'package:book_guard_app/src/ebook_models.dart';
+import 'package:book_guard_app/src/ebook_picture.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/phone_pages.dart';
@@ -11,6 +12,7 @@ import 'package:crypto/crypto.dart';
 
 export 'package:book_guard_app/src/ebook_map.dart';
 export 'package:book_guard_app/src/ebook_models.dart';
+export 'package:book_guard_app/src/ebook_picture.dart';
 
 /// The in-app reader's device side: the downloaded text and map, where the
 /// reader is, a running session, and finished ones waiting for the PC.
@@ -42,11 +44,62 @@ extension EbookStore on GuardApi {
     final map = EbookMap.fromJson(await _json('$_dir$isbn.map.json'));
     final text = await store.read('$_dir$isbn.txt');
     if (map == null || text == null) return null;
-    return Ebook(map, utf8.decode(text));
+    return await _withPictures(map, utf8.decode(text));
   }
 
-  /// Fetches [ref]'s map, and its text unless the kept one is the same;
-  /// keeps both. Offline, or on anything wrong, the kept copy (or null).
+  Future<Ebook> _withPictures(EbookMap map, String text) async => Ebook(
+    map,
+    text,
+    pictures: BookPicture.listOf(
+      await _json('$_dir${map.isbn}.images.json'),
+      map.textSha,
+    ),
+  );
+
+  /// Where [picture] of [isbn] is kept on the device.
+  static String _pictureName(String isbn, BookPicture picture) =>
+      '$_dir$isbn/${picture.file.split('/').last}';
+
+  /// [picture] of [isbn]: the kept copy, else the PC's, which is then kept.
+  Future<Uint8List?> loadPicture(String isbn, BookPicture picture) async {
+    final name = _pictureName(isbn, picture);
+    final kept = await store.read(name);
+    if (kept != null) return kept;
+    try {
+      final bytes = await fetchBytes(picture.file);
+      if (bytes != null) await store.write(name, bytes);
+      return bytes;
+    } on Exception {
+      return null; // offline: the reader shows an empty frame
+    }
+  }
+
+  /// Keeps every picture of [ebook] on the device, for reading offline.
+  /// Stops at the first one the PC does not give: the next refresh goes on.
+  Future<void> keepPictures(Ebook ebook) async {
+    final isbn = ebook.map.isbn;
+    final kept = {...await store.list('$_dir$isbn/')};
+    for (final picture in ebook.pictures) {
+      if (kept.contains(_pictureName(isbn, picture))) continue;
+      if (await loadPicture(isbn, picture) == null) return;
+    }
+  }
+
+  /// Fetches [ref]'s list of pictures. Without it the kept one stands: the
+  /// text can be read either way.
+  Future<void> _syncList(String isbn, EbookRef ref) async {
+    if (ref.images.isEmpty) return;
+    try {
+      final list = await fetchBytes(ref.images);
+      if (list != null) await store.write('$_dir$isbn.images.json', list);
+    } on Exception {
+      return;
+    }
+  }
+
+  /// Fetches [ref]'s map and list of pictures, and its text unless the kept
+  /// one is the same; keeps them. Offline, or on anything wrong, the kept
+  /// copy (or null).
   Future<Ebook?> syncEbook(String isbn, EbookRef ref) async {
     final kept = await cachedEbook(isbn);
     try {
@@ -63,7 +116,8 @@ extension EbookStore on GuardApi {
         await store.write('$_dir$isbn.txt', bytes);
       }
       await store.write('$_dir$isbn.map.json', raw!);
-      return Ebook(map, text!);
+      await _syncList(isbn, ref);
+      return await _withPictures(map, text!);
     } on Exception {
       return kept;
     }

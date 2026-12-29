@@ -139,8 +139,7 @@ The `Read` tab shows a "Read in app" button for it.
 The PC counts those reads in rough paper pages.
 It counts the pages of the book that you set up in the tool.
 The ebook may well have a new print or a new tongue.
-So the PC maps its text to paper pages.
-It does that through the pages in your photos.
+So the PC maps its text to paper pages through your photos.
 The PC finds the text of each photo in the ebook.
 It weighs word stems by `idf` in spans of 1800 chars.
 The map draws straight lines through those points.
@@ -151,15 +150,16 @@ A file in a new tongue needs 4, as the PC then goes by sense.
 `book-guard ebook-map` prints the points and the error in pages.
 
 The PC serves the text and the map as `Reading/ebooks/<isbn>.txt` and `.map.json`.
-The app keeps both, so it can read them offline.
-When you go to the read screen, the phone starts a session.
-The phone keeps that session at once.
-You leave the screen with a slide from right to left.
-You can also leave it with the back key or `Escape`.
+The PC also cuts the images out of a PDF.
+It can't cut out a chart that the PDF draws with lines.
+The app shows each image in its place.
+A tap on it fills the screen.
+The app keeps all of this for offline use.
+The read screen starts a session, and the phone keeps it at once.
+You leave it with a slide to the left, the back key, or `Escape`.
 Then the app queues an `ebook_session` request through its queue.
 The session counts plain wall clock time from start to end.
-The phone may kill the app while you read.
-In that case, the app takes up the same session for up to 6 hours.
+The app takes up a killed session for up to 6 hours.
 The phone drops the session if you read less than one page.
 It also drops it past 6 hours, or at less than 35 seconds a page.
 

@@ -1,16 +1,20 @@
 import 'package:book_guard_app/src/ebook_map.dart';
+import 'package:book_guard_app/src/ebook_picture.dart';
 import 'package:book_guard_app/src/session_info.dart';
 
-/// A downloaded ebook: the served text and its page map.
+/// A downloaded ebook: the served text, its page map and its pictures.
 class Ebook {
   /// Creates an ebook.
-  const new(this.map, this.text);
+  const new(this.map, this.text, {this.pictures = const []});
 
   /// The PC's page map.
   final EbookMap map;
 
   /// The text, exactly as the PC slices it (offsets are shared).
   final String text;
+
+  /// The pictures' places; their bytes are loaded when they are shown.
+  final List<BookPicture> pictures;
 }
 
 /// Reading started in the app (by opening the reader): kept on the device

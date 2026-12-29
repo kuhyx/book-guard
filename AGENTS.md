@@ -198,8 +198,9 @@ Full notes, read before a run, a device check, a build or a golden:
   (`app/test/fixtures/ebook_map_goldens.json`; regenerate with
   `BOOK_GUARD_WRITE_GOLDENS=1` on `test_core_ebook_map.py`). Served text
   offsets are Python code points = Dart UTF-16 units (astral -> U+FFFD).
-  An ebook in another language than the copy is matched by meaning
-  (`_ebook_semantic`), in the index run only, never in the photo pass.
+  A foreign-language ebook is matched by meaning (`_ebook_semantic`), a
+  PDF's pictures cut out (`_ebook_pictures`, listed beside the text: its
+  offsets stay), in the index run only, never in the photo pass.
   The photo grading prompt is pinned byte for byte (`test_core_prompt_pin`).
 
 ## Layout
@@ -217,7 +218,7 @@ the Flutter client in `app/`. The gate runs as a live systemd daemon from this
 tree: never restart it from a test run.
 
 - run: `BOOK_GUARD_ROOT=.demo .venv/bin/python -m book_guard --help` | sandbox CLI
-- test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/app_test_all.sh` | one app slice per call: `scripts/app_test_all.sh K/6`
+- test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/app_test_all.sh` | one app slice per call: `scripts/app_test_all.sh K/7`
 - nightly: `scripts/nightly.sh`
 - gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s
 - test-changed: `scripts/test_changed.sh`

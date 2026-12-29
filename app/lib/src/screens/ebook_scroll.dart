@@ -2,12 +2,12 @@ import 'dart:async';
 
 import 'package:book_guard_app/src/ebook_paragraphs.dart';
 import 'package:book_guard_app/src/screens/ebook_paragraph_view.dart';
+import 'package:book_guard_app/src/screens/ebook_picture_view.dart';
 import 'package:book_guard_app/src/screens/reading_style.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 /// The book as one continuous scroll, like a long web post.
-///
 /// Opening at `anchor` needs no measuring of what comes before it: the
 /// paragraph holding it is the scroll view's `center`, the ones before it
 /// grow upward in their own sliver, and one jump puts the anchor's line at
@@ -18,6 +18,7 @@ class BookScroll extends StatefulWidget {
   const new({
     required this.text,
     required this.paragraphs,
+    required this.pictures,
     required this.fontSize,
     required this.anchor,
     required this.onSettled,
@@ -29,6 +30,9 @@ class BookScroll extends StatefulWidget {
 
   /// [text], split.
   final BookParagraphs paragraphs;
+
+  /// The pictures between them.
+  final BookPictures pictures;
 
   /// The font size.
   final double fontSize;
@@ -126,7 +130,9 @@ class BookScrollState extends State<BookScroll> {
   Future<void> page(int direction) async {
     if (!_controller.hasClients) return;
     final position = _controller.position;
-    final step = position.viewportDimension - _line;
+    final full = position.viewportDimension - _line;
+    final view = context.findRenderObject()! as RenderBox;
+    final step = widget.pictures.step(direction, full, view);
     final to = (position.pixels + direction * step).clamp(
       position.minScrollExtent,
       position.maxScrollExtent,
@@ -148,7 +154,11 @@ class BookScrollState extends State<BookScroll> {
     if (box is RenderParagraph && viewport is RenderBox) {
       final geometry = ParagraphGeometry(widget.paragraphs.all[_center], box);
       final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
-      final y = top + geometry.lineTop(_anchor);
+      // At its start: the pictures before it are on top already.
+      final atPictures =
+          _anchor <= widget.paragraphs.all[_center].start &&
+          widget.pictures.before(_center).isNotEmpty;
+      final y = atPictures ? 0 : top + geometry.lineTop(_anchor);
       if (y.abs() > 0.5) {
         _controller.jumpTo(_controller.offset + y);
         return; // the jump's end reports
@@ -186,11 +196,16 @@ class BookScrollState extends State<BookScroll> {
     _width = width;
   }
 
-  Widget _paragraph(int i) => ParagraphView(
-    text: widget.text,
-    paragraph: widget.paragraphs.all[i],
+  Widget _item(int i, double height) => widget.pictures.around(
+    i,
+    ParagraphView(
+      text: widget.text,
+      paragraph: widget.paragraphs.all[i],
+      fontSize: widget.fontSize,
+      textKey: _keys.putIfAbsent(i, GlobalKey.new),
+    ),
     fontSize: widget.fontSize,
-    textKey: _keys.putIfAbsent(i, GlobalKey.new),
+    viewportHeight: height,
   );
 
   @override
@@ -214,14 +229,14 @@ class BookScrollState extends State<BookScroll> {
               slivers: [
                 SliverList(
                   delegate: SliverChildBuilderDelegate(
-                    (_, k) => _paragraph(_center - 1 - k),
+                    (_, k) => _item(_center - 1 - k, box.maxHeight),
                     childCount: _center,
                   ),
                 ),
                 SliverList(
                   key: _centerKey,
                   delegate: SliverChildBuilderDelegate(
-                    (_, k) => _paragraph(_center + k),
+                    (_, k) => _item(_center + k, box.maxHeight),
                     childCount: count - _center,
                   ),
                 ),

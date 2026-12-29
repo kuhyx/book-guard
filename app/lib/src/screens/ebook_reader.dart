@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:book_guard_app/src/ebook_paragraphs.dart';
 import 'package:book_guard_app/src/ebook_store.dart';
 import 'package:book_guard_app/src/guard_api.dart';
+import 'package:book_guard_app/src/screens/ebook_picture_view.dart';
 import 'package:book_guard_app/src/screens/ebook_reader_input.dart';
 import 'package:book_guard_app/src/screens/ebook_scroll.dart';
 import 'package:book_guard_app/src/screens/ebook_session.dart';
@@ -63,6 +64,11 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
   final _scroll = GlobalKey<BookScrollState>();
   late final BookParagraphs _paragraphs = _split[widget.ebook] ??=
       BookParagraphs.split(_text);
+  late final _pictures = BookPictures(
+    widget.ebook.pictures,
+    _paragraphs,
+    (picture) => widget.api.loadPicture(_isbn, picture),
+  );
 
   /// Where the reader opened; null until the position is loaded.
   int? _opened;
@@ -215,6 +221,7 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
                       key: _scroll,
                       text: _text,
                       paragraphs: _paragraphs,
+                      pictures: _pictures,
                       fontSize: _font,
                       anchor: opened,
                       onSettled: _settled,

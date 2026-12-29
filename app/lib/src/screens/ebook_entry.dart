@@ -58,6 +58,7 @@ class _EbookEntryState extends State<EbookEntry> {
   int? _position;
   List<AppSession> _stopped = const [];
   bool _tried = false;
+  bool _keeping = false;
   String _synced = '';
 
   BookInfo? get _book => widget.state?.book;
@@ -82,7 +83,7 @@ class _EbookEntryState extends State<EbookEntry> {
   }
 
   String _key(GuardState? state) =>
-      '${state?.book?.isbn}|${state?.book?.ebook?.generatedAt}';
+      '${state?.book?.isbn}|${state?.book?.ebook?.version}';
 
   /// The kept copy at once, then the PC's newer one if there is one (only
   /// with [book]); and the stopped sessions the PC now lists (or refused)
@@ -123,6 +124,12 @@ class _EbookEntryState extends State<EbookEntry> {
       _stopped = stopped;
       _tried = true;
     });
+    // The button is up: the text can be read while the pictures come in.
+    if (ebook == null || _keeping) return;
+    _keeping = true;
+    unawaited(
+      widget.api.keepPictures(ebook).whenComplete(() => _keeping = false),
+    );
   }
 
   Future<void> _open(Ebook ebook) async {

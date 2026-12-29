@@ -10,6 +10,8 @@ class EbookRef {
     required this.text,
     required this.textSha,
     this.generatedAt = '',
+    this.images = '',
+    this.imagesSha = '',
   });
 
   /// Parses `book.ebook`; null when the book has no page map.
@@ -19,6 +21,8 @@ class EbookRef {
           text: '${json['text'] ?? ''}',
           textSha: '${json['text_sha'] ?? ''}',
           generatedAt: '${json['generated_at'] ?? ''}',
+          images: '${json['images'] ?? ''}',
+          imagesSha: '${json['images_sha'] ?? ''}',
         )
       : null;
 
@@ -33,4 +37,14 @@ class EbookRef {
 
   /// When the PC built the map: a newer one is downloaded.
   final String generatedAt;
+
+  /// The path under `Reading/` of the list of the book's pictures; empty
+  /// when it has none.
+  final String images;
+
+  /// Changes with that list.
+  final String imagesSha;
+
+  /// Changes whenever the PC has something newer to download.
+  String get version => '$generatedAt|$imagesSha';
 }

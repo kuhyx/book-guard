@@ -39,9 +39,9 @@ class MirroredStore implements LocalStore {
 
   /// Whether [name] is worth keeping across an uninstall.
   ///
-  /// Not mirrored: what the PC re-sends (the ebook text and map, the photo
-  /// copies shown in the failed list) and the error log. The snapshot is,
-  /// although the PC re-sends it too: with no network after a reinstall it
+  /// Not mirrored: what the PC re-sends (the ebook's text, map and pictures,
+  /// the photo copies shown in the failed list) and the error log. The snapshot
+  /// is, although the PC re-sends it too: with no network after a reinstall it
   /// alone knows of the open start.
   static bool mirrors(String name) =>
       name != loginFile &&
@@ -51,7 +51,10 @@ class MirroredStore implements LocalStore {
       // The phone's own feedback and page text: never leave the app.
       !name.startsWith('phone_') &&
       !(name.startsWith('ebook/') &&
-          (name.endsWith('.txt') || name.endsWith('.map.json')));
+          (name.endsWith('.txt') ||
+              name.endsWith('.map.json') ||
+              name.endsWith('.images.json') ||
+              name.endsWith('.jpg')));
 
   /// The last snapshot's name (`snapshotFile` in snapshot.dart).
   static const snapshotName = 'state.json';
