@@ -16,6 +16,8 @@ void main() {
     FlutterSecureStorage.setMockInitialValues({});
     // runApp draws a frame at the time of the last frame. After other tests in
     // the same process that is their time, ahead of this test's own clock.
+    // A pump draws nothing unless a frame is due, so ask for one.
+    tester.binding.scheduleFrame();
     await tester.pump();
     unawaited(entry.main());
     await settle(tester);
