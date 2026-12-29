@@ -70,6 +70,21 @@ void main() {
       expect(await opensOn(), HomeTab.read);
     });
 
+    test('a finished book whose summary is due opens on Read', () async {
+      await cache({
+        ..._snapshot(latest: 300),
+        'sessions': [
+          {
+            'id': 'session:a-b',
+            'status': 'needs-quiz',
+            'start_page': 280,
+            'end_page': 300,
+          },
+        ],
+      });
+      expect(await opensOn(), HomeTab.read);
+    });
+
     test('a start only the phone knows of opens on Read', () async {
       await cache(_snapshot());
       await api.journal.add(
