@@ -207,6 +207,8 @@ The app's `Retry` puts it back in the queue.
 ## The app does it all on the phone and the PC
 
 The Flutter app in `app/` does all of it.
+While you read a book, it shows the `Read` tab first.
+With no such book, it shows the last tab that you used.
 The `Status` tab shows the pace.
 A tap on a session shows its photos.
 It also shows the text that the PC read off them.

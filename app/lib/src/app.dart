@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:book_guard_app/src/capture_stage.dart';
 import 'package:book_guard_app/src/dav_client.dart';
 import 'package:book_guard_app/src/guard_api.dart';
+import 'package:book_guard_app/src/home_start.dart';
 import 'package:book_guard_app/src/local_store.dart';
 import 'package:book_guard_app/src/login_store.dart';
 import 'package:book_guard_app/src/page_reader.dart';
@@ -58,6 +59,7 @@ class BookGuardApp extends StatefulWidget {
 
 class _BookGuardAppState extends State<BookGuardApp> {
   GuardApi? _api;
+  HomeStart? _start;
   bool _loading = true;
 
   @override
@@ -96,9 +98,11 @@ class _BookGuardAppState extends State<BookGuardApp> {
     if (api != null && !widget.desktop) {
       await api.stageCaptures(takeStagedCaptures);
     }
+    final start = await api?.homeStart();
     if (!mounted) return;
     setState(() {
       _api = api;
+      _start = start;
       _loading = false;
     });
   }
@@ -113,6 +117,8 @@ class _BookGuardAppState extends State<BookGuardApp> {
     final api = _api;
     return MaterialApp(
       title: 'Book Guard',
+      // Lets Android hand the open tab back after closing the app behind him.
+      restorationScopeId: 'app',
       theme: buildLightTheme(),
       darkTheme: buildDarkTheme(),
       scrollBehavior: appScrollBehavior,
@@ -126,6 +132,7 @@ class _BookGuardAppState extends State<BookGuardApp> {
             )
           : HomeScreen(
               api: api,
+              start: _start,
               desktop: widget.desktop,
               reader: widget.pageReader,
               backupCue: widget.backupCue,

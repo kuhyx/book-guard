@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
+import 'package:book_guard_app/src/home_start.dart';
 import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/page_reader.dart';
 import 'package:book_guard_app/src/phone_grade.dart';
@@ -37,7 +38,12 @@ class HomeScreen extends StatefulWidget {
     this.lostPhoto,
     this.photoSource = pickPhoto,
     this.backupCue,
+    this.start,
   });
+
+  /// The tab to open on and what to draw there first; null opens an empty
+  /// Status tab.
+  final HomeStart? start;
 
   /// In the bar while the phone keeps no backup.
   final Widget? backupCue;
@@ -67,10 +73,10 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+class _HomeScreenState extends State<HomeScreen>
+    with WidgetsBindingObserver, RestorationMixin {
   GuardState? _state;
   Object? _error;
-  int _tab = 0;
   Timer? _timer;
   List<JournalEntry> _journal = const [];
   List<Capture> _captures = const [];
@@ -82,9 +88,32 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// (18 of the app's 47 mAh in 4 h, 2026-12-29).
   bool _hidden = false;
 
+  /// Android keeps it while it closes the app in the background; any other
+  /// start opens on the tab of [HomeScreen.start].
+  late final _tab = RestorableEnum<HomeTab>(
+    widget.start?.tab ?? HomeTab.status,
+    values: HomeTab.values,
+  );
+
+  @override
+  String get restorationId => 'home';
+
+  @override
+  void restoreState(RestorationBucket? oldBucket, bool initialRestore) {
+    registerForRestoration(_tab, 'tab');
+    unawaited(widget.api.keepTab(_tab.value));
+  }
+
+  void _openTab(HomeTab tab) {
+    setState(() => _tab.value = tab);
+    unawaited(widget.api.keepTab(tab));
+  }
+
   @override
   void initState() {
     super.initState();
+    _state = widget.start?.state;
+    if (widget.start?.phone case final phone?) _apply(phone);
     WidgetsBinding.instance.addObserver(this);
     unawaited(_start());
     _timer = Timer.periodic(widget.refreshEvery, (_) {
@@ -136,6 +165,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
+    _tab.dispose();
     super.dispose();
   }
 
@@ -254,13 +284,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           child: ConstrainedBox(
             // One readable column on a wide desktop, full width on a phone.
             constraints: const BoxConstraints(maxWidth: 640),
-            child: tabs[_tab],
+            child: tabs[_tab.value.index],
           ),
         ),
       ),
       bottomNavigationBar: HomeNavBar(
-        selected: _tab,
-        onSelected: (i) => setState(() => _tab = i),
+        selected: _tab.value.index,
+        onSelected: (i) => _openTab(HomeTab.values[i]),
         readStep: readStepFor(local, state, _grading),
       ),
     );
