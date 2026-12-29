@@ -57,20 +57,25 @@ class BookPictures {
     );
   }
 
-  /// How far a page turn in [direction] goes: [full], or less when that
-  /// would leave a picture cut at the edge of [viewport] the text moves in.
+  /// How far a page turn in [direction] goes: [full], less when a picture is
+  /// cut at the edge of [viewport] ahead (it opens the next page), more when
+  /// one read whole just now would leave a piece of itself behind.
   double step(int direction, double full, RenderBox viewport) {
     var step = full;
+    final height = viewport.size.height;
     for (final context in _shown) {
       final box = context.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       final top = box.localToGlobal(Offset.zero, ancestor: viewport).dy;
       final bottom = top + box.size.height;
-      final height = viewport.size.height;
-      if (direction > 0 && top > 0.5 && top < height && bottom > height + 0.5) {
-        step = min(step, top);
-      } else if (direction < 0 && top < -0.5 && bottom > 0) {
-        step = min(step, height - bottom);
+      // Its two sides, as distances from the edge the turn leaves by.
+      final (near, far) = direction > 0
+          ? (top, bottom)
+          : (height - bottom, height - top);
+      if (far > height + 0.5) {
+        if (near > 0.5 && near < height) step = min(step, near);
+      } else if (near < full && far > full) {
+        step = max(step, min(far, height));
       }
     }
     return step;

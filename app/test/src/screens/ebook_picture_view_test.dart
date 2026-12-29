@@ -105,28 +105,40 @@ void main() {
     ];
     final reader = await open(tester, pictures);
     final whole = <BookPicture>{};
-    void look() {
+    // After a turn in [direction] no picture lies across the edge it left:
+    // that one was read already. The book's end may stop a turn short.
+    void look([int direction = 0]) {
       final edge = page(tester);
+      final position = tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position;
+      final left = direction > 0 ? edge.top : edge.bottom;
       for (final picture in pictures) {
         if (image(picture).evaluate().isEmpty) continue;
         final box = tester.getRect(image(picture));
         if (box.top >= edge.top - 1 && box.bottom <= edge.bottom + 1) {
           whole.add(picture);
         }
+        if (direction == 0 || position.atEdge) continue;
+        expect(
+          box.top < left - 1 && box.bottom > left + 1,
+          isFalse,
+          reason: 'turned $direction, a piece of ${picture.file} is left: $box',
+        );
       }
     }
 
     look();
     for (var i = 0; i < 25; i++) {
       await reader.forward(tester);
-      look();
+      look(1);
     }
     expect(whole, pictures.toSet(), reason: 'forward');
     whole.clear();
     look();
     for (var i = 0; i < 40; i++) {
       await reader.tapSide(tester, right: false);
-      look();
+      look(-1);
     }
     expect(whole, pictures.toSet(), reason: 'back');
     expect(reader.shown(tester), 0);
