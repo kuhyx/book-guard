@@ -13,6 +13,8 @@ from book_guard._embed import EmbedderUnavailableError
 from book_guard._indexer import run_index
 from book_guard._paths import paths
 from book_guard._pictos import BOOK, GLYPH, OK
+from book_guard._publish import write_next_file
+from book_guard._state import snapshot
 
 if TYPE_CHECKING:
     import argparse
@@ -37,10 +39,13 @@ def cmd_index(_args: argparse.Namespace) -> int:
     if messages is None:
         _out("another index run is going; it picks up new files too")
         return 0
-    if messages and _ebook.refresh(paths()):
-        messages.append("in-app reader: page map ready")
     for message in messages:
         _out(message)
+    # Also with no new file: the photo pass starts this run for pages that
+    # must be matched by meaning (an ebook in another language).
+    if _ebook.refresh(paths()):
+        write_next_file(paths(), snapshot(paths()))
+        _out("in-app reader: page map ready")
     if messages:
         notify(f"{GLYPH[BOOK]} {GLYPH[OK]}", icon="emblem-ok")
     return 0

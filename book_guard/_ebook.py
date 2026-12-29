@@ -16,7 +16,9 @@ computed from the private copy under ``data_dir/ebook_maps/``.
 
 :func:`refresh` runs after the photo pass has published its state (the map
 takes ~0.1 s on a 1 MB book, and nothing at all when no input changed) and
-after a book file is indexed.
+after a book file is indexed. An ebook in another language than the copy is
+matched by meaning, which loads the embedding model: the photo pass leaves
+that to the index unit (``later``).
 """
 
 from __future__ import annotations
@@ -33,11 +35,13 @@ from book_guard._anchor import MIN_ANCHOR_CHARS
 from book_guard._atomic_json import write_json, write_text
 from book_guard._bookindex import index_path, load
 from book_guard._books import book_at, current
-from book_guard._ebook_map import PageMap, build_map
+from book_guard._ebook_map import PageMap, build_map, map_from
+from book_guard._ebook_semantic import semantic_knots
 from book_guard._ebook_text import served_text
 from book_guard._manual_pages import pages as manual_pages
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from book_guard._ledger import Ledger
@@ -114,11 +118,14 @@ def load_map(paths: Paths, isbn: str) -> EbookMap | None:
         return None
 
 
-def refresh(paths: Paths) -> bool:
+def refresh(paths: Paths, *, later: Callable[[], None] | None = None) -> bool:
     """Rebuild and serve the current book's map if its inputs changed.
 
     Inputs: the index file (a re-attached ebook), the copy's last page and
-    the set of photographed pages. Returns whether anything was written.
+    the set of photographed pages; refused inputs are kept too, so they are
+    matched once. Returns whether anything was written.
+
+    ``later`` is called instead of matching the pages by meaning here.
     """
     ledger = _ledger.load(paths.ledger, paths.key_file)
     book = current(ledger)
@@ -141,12 +148,25 @@ def refresh(paths: Paths) -> bool:
     )
     text_file, served_map = _served(paths, book.isbn)
     old = load_map(paths, book.isbn)
-    if old and old.inputs == inputs and text_file.exists() and served_map.exists():
+    refused = map_file(paths, book.isbn).with_suffix(".refused")
+    if (
+        old and old.inputs == inputs and text_file.exists() and served_map.exists()
+    ) or (refused.exists() and refused.read_text(encoding="utf-8") == inputs):
         return False
     index = load(paths, book.isbn)
     text = served_text(index.text if index else "")
-    page_map = build_map(text, [(int(p.page or 0), p.text) for p in photos], book.pages)
+    pages = [(int(p.page or 0), p.text) for p in photos]
+    page_map = build_map(text, pages, book.pages)
+    if page_map is None and index is not None:
+        # A Polish copy with an English file (or the reverse).
+        knots = None if later else semantic_knots(paths, index, pages, book.pages)
+        if knots is None:  # not matched here, or no model: a next run asks again
+            if later:
+                later()
+            return False
+        page_map = map_from(text, knots, book.pages)
     if page_map is None:
+        write_text(refused, inputs)
         _logger.info(
             "%s: %d photographed pages do not locate in order in the ebook yet;"
             " no in-app reading",

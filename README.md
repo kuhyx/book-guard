@@ -147,8 +147,8 @@ The map draws straight lines through those points.
 It adds the two ends of the text as points too.
 The last end marks the last page of your book.
 The map needs at least 3 found pages.
-`book-guard ebook-map` builds the map once more and prints it.
-It prints the points and the `leave-one-out` error in pages.
+A file in a new tongue needs 4, as the PC then goes by sense.
+`book-guard ebook-map` prints the points and the error in pages.
 
 The PC serves the text and the map as `Reading/ebooks/<isbn>.txt` and `.map.json`.
 The app keeps both, so it can read them offline.

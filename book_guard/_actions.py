@@ -123,8 +123,9 @@ def process(
     snap = snapshot(paths)
     write_next_file(paths, snap)
     # After the photo pass is published: a new page photo moves the
-    # in-app reader's page map (~0.1 s; nothing when no input changed).
-    if _ebook.refresh(paths):
+    # in-app reader's page map (~0.1 s; nothing when no input changed). A
+    # file in another language needs the model: the index unit's work.
+    if _ebook.refresh(paths, later=lambda: kick(INDEX_UNIT)):
         write_next_file(paths, snap)
     if result.read:
         notify(toast_body(snap), icon=toast_icon(snap))

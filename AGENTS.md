@@ -198,6 +198,8 @@ Full notes, read before a run, a device check, a build or a golden:
   (`app/test/fixtures/ebook_map_goldens.json`; regenerate with
   `BOOK_GUARD_WRITE_GOLDENS=1` on `test_core_ebook_map.py`). Served text
   offsets are Python code points = Dart UTF-16 units (astral -> U+FFFD).
+  An ebook in another language than the copy is matched by meaning
+  (`_ebook_semantic`), in the index run only, never in the photo pass.
   The photo grading prompt is pinned byte for byte (`test_core_prompt_pin`).
 
 ## Layout

@@ -6,7 +6,8 @@ the ebook is often another edition or translation (Zbrodnia i kara: a 1928
 Wikisource text against a modern paper translation), so its offsets mean
 nothing on their own. The pages the reader has photographed are the bridge:
 each photo's transcription is located in the ebook text
-(:mod:`book_guard._ebook_locate`), and the page map is piecewise linear
+(:mod:`book_guard._ebook_locate`; an ebook in another language:
+:mod:`book_guard._ebook_semantic`), and the page map is piecewise linear
 through those knots plus the story's two ends
 (:mod:`book_guard._ebook_text`) -- an *estimate*, shown as such ("≈ p. 312")
 everywhere it surfaces.
@@ -143,7 +144,7 @@ class PageMap:
         return page_map if len(knots) >= MIN_MAP_KNOTS and rising else None
 
 
-def _loo_residuals(knots: tuple[Knot, ...], slope: float) -> tuple[float, ...]:
+def loo_residuals(knots: tuple[Knot, ...], slope: float) -> tuple[float, ...]:
     """Each inner knot predicted from the others, its error in pages."""
     out = []
     for i in range(1, len(knots) - 1):
@@ -155,16 +156,17 @@ def _loo_residuals(knots: tuple[Knot, ...], slope: float) -> tuple[float, ...]:
     return tuple(out)
 
 
+def fit(knots: Sequence[Knot]) -> float:
+    """Characters per page: the slope of the line through ``knots``."""
+    return float(np.polyfit([k.page for k in knots], [k.offset for k in knots], 1)[0])
+
+
 def build_map(
     text: str, photos: Sequence[tuple[int, str]], last_page: int | None
 ) -> PageMap | None:
     """The page map from ``photos`` (``(page, transcription)``), or None.
 
-    None when fewer than :data:`MIN_KNOTS` pages locate in order. The
-    story's start is
-    extrapolated back from the first photo at the fitted characters per
-    page (never below page 1); its end is the end of ``last_page`` when the
-    copy's last page is known, else extrapolated the same way.
+    None when fewer than :data:`MIN_KNOTS` pages locate in order.
     """
     index = StemIndex(text)
     located = [
@@ -172,10 +174,22 @@ def build_map(
         for page, words in photos
         if (found := locate(index, words)) is not None
     ]
-    knots = knots_from(located)
+    return map_from(text, knots_from(located), last_page)
+
+
+def map_from(
+    text: str, knots: tuple[Knot, ...], last_page: int | None
+) -> PageMap | None:
+    """The page map through the photo ``knots``; None for too few of them.
+
+    The story's start is extrapolated back from the first photo at the
+    fitted characters per page (never below page 1); its end is the end of
+    ``last_page`` when the copy's last page is known, else extrapolated the
+    same way.
+    """
     if len(knots) < MIN_KNOTS:
         return None
-    slope = float(np.polyfit([k.page for k in knots], [k.offset for k in knots], 1)[0])
+    slope = fit(knots)
     start, end = story_bounds(text)
     first, last = knots[0], knots[-1]
     # A story found to start after the first photo (it opens with short
@@ -197,6 +211,6 @@ def build_map(
         end=end,
         last_page=last_page,
         photos=len(knots),
-        residuals=_loo_residuals(knots, slope),
+        residuals=loo_residuals(knots, slope),
         slope=round(slope, 3),
     )
