@@ -33,9 +33,11 @@ fail() { printf 'install_desktop: FAILED -- %s\n' "$1" >&2; exit 1; }
 # On a PC where flutter is the todo board's queueing shim, the build slot is
 # taken here, outside the cap: a wait for the slot is not build time (the web
 # build was cut at 60 s after waiting for a slot inside it, 2026-12-24).
+# `type -P`, not `command -v`: the board can make flutter a shell function, which
+# has no path, and the wait was inside the cap again (2026-12-30).
 run_capped() {
     local queue
-    queue="$(dirname "$(command -v flutter)")/../buildlock.sh"
+    queue="$(dirname "$(type -P flutter)")/../buildlock.sh"
     [[ ! -x "$CAPPED" ]] || set -- "$CAPPED" "$@"
     [[ ! -x "$queue" ]] || set -- "$queue" env "$@" # env: it takes names from PATH only
     CAP_MEM=4G CAP_CPU_PCT=20 "$@"
