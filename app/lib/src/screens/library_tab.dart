@@ -118,7 +118,7 @@ class _LibraryTabState extends State<LibraryTab> {
     final books = [
       for (final b in _library?.books ?? const <LibraryBook>[]) _shown(b),
     ];
-    if (!_loaded) return const Center(child: CircularProgressIndicator());
+    if (!_loaded) return const Center(child: AppProgress());
     if (books.isEmpty) {
       return const Center(
         child: EmptyGlyph(

@@ -69,7 +69,7 @@ class _SiteRootState extends State<SiteRoot> {
     final pc = _pc;
     final api = _api;
     if (pc == null || api == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return const Scaffold(body: Center(child: AppProgress()));
     }
     final phone =
         defaultTargetPlatform == TargetPlatform.android ||

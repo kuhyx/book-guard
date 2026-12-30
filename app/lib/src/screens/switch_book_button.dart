@@ -4,7 +4,6 @@ import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/iso_offset.dart';
 import 'package:book_guard_app/src/library_store.dart';
 import 'package:book_guard_app/src/local_session.dart';
-import 'package:book_guard_app/src/ui/hold_button.dart';
 import 'package:book_guard_app/src/ui/icon_field.dart';
 import 'package:book_guard_app/src/ui/reply_cue.dart';
 import 'package:design_system/design_system.dart';
@@ -79,11 +78,12 @@ class _SwitchBookButtonState extends State<SwitchBookButton> {
               onPressed: () => Navigator.of(context).pop(false),
               icon: const Icon(Icons.close, semanticLabel: 'Cancel'),
             ),
-            // The switch happens only once the ring is full.
-            HoldButton(
+            // The switch happens only once it is held to the end.
+            AppButton.hold(
               icon: Icons.auto_stories,
-              semanticLabel: 'Switch anyway',
-              onConfirmed: () => Navigator.of(context).pop(true),
+              label: 'Switch anyway',
+              showsLabel: false,
+              onHeld: () => Navigator.of(context).pop(true),
             ),
           ],
         ),

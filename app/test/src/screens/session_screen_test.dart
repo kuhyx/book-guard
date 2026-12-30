@@ -115,7 +115,7 @@ void main() {
         home: SessionScreen(api: slow, session: _session),
       ),
     );
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     slow.bytes.complete(_json({'summary': 's'}));
     await tester.pumpAndSettle();
     expect(find.text('s'), findsOneWidget);

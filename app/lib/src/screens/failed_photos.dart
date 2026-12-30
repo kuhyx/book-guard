@@ -13,7 +13,6 @@ import 'package:book_guard_app/src/screens/failed_photo_view.dart';
 import 'package:book_guard_app/src/screens/photo_review.dart';
 import 'package:book_guard_app/src/screens/type_page_dialog.dart';
 import 'package:book_guard_app/src/ui/cues.dart';
-import 'package:book_guard_app/src/ui/hold_button.dart';
 import 'package:book_guard_app/src/ui/reply_cue.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
@@ -187,10 +186,11 @@ class _FailedPhotosState extends State<FailedPhotos> {
             const Spacer(),
             // Hides every card at once: held, not tapped.
             if (failed.length > 1)
-              HoldButton(
+              AppButton.hold(
                 icon: Icons.clear_all,
-                semanticLabel: 'Clear all',
-                onConfirmed: () => unawaited(_dismiss(failed)),
+                label: 'Clear all',
+                showsLabel: false,
+                onHeld: () => unawaited(_dismiss(failed)),
               ),
           ],
         ),

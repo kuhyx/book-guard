@@ -142,10 +142,10 @@ void main() {
   testWidgets('a thumbnail still downloading shows a spinner', (tester) async {
     final slow = _SlowBytes();
     await pumpTab(tester, PhotoGallery(api: slow, photos: [reading()]));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     slow.bytes.complete(_png);
     await settle(tester);
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
   });
 
   testWidgets('tapping a photo opens it full size, zoomable', (tester) async {

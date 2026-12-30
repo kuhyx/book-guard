@@ -123,7 +123,7 @@ class _BookGuardAppState extends State<BookGuardApp> {
       darkTheme: buildDarkTheme(),
       scrollBehavior: appScrollBehavior,
       home: _loading
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
+          ? const Scaffold(body: Center(child: AppProgress()))
           : api == null
           ? SettingsScreen(
               store: widget.loginStore,

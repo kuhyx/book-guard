@@ -70,14 +70,15 @@ Finder cueLabeled(String label) => find.byWidgetPredicate(
 Finder glyphNumber(Finder of, String value) =>
     find.descendant(of: of, matching: find.text(value));
 
-/// Presses [target] and holds it for [time] (a hold-to-confirm ring).
+/// Presses [target] and holds it for [time] (a hold-to-confirm button).
 Future<void> holdFor(
   WidgetTester tester,
   Finder target, [
-  Duration time = const Duration(milliseconds: 1000),
+  Duration time = const Duration(milliseconds: 1100),
 ]) async {
   final gesture = await tester.startGesture(tester.getCenter(target));
-  // The ring's ticker starts at the first frame after the press.
+  // The hold starts 100 ms after the press, its ticker a frame later.
+  await tester.pump(const Duration(milliseconds: 150));
   await tester.pump();
   await tester.pump(time);
   await gesture.up();

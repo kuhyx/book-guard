@@ -5,6 +5,7 @@ import 'package:book_guard_app/src/local_store.dart';
 import 'package:book_guard_app/src/login_store.dart';
 import 'package:book_guard_app/src/screens/home_screen.dart';
 import 'package:book_guard_app/src/screens/settings_screen.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -52,7 +53,7 @@ void main() {
   testWidgets('a phone without a password starts at Settings', (tester) async {
     FlutterSecureStorage.setMockInitialValues({});
     await pump(tester, desktop: false);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     await settle(tester);
     expect(find.byType(SettingsScreen), findsOneWidget);
     expect(davs, isEmpty);

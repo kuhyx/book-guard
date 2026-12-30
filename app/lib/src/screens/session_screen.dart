@@ -37,7 +37,7 @@ class SessionScreen extends StatelessWidget {
       future: _load(),
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return const Center(child: CircularProgressIndicator());
+          return const Center(child: AppProgress());
         }
         final doc = snapshot.data;
         if (doc == null) {

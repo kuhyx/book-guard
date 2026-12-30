@@ -1,8 +1,9 @@
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Something is being checked and nothing is to be done: the stage's own
-/// glyph (camera for a photo, pen for a summary) dimmed inside a spinner,
-/// over a faint book. No button, no words; the stage is spoken only.
+/// glyph (camera for a photo, pen for a summary) dimmed over a faint book, and a
+/// bar with the time. No button, no words; the stage is spoken only.
 class WaitGlyph extends StatelessWidget {
   /// Creates the glyph for the stage [icon].
   const new(this.icon, {required this.semanticLabel, super.key});
@@ -30,14 +31,16 @@ class WaitGlyph extends StatelessWidget {
                 size: 160,
                 color: scheme.onSurface.withValues(alpha: 0.08),
               ),
-              const SizedBox.square(
-                dimension: 112,
-                child: CircularProgressIndicator(strokeWidth: 4),
-              ),
               Icon(
                 icon,
                 size: 48,
                 color: scheme.onSurface.withValues(alpha: 0.38),
+              ),
+              const Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: AppProgress(),
               ),
             ],
           ),

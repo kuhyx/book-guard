@@ -168,7 +168,7 @@ class RemoteImage extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.sm),
           child: snapshot.connectionState == ConnectionState.done
               ? const Icon(Icons.broken_image_outlined)
-              : const Center(child: CircularProgressIndicator()),
+              : const Center(child: AppProgress()),
         );
       }
       return Image.memory(data, fit: fit);

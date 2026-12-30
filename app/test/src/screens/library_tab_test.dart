@@ -2,6 +2,7 @@ import 'package:book_guard_app/src/library_store.dart';
 import 'package:book_guard_app/src/screens/library_book_screen.dart';
 import 'package:book_guard_app/src/screens/library_tab.dart';
 import 'package:book_guard_app/src/screens/library_tiles.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +47,7 @@ void main() {
   testWidgets('a spinner until the first copy arrives', (tester) async {
     final hung = HungShare();
     await pumpTab(tester, LibraryTab(api: hung.api, state: null));
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     hung.release();
     await settle(tester);
     expect(iconLabeled('No books yet'), findsOneWidget);

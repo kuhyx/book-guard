@@ -70,13 +70,13 @@ Finder pulse() => find.byType(PulseGlyph);
 /// with the grader, a photo on its way).
 Finder busyBar() => find.byType(WaitGlyph);
 
-/// Holds [finder] down long enough for a `HoldButton` ring to confirm.
+/// Holds [finder] down long enough for `AppButton.hold` to confirm.
 Future<void> hold(WidgetTester tester, Finder finder) async {
   final press = await tester.startGesture(tester.getCenter(finder));
   // Past the press timeout (a scroll view may hold the tap back) ...
   await tester.pump(const Duration(milliseconds: 150));
-  // ... then the ring fills.
-  await tester.pump(const Duration(milliseconds: 1000));
+  // ... then it fills.
+  await tester.pump(const Duration(milliseconds: 1100));
   await press.up();
   await tester.pump();
 }
