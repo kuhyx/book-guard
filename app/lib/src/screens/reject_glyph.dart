@@ -14,7 +14,7 @@ export 'package:book_guard_app/src/book_extras.dart' show lateUploadReason;
 
 /// What the phone says when it found no number on a photo the PC has not
 /// read yet (the card for it is drawn before the PC answers).
-const phoneFoundNone = 'the phone found no page number';
+const phoneFoundNoneReason = 'the phone found no page number';
 
 /// The reason of a box that held no number.
 const noNumberReason = 'no page number found';
@@ -26,24 +26,27 @@ const Color _teal = Color(0xFF3AA6A0);
 /// The glyphs a rejected photo can wear.
 enum RejectGlyph {
   /// Several candidate numbers, or one too far from the last page.
-  unclear(Icons.call_split, 'number unclear'),
+  unclear(Icons.call_split, spoken: 'number unclear'),
 
   /// No page number (or not the expected one) on the photo.
-  noNumber(Icons.search_off, 'no page number'),
+  noNumber(Icons.search_off, spoken: 'no page number'),
 
   /// The photo is not a page, or the wrong kind of photo.
-  notPage(Icons.no_photography, 'not a page'),
+  notPage(Icons.no_photography, spoken: 'not a page'),
 
   /// The PC could not read the photo, or it is gone.
-  pcUnreadable(Icons.desktop_access_disabled, 'the PC could not read it'),
+  pcUnreadable(
+    Icons.desktop_access_disabled,
+    spoken: 'the PC could not read it',
+  ),
 
   /// It overlaps another session.
-  overlap(Icons.filter_none, 'overlaps another session'),
+  overlap(Icons.filter_none, spoken: 'overlaps another session'),
 
   /// A reason none of the above covers.
-  unknown(Icons.warning_amber, 'rejected');
+  unknown(Icons.warning_amber, spoken: 'rejected');
 
-  new(this.icon, this.semanticLabel);
+  new(this.icon, {required String spoken}) : semanticLabel = spoken;
 
   /// The glyph.
   final IconData icon;

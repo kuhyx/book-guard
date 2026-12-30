@@ -100,16 +100,21 @@ class _SiteRootState extends State<SiteRoot> {
     final own = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('A photo of the page'),
+        title: const Icon(
+          Icons.photo_camera_outlined,
+          semanticLabel: 'A photo of the page',
+        ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              title: const Text('A drawn sample page'),
+              leading: const Icon(Icons.draw_outlined),
+              title: const Text('Sample'),
               onTap: () => Navigator.of(context).pop(false),
             ),
             ListTile(
-              title: const Text('My own photo'),
+              leading: const Icon(Icons.image_outlined),
+              title: const Text('Own'),
               onTap: () => Navigator.of(context).pop(true),
             ),
           ],

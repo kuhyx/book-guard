@@ -122,8 +122,8 @@ class _EditBookScreenState extends State<EditBookScreen> {
 
   Widget _field(
     TextEditingController c,
-    IconData icon,
-    String spoken, {
+    IconData icon, {
+    required String spoken,
     bool number = false,
     bool bad = false,
   }) => Padding(
@@ -147,9 +147,9 @@ class _EditBookScreenState extends State<EditBookScreen> {
       padding: const EdgeInsets.all(AppSpacing.md),
       children: [
         if (_busy) const LinearProgressIndicator(),
-        _field(_title, Icons.title, 'Title'),
-        _field(_author, Icons.person, 'Author'),
-        _field(_isbn, Icons.qr_code, 'ISBN', number: true),
+        _field(_title, Icons.title, spoken: 'Title'),
+        _field(_author, Icons.person, spoken: 'Author'),
+        _field(_isbn, Icons.qr_code, spoken: 'ISBN', number: true),
         if (!siteApp)
           Align(
             alignment: Alignment.centerLeft,
@@ -163,7 +163,7 @@ class _EditBookScreenState extends State<EditBookScreen> {
         _field(
           _pages,
           Icons.last_page,
-          'Last page of your copy',
+          spoken: 'Last page of your copy',
           number: true,
           bad: _pagesBad,
         ),

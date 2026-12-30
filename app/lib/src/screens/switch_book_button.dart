@@ -81,7 +81,7 @@ class _SwitchBookButtonState extends State<SwitchBookButton> {
             // The switch happens only once it is held to the end.
             AppButton.hold(
               icon: Icons.auto_stories,
-              label: 'Switch anyway',
+              label: 'Switch',
               showsLabel: false,
               onHeld: () => Navigator.of(context).pop(true),
             ),

@@ -123,7 +123,11 @@ class _BookTabState extends State<BookTab> {
       }
       final since = widget.state?.indexJob?.updatedAt;
       _step(
-        uploadStep(Icons.cloud_upload, 'Uploading', badge: Text(file.name)),
+        uploadStep(
+          Icons.cloud_upload,
+          spoken: 'Uploading',
+          badge: Text(file.name),
+        ),
       );
       // The name the PC files it under: its index_job.file.
       final name = widget.api.safeName(file.name);
@@ -162,7 +166,9 @@ class _BookTabState extends State<BookTab> {
   Future<void> _contents() => _run(() async {
     final file = await widget.photoSource(camera: !widget.desktop);
     if (file == null) return;
-    _step(uploadStep(Icons.cloud_upload, 'Uploading the contents photo'));
+    _step(
+      uploadStep(Icons.cloud_upload, spoken: 'Uploading the contents photo'),
+    );
     final (name, sent) = await widget.api.uploadPhoto(
       'toc-${file.name}',
       await file.readAsBytes(),
@@ -173,7 +179,9 @@ class _BookTabState extends State<BookTab> {
       _step(queuedChip());
       return;
     }
-    _step(uploadStep(Icons.hourglass_top, 'Waiting for the PC to read it'));
+    _step(
+      uploadStep(Icons.hourglass_top, spoken: 'Waiting for the PC to read it'),
+    );
     final read = await widget.api.waitForPhoto(name);
     if (!mounted) return;
     final chapters = (await widget.api.fetchState())?.book?.chapters.length;

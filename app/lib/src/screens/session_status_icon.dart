@@ -4,6 +4,7 @@
 library;
 
 import 'package:book_guard_app/src/session_info.dart';
+import 'package:book_guard_app/src/ui/spoken.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,12 +44,12 @@ Color tintFor(BuildContext context, String status) {
 
 /// The words a screen reader speaks for [status]; never painted.
 String spokenLabel(String status) => switch (status) {
-  'needs-quiz' => 'write the summary',
+  'needs-quiz' => spokenText(spoken: 'write the summary'),
   'credited' => 'credited',
-  'retry' => 'summary failed: rewrite it',
-  'failed-quiz' => 'not counted: summary failed',
-  'too-fast' => 'not counted: under 35 s per page',
-  'grading' => 'summary sent: grading',
+  'retry' => spokenText(spoken: 'summary failed: rewrite it'),
+  'failed-quiz' => spokenText(spoken: 'not counted: summary failed'),
+  'too-fast' => spokenText(spoken: 'not counted: under 35 s per page'),
+  'grading' => spokenText(spoken: 'summary sent: grading'),
   _ => status,
 };
 

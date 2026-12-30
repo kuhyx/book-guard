@@ -11,11 +11,12 @@ import 'package:book_guard_app/src/ui/reply_cue.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One upload step as a neutral chip: [icon] and, beside it, [badge].
-Widget uploadStep(IconData icon, String spoken, {Widget? badge}) => StatusCue(
-  Cue(CueKind.info, icon: icon, semanticLabel: spoken),
-  badge: badge,
-  key: ValueKey(spoken),
-);
+Widget uploadStep(IconData icon, {required String spoken, Widget? badge}) =>
+    StatusCue(
+      Cue(CueKind.info, icon: icon, semanticLabel: spoken),
+      badge: badge,
+      key: ValueKey(spoken),
+    );
 
 /// The chip for something kept on the phone until the PC is reachable.
 Widget queuedChip() =>

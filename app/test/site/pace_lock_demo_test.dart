@@ -18,7 +18,7 @@ void main() {
     await tester.pumpAndSettle();
     for (var i = 0; i < 4; i++) {
       expect(find.byIcon(Icons.lock), findsOneWidget);
-      await tester.tap(find.text('Pretend 5 pages passed'));
+      await tester.tap(find.text('Pretend +5'));
       await tester.pump();
     }
     expect(find.byIcon(Icons.lock_open), findsOneWidget);

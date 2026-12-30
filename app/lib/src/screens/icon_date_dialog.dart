@@ -52,7 +52,7 @@ class _IconDateDialogState extends State<IconDateDialog> {
       Navigator.of(context)
           .pop(DateTime(_picked.year, _picked.month, _picked.day));
 
-  Widget _chevron(int by, IconData icon, String spoken) {
+  Widget _chevron(int by, IconData icon, {required String spoken}) {
     final to = _shifted(by);
     return IconButton(
       onPressed: _canShow(to) ? () => setState(() => _month = to) : null,
@@ -89,7 +89,7 @@ class _IconDateDialogState extends State<IconDateDialog> {
           children: [
             Row(
               children: [
-                _chevron(-1, Icons.chevron_left, 'Previous month'),
+                _chevron(-1, Icons.chevron_left, spoken: 'Previous month'),
                 Expanded(
                   child: Text(
                     '${_month.year} · ${pad2(_month.month)}',
@@ -97,7 +97,7 @@ class _IconDateDialogState extends State<IconDateDialog> {
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                 ),
-                _chevron(1, Icons.chevron_right, 'Next month'),
+                _chevron(1, Icons.chevron_right, spoken: 'Next month'),
               ],
             ),
             for (var r = 0; r < cells.length; r += 7)

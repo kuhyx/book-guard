@@ -6,3 +6,14 @@ build = "scripts/build_site_app.sh"
 dist = "app/build/site"
 summary = "Paper reading against a monthly pace: timed sessions by page number, summaries graded by your own chatbot."
 limits = "Nothing is locked. You type page numbers (no on-device OCR). No catalogue search, ebook reader or PC sync."
+
+[one_word]
+names = ["Book Guard"]
+content = [
+  "book_guard/_prompt.py",
+  "book_guard/_prompt_ebook.py",
+  "app/lib/src/phone_grade.dart",
+  "app/lib/src/phone_pages.dart",
+  "app/lib/site/sample_data.dart",
+]
+reason = "prompts to the grading model (the two prompt files and the two phone files that fill them, no widgets) and the demo site's sample records"

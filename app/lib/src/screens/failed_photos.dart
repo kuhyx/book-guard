@@ -188,7 +188,7 @@ class _FailedPhotosState extends State<FailedPhotos> {
             if (failed.length > 1)
               AppButton.hold(
                 icon: Icons.clear_all,
-                label: 'Clear all',
+                label: 'Clear',
                 showsLabel: false,
                 onHeld: () => unawaited(_dismiss(failed)),
               ),

@@ -75,10 +75,8 @@ class _SiteBarState extends State<SiteBar> {
     final read = widget.pc.clock().difference(open.at);
     final seconds = (read.inSeconds % 60).toString().padLeft(2, '0');
     final count = read.inSeconds ~/ secondsPerPage;
-    final reach = count < 1
-        ? 'no page counts yet'
-        : 'up to p. ${open.page + count - 1} counts';
-    return 'From p. ${open.page}: ${read.inMinutes}:$seconds, $reach';
+    final reach = count < 1 ? '—' : 'p. ${open.page + count - 1}';
+    return '▶ p. ${open.page} · ${read.inMinutes}:$seconds · ✓ $reach';
   }
 
   @override
@@ -100,11 +98,20 @@ class _SiteBarState extends State<SiteBar> {
                 ),
                 child: Text('Grade ${w.label}'),
               ),
-            TextButton(onPressed: _newBook, child: const Text('New book')),
-            TextButton(onPressed: _reset, child: const Text('Reset')),
-            TextButton(
+            TextButton.icon(
+              onPressed: _newBook,
+              icon: const Icon(Icons.add),
+              label: const Text('Book'),
+            ),
+            TextButton.icon(
+              onPressed: _reset,
+              icon: const Icon(Icons.restart_alt),
+              label: const Text('Reset'),
+            ),
+            TextButton.icon(
               onPressed: () => unawaited(showPaceLockDemo(context)),
-              child: const Text('Lock demo'),
+              icon: const Icon(Icons.lock),
+              label: const Text('Demo'),
             ),
           ],
         ),

@@ -3,6 +3,7 @@
 library;
 
 import 'package:book_guard_app/src/book_extras.dart';
+import 'package:book_guard_app/src/ui/spoken.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
   PhotoKind.page => (Icons.description, 'page'),
   PhotoKind.barcode => (Icons.qr_code_2, 'barcode'),
   PhotoKind.contents => (Icons.format_list_numbered, 'contents'),
-  PhotoKind.other => (Icons.no_photography, 'not a page'),
+  PhotoKind.other => (Icons.no_photography, spokenText(spoken: 'not a page')),
 };
 
 /// The glyph, spoken name and number of a photo [label]: `start`, `stop`
@@ -20,7 +21,11 @@ import 'package:material_ui/material_ui.dart';
   if (label == 'start') return (Icons.play_arrow, 'start', null);
   if (label == 'stop') return (Icons.stop, 'stop', null);
   if (label.startsWith('check')) {
-    return (Icons.fact_check, 'check page', int.tryParse(label.substring(5)));
+    return (
+      Icons.fact_check,
+      spokenText(spoken: 'check page'),
+      int.tryParse(label.substring(5)),
+    );
   }
   return (Icons.photo_camera, 'photo', null);
 }

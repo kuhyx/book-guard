@@ -86,7 +86,7 @@ void main() {
       journal,
     );
     expect(failed.map((f) => f.entry.name), ['stop_b.jpg', 'start_a.jpg']);
-    expect(failed.first.reason, phoneFoundNone);
+    expect(failed.first.reason, phoneFoundNoneReason);
     // A PC rejection carries the PC's own reason, not a caption.
     expect(failed.last.reason, 'no page number found');
     expect(failed.last.pc, pcRejected);

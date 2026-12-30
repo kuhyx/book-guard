@@ -41,14 +41,11 @@ void main() {
       SingleChildScrollView(child: PhoneFeedback(api: api)),
     );
     await settle(tester);
-    expect(
-      find.textContaining('Provisional, from the phone'),
-      findsNWidgets(3),
-    );
-    expect(find.textContaining('Not credited'), findsNWidgets(3));
-    expect(find.textContaining('looks like the pages'), findsOneWidget);
-    expect(find.textContaining('no copy of these pages'), findsOneWidget);
-    expect(find.text('The phone could not check it.'), findsOneWidget);
+    expect(find.textContaining('Provisional'), findsNWidgets(3));
+    expect(find.text('Uncredited'), findsNWidgets(3));
+    expect(find.text('Matching'), findsOneWidget);
+    expect(find.text('Pageless'), findsOneWidget);
+    expect(find.text('Unchecked'), findsOneWidget);
     expect(find.text('Claude'), findsOneWidget);
 
     // The PC grades one: its note goes at the next rebuild.
@@ -58,7 +55,7 @@ void main() {
       SingleChildScrollView(child: PhoneFeedback(api: api)),
     );
     await settle(tester);
-    expect(find.textContaining('looks like the pages'), findsNothing);
+    expect(find.text('Matching'), findsNothing);
   });
 
   testWidgets('the small model claims no match; an open question shows', (
@@ -76,9 +73,9 @@ void main() {
       SingleChildScrollView(child: PhoneFeedback(api: api)),
     );
     await settle(tester);
-    expect(find.textContaining('saw nothing against it'), findsOneWidget);
-    expect(find.textContaining('looks like the pages'), findsNothing);
-    expect(find.text('Asking the phone…'), findsOneWidget);
+    expect(find.text('Plausible'), findsOneWidget);
+    expect(find.text('Matching'), findsNothing);
+    expect(find.text('Asking…'), findsOneWidget);
   });
 
   testWidgets('a summary the PC cannot take is shown to the phone', (
@@ -112,7 +109,7 @@ void main() {
     await tester.enterText(find.byType(TextField), 'x' * 160);
     await tester.tap(spoken('Submit summary'));
     await settle(tester);
-    expect(find.textContaining('another book'), findsOneWidget);
+    expect(find.text('Mismatch'), findsOneWidget);
     expect(await api.gradingSince(session.id), isNotNull);
     expect(share.files, isEmpty);
   });

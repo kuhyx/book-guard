@@ -19,7 +19,7 @@ void main() {
       'no page number found$_suffix': RejectGlyph.noNumber,
       'no page after 40 found on the photo$_suffix': RejectGlyph.noNumber,
       'page 12 not found on the photo$_suffix': RejectGlyph.noNumber,
-      phoneFoundNone: RejectGlyph.noNumber,
+      phoneFoundNoneReason: RejectGlyph.noNumber,
       noNumberReason: RejectGlyph.noNumber,
       // Not a page.
       'no page on the photo': RejectGlyph.notPage,

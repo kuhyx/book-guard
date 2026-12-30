@@ -1,6 +1,7 @@
 import 'package:book_guard_app/src/pace/day_views.dart';
 import 'package:book_guard_app/src/screens/icon_num.dart';
 import 'package:book_guard_app/src/screens/pace_cells.dart';
+import 'package:book_guard_app/src/ui/spoken.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,8 +21,11 @@ class DayDetails extends StatelessWidget {
     final p = v.pace;
     final colors = context.statusColors;
     final when = switch (v.kind) {
-      DayKind.past => (Icons.history, 'as it stood that morning'),
-      DayKind.today => (Icons.today, 'today, live'),
+      DayKind.past => (
+        Icons.history,
+        spokenText(spoken: 'as it stood that morning'),
+      ),
+      DayKind.today => (Icons.today, spokenText(spoken: 'today, live')),
       DayKind.future => (Icons.double_arrow, 'projected'),
     };
     final head = Wrap(

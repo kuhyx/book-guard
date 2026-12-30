@@ -17,18 +17,18 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(tester.takeException(), isNull);
-    await tester.tap(find.text('New book'));
+    await tester.tap(find.text('Book'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField).at(0), 'Mine');
     await tester.enterText(find.byType(TextField).at(2), '200');
-    await tester.tap(find.text('Add book'));
+    await tester.tap(find.text('Add'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(seconds: 1));
     }
     expect(tester.takeException(), isNull);
     await tester.tap(find.text('Reset'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Sample data'));
+    await tester.tap(find.text('Sample'));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(seconds: 1));
     }

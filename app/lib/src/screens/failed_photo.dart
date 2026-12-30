@@ -38,6 +38,6 @@ List<FailedPhoto> failedPhotos(GuardState? state, List<JournalEntry> journal) {
       if (byName[e.name] case final pc? when !pc.accepted)
         FailedPhoto(entry: e, reason: pc.reason, pc: pc)
       else if (!known.contains(e.name) && e.page == null)
-        FailedPhoto(entry: e, reason: phoneFoundNone),
+        FailedPhoto(entry: e, reason: phoneFoundNoneReason),
   ];
 }

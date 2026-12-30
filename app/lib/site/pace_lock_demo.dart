@@ -7,6 +7,8 @@ import 'dart:async';
 
 import 'package:book_guard_app/site/lock_demo_shell.dart';
 import 'package:book_guard_app/site/site_state.dart';
+import 'package:book_guard_app/src/screens/icon_num.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pages behind the pace line in the demo.
@@ -46,21 +48,18 @@ class _PaceLockState extends State<_PaceLock> {
         spacing: 16,
         children: [
           Text(
-            open ? 'The PC would open' : '$_behind pages behind',
+            open ? 'Open' : '$_behind behind',
             style: text.headlineSmall,
             textAlign: TextAlign.center,
           ),
-          const Text(
-            'The real tool locks the PC while you are behind your monthly '
-            'pace and have read under $dailyPassPages pages today. This is '
-            'a demo with invented numbers: nothing is locked.',
-            textAlign: TextAlign.center,
-          ),
+          // Nothing here is locked: invented numbers.
+          const AppPill('Demo', icon: Icons.science),
           LinearProgressIndicator(value: _read / dailyPassPages),
-          Text('$_read of $dailyPassPages pages passed today'),
-          FilledButton(
+          IconNum(Icons.today, '$_read / $dailyPassPages'),
+          FilledButton.icon(
             onPressed: open ? null : _readMore,
-            child: const Text('Pretend $_session pages passed'),
+            icon: const Icon(Icons.menu_book),
+            label: const Text('Pretend +$_session'),
           ),
         ],
       ),

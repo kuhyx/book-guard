@@ -6,34 +6,38 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:phone_claude/phone_claude.dart';
 
-const _verdicts = {
-  'ok': 'It looks like the pages you read.',
-  'other_text': 'It looks like another book, or another part of it.',
-  'contradicts': 'Something in it seems to contradict the pages.',
+/// An icon and the one word beside it.
+typedef _Line = (IconData, String);
+
+const Map<String, _Line> _verdicts = {
+  'ok': (Icons.menu_book, 'Matching'),
+  'other_text': (Icons.swap_horiz, 'Mismatch'),
+  'contradicts': (Icons.report_problem, 'Contradiction'),
 };
 
 // The small model knows less than Claude: its words claim no match.
-const _smallVerdicts = {
-  'ok': 'The small model saw nothing against it.',
-  'other_text': 'The small model is not sure it is about these pages.',
-  'contradicts': 'The small model thinks something may contradict the pages.',
+const Map<String, _Line> _smallVerdicts = {
+  'ok': (Icons.thumbs_up_down, 'Plausible'),
+  'other_text': (Icons.swap_horiz, 'Unsure'),
+  'contradicts': (Icons.report_problem, 'Doubtful'),
 };
 
-const _nothingToDo = 'Nothing to do: the PC grades it when it is back.';
-
-const _errors = {
-  'too_short': 'It is very short: the PC fails that without reading it.',
-  'no_pages': 'The phone has no copy of these pages, so it cannot check.',
-  'not_set_up': 'Open the Claude app on this phone and finish its setup.',
-  'not_logged_in': 'Open the Claude app on this phone and log in.',
-  'limit': 'Claude is at its usage limit, and the small model could not help.',
-  'offline': 'The phone is offline, and the small model could not help.',
-  'no_local_model': 'The small model is not here yet: it downloads on Wi-Fi.',
-  'no_vision': 'Only Claude can read the page photos, and it could not.',
-  'timeout': 'The phone took too long.',
-  'busy_update': 'The Claude app is updating.',
-  'not_allowed': 'Update the Claude app on this phone.',
+const Map<String, _Line> _errors = {
+  'too_short': (Icons.short_text, 'Short'),
+  'no_pages': (Icons.hide_image, 'Pageless'),
+  'not_set_up': (Icons.settings, 'Setup'),
+  'not_logged_in': (Icons.login, 'Login'),
+  'limit': (Icons.hourglass_disabled, 'Limit'),
+  'offline': (Icons.wifi_off, 'Offline'),
+  'no_local_model': (Icons.wifi, 'Downloading'),
+  'no_vision': (Icons.image_not_supported, 'Unreadable'),
+  'timeout': (Icons.timer_off, 'Timeout'),
+  'busy_update': (Icons.system_update, 'Updating'),
+  'not_allowed': (Icons.system_update_alt, 'Outdated'),
 };
+
+/// The errors only the Claude app can mend: their tooltip names it.
+const _inClaude = {'not_set_up', 'not_logged_in', 'not_allowed'};
 
 /// What the phone made of the summaries the PC has not graded yet. Never a
 /// grade: no tick, and it says so.
@@ -77,14 +81,30 @@ class _PhoneFeedbackState extends State<PhoneFeedback> {
     if (mounted) setState(() => _notes = notes);
   }
 
-  String _line(PhoneNote note) {
-    if (note.asking) return 'Asking the phone…';
+  _Line _line(PhoneNote note) {
+    if (note.asking) return (Icons.phone_android, 'Asking…');
     final verdicts = note.by == AnsweredBy.phoneModel
         ? _smallVerdicts
         : _verdicts;
     return verdicts[note.verdict] ??
         _errors[note.error] ??
-        'The phone could not check it.';
+        (Icons.help_outline, 'Unchecked');
+  }
+
+  Widget _row(IconData icon, String word) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 20),
+      const SizedBox(width: AppSpacing.sm),
+      Flexible(child: Text(word)),
+    ],
+  );
+
+  Widget _answer(PhoneNote note) {
+    final (icon, word) = _line(note);
+    final row = _row(icon, word);
+    if (!_inClaude.contains(note.error)) return row;
+    return AppTip(word: 'Claude', demo: AppDemo.open, child: row);
   }
 
   @override
@@ -97,18 +117,15 @@ class _PhoneFeedbackState extends State<PhoneFeedback> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Provisional, from the phone: ${note.span}',
+                'Provisional ${note.span}',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
               const SizedBox(height: AppSpacing.sm),
-              Text(_line(note)),
+              _answer(note),
               if (note.by case final by?) AnsweredByLabel(by),
               const SizedBox(height: AppSpacing.sm),
-              Text(
-                note.error == null
-                    ? 'Not credited: only the PC grades it, when it is back.'
-                    : 'Not credited. $_nothingToDo',
-              ),
+              // Only the PC grades it, once it is back.
+              _row(Icons.computer, 'Uncredited'),
             ],
           ),
         ),
