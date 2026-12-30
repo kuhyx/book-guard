@@ -5,6 +5,7 @@ import 'package:book_guard_app/src/page_number.dart';
 import 'package:book_guard_app/src/page_reader.dart';
 import 'package:book_guard_app/src/screens/photo_review.dart';
 import 'package:book_guard_app/src/screens/review_buttons.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The review, open the moment the photo exists: the photo and the keypad
@@ -113,7 +114,7 @@ class _WaitingState extends State<_Waiting> {
     body: SafeArea(
       child: Column(
         children: [
-          if (widget.reading) const LinearProgressIndicator(),
+          if (widget.reading) const AppProgress(),
           Expanded(
             child: Image.memory(
               widget.bytes,

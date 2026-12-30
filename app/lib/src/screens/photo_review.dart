@@ -147,7 +147,7 @@ class _PhotoReviewState extends State<PhotoReview> {
                   key: ValueKey((reason, _misses)),
                 ),
               ),
-            if (_reading) const LinearProgressIndicator(),
+            if (_reading) const AppProgress(),
             Expanded(child: LayoutBuilder(builder: _photo)),
             ReviewButtons(
               hit: hit,

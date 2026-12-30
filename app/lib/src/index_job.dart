@@ -65,6 +65,16 @@ class IndexJob {
     _ => null,
   };
 
+  /// Which of the three steps runs: waiting for the PC, text, passages.
+  int get step => switch (stage) {
+    'extracting' => 1,
+    'embedding' || 'done' => 2,
+    _ => 0,
+  };
+
+  /// 0..1 through all three steps, so the bar never goes back.
+  double get progress => (step + (fraction ?? 0)) / 3;
+
   /// One line for the Book tab.
   String describe(DateTime now) {
     if (isStale(now)) {

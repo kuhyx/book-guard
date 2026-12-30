@@ -132,7 +132,13 @@ class IndexJobCard extends StatelessWidget {
           ),
           if (!job.finished && !failed) ...[
             const SizedBox(height: AppSpacing.sm),
-            LinearProgressIndicator(value: job.fraction),
+            // The glyph above is the step's name: this card paints no words.
+            AppProgress(
+              steps: const ['', '', ''],
+              at: job.step,
+              value: job.progress,
+              semanticsLabel: job.stage,
+            ),
           ],
         ],
       ),

@@ -138,7 +138,9 @@ void main() {
       final bar = tester.widget<LinearProgressIndicator>(
         find.byType(LinearProgressIndicator),
       );
-      expect(bar.value, 0.25);
+      // Two steps of three done, and a quarter of the last one.
+      expect(bar.value, 0.75);
+      expect(find.text('3/3 '), findsOneWidget);
       expect(iconLabeled('Retry'), findsNothing);
     });
 
