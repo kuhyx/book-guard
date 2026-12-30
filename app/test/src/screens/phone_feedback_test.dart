@@ -49,7 +49,7 @@ void main() {
     expect(find.textContaining('looks like the pages'), findsOneWidget);
     expect(find.textContaining('no copy of these pages'), findsOneWidget);
     expect(find.text('The phone could not check it.'), findsOneWidget);
-    expect(find.text('Answered by Claude on the phone'), findsOneWidget);
+    expect(find.text('Claude'), findsOneWidget);
 
     // The PC grades one: its note goes at the next rebuild.
     await api.doneGrading('a');
