@@ -77,11 +77,16 @@ void main() {
       _entry('stop_b.jpg', 'stop'),
     ];
     await pump(tester, journal);
-    // One tap does nothing: hiding every card needs a hold.
+    // One tap only asks: hiding every card waits for a second one.
     await tester.tap(find.byIcon(Icons.clear_all));
     await settle(tester, 10);
     expect(await api.dismissedPhotos(), isEmpty);
-    await hold(tester, find.byIcon(Icons.clear_all));
+    await tester.tap(find.text('✕'));
+    await settle(tester, 10);
+    expect(await api.dismissedPhotos(), isEmpty);
+    await tester.tap(find.byIcon(Icons.clear_all));
+    await settle(tester, 10);
+    await confirmAfterWait(tester, '✓');
     await settle(tester, 10);
     expect(spoken('failed photos'), findsNothing);
     expect(await api.dismissedPhotos(), {'stop_a.jpg', 'stop_b.jpg'});

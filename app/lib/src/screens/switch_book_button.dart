@@ -10,8 +10,8 @@ import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The read-now button for [book]: queues a `switch_book` request (after a
-/// hold-to-confirm when a session is open) and hides itself once queued or
-/// when the book is already the current one.
+/// confirmation with a wait when a session is open) and hides itself once
+/// queued or when the book is already the current one.
 class SwitchBookButton extends StatefulWidget {
   /// Creates the button for [book].
   const new({
@@ -64,31 +64,16 @@ class _SwitchBookButtonState extends State<SwitchBookButton> {
   Future<void> _readNow() async {
     if (await _sessionOpen()) {
       if (!mounted) return;
-      final go = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Icon(
-            Icons.warning_amber,
-            size: 48,
-            color: context.statusColors.warning,
-            semanticLabel: 'A session is open: take its stop photo first',
-          ),
-          actions: [
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              icon: const Icon(Icons.close, semanticLabel: 'Cancel'),
-            ),
-            // The switch happens only once it is held to the end.
-            AppButton.hold(
-              icon: Icons.auto_stories,
-              label: 'Switch',
-              showsLabel: false,
-              onHeld: () => Navigator.of(context).pop(true),
-            ),
-          ],
-        ),
+      final go = await confirmDestructive(
+        context,
+        // Signs, not words: the app paints none. Stop photo first.
+        title: '⚠',
+        message: '⏹ 📷',
+        confirmLabel: '✓',
+        cancelLabel: '✕',
+        wait: const Duration(milliseconds: 1100),
       );
-      if (go != true) return;
+      if (!go) return;
     }
     final book = widget.book;
     final response = await widget.api.sendQueued('switch_book', {

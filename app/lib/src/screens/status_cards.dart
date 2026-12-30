@@ -173,7 +173,6 @@ class PaceCard extends StatelessWidget {
       const SizedBox(height: AppSpacing.sm),
       LinearProgressIndicator(
         value: asks == 0 ? 1.0 : (read / asks).clamp(0.0, 1.0),
-        color: met ? colors.success : null,
       ),
       const SizedBox(height: AppSpacing.sm),
       Wrap(

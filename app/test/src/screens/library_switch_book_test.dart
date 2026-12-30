@@ -8,12 +8,12 @@ import 'package:book_guard_app/src/iso_offset.dart';
 import 'package:book_guard_app/src/library_store.dart';
 import 'package:book_guard_app/src/screens/library_book_screen.dart';
 import 'package:book_guard_app/src/ui/cues.dart';
-import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/finders_book.dart';
+import '../../support/finders_read.dart' show confirmAfterWait;
 import '../../support/library_api.dart';
 import '../../support/library_json.dart';
 import '../../support/states.dart';
@@ -47,9 +47,8 @@ void main() {
     await settle(tester);
   }
 
-  final held = find.byType(AppButton);
   final readNow = iconLabeled('Read this now');
-  final warning = iconLabeled('A session is open: take its stop photo first');
+  final warning = find.text('⏹ 📷');
 
   testWidgets('the current book has no button', (tester) async {
     await pump(tester, books.first);
@@ -81,18 +80,18 @@ void main() {
     await tester.tap(readNow);
     await settle(tester);
     expect(warning, findsOneWidget);
-    await tester.tap(iconLabeled('Cancel'));
+    await tester.tap(find.text('✕'));
     await settle(tester);
     expect(api.sent, isEmpty);
     expect(switched, isNull);
     expect(readNow, findsOneWidget);
     await tester.tap(readNow);
     await settle(tester);
-    // A plain tap on it does nothing: it must be held until it fills.
-    await tester.tap(held);
+    // Off until the wait is over: a tap before that does nothing.
+    await tester.tap(find.widgetWithText(FilledButton, '✓'));
     await settle(tester);
     expect(api.sent, isEmpty);
-    await holdFor(tester, held);
+    await confirmAfterWait(tester, '✓');
     await settle(tester);
     expect(api.sent.single.type, 'switch_book');
     expect(switched, books[1].isbn);
@@ -116,22 +115,20 @@ void main() {
     await tester.tap(readNow);
     await settle(tester);
     expect(warning, findsOneWidget);
-    await tester.tap(iconLabeled('Cancel'));
+    await tester.tap(find.text('✕'));
     await settle(tester);
     expect(api.sent, isEmpty);
   });
 
-  testWidgets('letting go of the button early switches nothing', (
-    tester,
-  ) async {
+  testWidgets('closing the question early switches nothing', (tester) async {
     await pump(tester, books[1], state: readingState(openStart: 12));
     await tester.tap(readNow);
-    await settle(tester);
-    await holdFor(tester, held, const Duration(milliseconds: 300));
-    await settle(tester);
+    await settle(tester, 30);
+    await tester.tapAt(Offset.zero);
+    await settle(tester, 30);
     expect(api.sent, isEmpty);
     expect(switched, isNull);
-    expect(warning, findsOneWidget);
+    expect(warning, findsNothing);
   });
 
   testWidgets('a refusal is shown and the book stays switchable', (

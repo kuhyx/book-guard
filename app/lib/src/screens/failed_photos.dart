@@ -166,6 +166,18 @@ class _FailedPhotosState extends State<FailedPhotos> {
     }
   }
 
+  Future<void> _clear(List<FailedPhoto> failed) async {
+    final go = await confirmDestructive(
+      context,
+      title: '⚠',
+      message: '✕ ${failed.length}',
+      confirmLabel: '✓',
+      cancelLabel: '✕',
+      wait: const Duration(milliseconds: 1100),
+    );
+    if (go && mounted) await _dismiss(failed);
+  }
+
   @override
   Widget build(BuildContext context) {
     final hidden = _dismissed;
@@ -184,13 +196,12 @@ class _FailedPhotosState extends State<FailedPhotos> {
             const SizedBox(width: AppSpacing.sm),
             Text('${failed.length}'),
             const Spacer(),
-            // Hides every card at once: held, not tapped.
+            // Hides every card at once: asked first, with a wait.
             if (failed.length > 1)
-              AppButton.hold(
-                icon: Icons.clear_all,
-                label: 'Clear',
-                showsLabel: false,
-                onHeld: () => unawaited(_dismiss(failed)),
+              IconButton(
+                icon: const Icon(Icons.clear_all),
+                tooltip: 'Clear',
+                onPressed: () => unawaited(_clear(failed)),
               ),
           ],
         ),
