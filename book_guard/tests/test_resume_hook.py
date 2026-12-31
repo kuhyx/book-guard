@@ -38,7 +38,7 @@ class _Pc:
         # `id -u NAME`: the uid of the passwd line, or a failure like id's.
         self._stub(
             "id",
-            f'''uid=$(awk -F: -v n="$2" '$1 == n {{ print $3 }}' "{self.passwd}")\n'''
+            f"""uid=$(awk -F: -v n="$2" '$1 == n {{ print $3 }}' "{self.passwd}")\n"""
             '[[ -n "$uid" ]] || exit 1\necho "$uid"',
         )
         self._stub("runuser", f'echo "runuser $*" >>"{self.calls}"')
