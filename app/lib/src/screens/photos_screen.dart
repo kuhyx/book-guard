@@ -6,6 +6,7 @@ import 'package:book_guard_app/src/journal.dart';
 import 'package:book_guard_app/src/page_reader.dart';
 import 'package:book_guard_app/src/screens/failed_photos.dart';
 import 'package:book_guard_app/src/screens/photo_history.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -131,15 +132,14 @@ class PhotosScreen extends StatelessWidget {
   final Future<void> Function() onChanged;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    // A glyph without the stock "Back" tooltip: nothing here is a word.
-    appBar: AppBar(
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, semanticLabel: 'back'),
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
-    ),
-    body: SafeArea(
+  Widget build(BuildContext context) => AppPage(
+    name: 'Photos',
+    // The gallery never scrolls, so where AppPage draws a back button (not
+    // on Android) the page ends above it.
+    body: Padding(
+      padding: defaultTargetPlatform == TargetPlatform.android
+          ? EdgeInsets.zero
+          : AppPage.room,
       child: ValueListenableBuilder<PhotoFeed>(
         valueListenable: feed,
         builder: (context, now, _) => PhotoHistory(

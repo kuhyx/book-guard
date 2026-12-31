@@ -1,6 +1,7 @@
 import 'package:book_guard_app/src/login_store.dart';
 import 'package:book_guard_app/src/screens/home_screen.dart';
 import 'package:book_guard_app/src/screens/settings_screen.dart';
+import 'package:book_guard_app/src/screens/status_tab.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,10 +28,10 @@ void main() {
     expect(find.byType(KuhyCredit), findsOneWidget);
   });
 
-  // The desktop build has no settings page, so its home bar carries the
+  // The desktop build has no settings page, so its Status tab ends with the
   // credit; the phone keeps it on the settings page only.
   for (final withSettings in [false, true]) {
-    testWidgets('home bar credit when settings page: $withSettings', (
+    testWidgets('status tab credit when settings page: $withSettings', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -48,7 +49,7 @@ void main() {
       addTearDown(() => tester.pumpWidget(const SizedBox()));
       expect(
         find.descendant(
-          of: find.byType(AppBar),
+          of: find.byType(StatusTab),
           matching: find.byType(KuhyCredit),
         ),
         withSettings ? findsNothing : findsOneWidget,

@@ -66,7 +66,7 @@ void main() {
       findsOneWidget,
     );
     // And back to the session: its one step, the oldest session's summary.
-    await tester.tap(spoken('back'));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(spoken('Submit summary'), findsOneWidget);
   });

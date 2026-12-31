@@ -42,12 +42,12 @@ class _ReadingSettingsScreenState extends State<ReadingSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     final size = _size;
-    return Scaffold(
-      appBar: AppBar(),
+    return AppPage(
+      name: 'Reading',
       body: size == null
           ? const SizedBox.shrink()
           : ListView(
-              padding: const EdgeInsets.all(AppSpacing.md),
+              padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
               children: [
                 Row(
                   children: [

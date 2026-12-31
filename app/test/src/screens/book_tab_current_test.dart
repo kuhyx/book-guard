@@ -123,7 +123,7 @@ void main() {
     await pump(tester);
     await tapLabeled(tester, 'Edit book');
     await tester.pumpAndSettle();
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(changed, 0);
   });

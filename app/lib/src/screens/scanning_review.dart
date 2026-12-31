@@ -103,14 +103,8 @@ class _WaitingState extends State<_Waiting> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      automaticallyImplyLeading: false,
-      leading: IconButton(
-        icon: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
-        onPressed: () => Navigator.of(context).maybePop(),
-      ),
-    ),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Reading the page number',
     body: SafeArea(
       child: Column(
         children: [
@@ -122,13 +116,16 @@ class _WaitingState extends State<_Waiting> {
               fit: BoxFit.contain,
             ),
           ),
-          ReviewButtons(
-            hit: null,
-            reading: false,
-            onType: () => unawaited(_type(context)),
-            onSend: () {},
-          ),
         ],
+      ),
+    ),
+    bottomNavigationBar: SafeArea(
+      top: false,
+      child: ReviewButtons(
+        hit: null,
+        reading: false,
+        onType: () => unawaited(_type(context)),
+        onSend: () {},
       ),
     ),
   );

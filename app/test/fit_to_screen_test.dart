@@ -86,7 +86,7 @@ void main() {
     await tester.tapAt(const Offset(200, 120));
     await settle(tester, 20);
     // Back: the Read tab as it was.
-    await tester.tap(spoken('back'));
+    await tester.binding.handlePopRoute();
     await settle(tester, 60);
     expect(find.byType(PhotosScreen), findsNothing);
     expect(find.byType(SummaryPanel), findsOneWidget);

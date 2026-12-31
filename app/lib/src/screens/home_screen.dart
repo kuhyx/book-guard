@@ -16,7 +16,7 @@ import 'package:book_guard_app/src/screens/phone_view.dart';
 import 'package:book_guard_app/src/screens/read_tab.dart';
 import 'package:book_guard_app/src/screens/status_tab.dart';
 import 'package:book_guard_app/src/summary_store.dart';
-import 'package:kuhy_credit/kuhy_credit.dart';
+import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Four icon tabs over one live snapshot: status, read, book, library.
@@ -231,6 +231,9 @@ class _HomeScreenState extends State<HomeScreen>
         api: widget.api,
         waiting: _waiting,
         grading: _grading,
+        // The desktop build has no settings page, where the phone shows the
+        // credit, so the main tab ends with it instead.
+        credit: widget.settingsPage == null,
       ),
       ReadTab(
         api: widget.api,
@@ -252,15 +255,21 @@ class _HomeScreenState extends State<HomeScreen>
       ),
       LibraryTab(api: widget.api, state: state),
     ];
-    return Scaffold(
-      appBar: AppBar(
-        // The desktop build has no settings page, where the phone shows the
-        // credit, so its bar carries it instead.
-        leading: widget.settingsPage == null
-            ? const Center(
-                child: KuhyCredit(size: 32, below: true, alignStart: true),
-              )
-            : null,
+    return AppPage(
+      name: 'Book guard',
+      body: Center(
+        child: ConstrainedBox(
+          // One readable column on a wide desktop, full width on a phone.
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: tabs[_tab.value.index],
+        ),
+      ),
+      // The page buttons stand beside the tabs, not over the page: most of
+      // the tabs never scroll, so a floating group would hide them for good.
+      bottomNavigationBar: HomeNavBar(
+        selected: _tab.value.index,
+        onSelected: (i) => _openTab(HomeTab.values[i]),
+        readStep: readStepFor(local, state, _grading),
         actions: [
           ?widget.backupCue,
           DiagnosticsButton(
@@ -278,20 +287,6 @@ class _HomeScreenState extends State<HomeScreen>
               onPressed: _openSettings,
             ),
         ],
-      ),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            // One readable column on a wide desktop, full width on a phone.
-            constraints: const BoxConstraints(maxWidth: 640),
-            child: tabs[_tab.value.index],
-          ),
-        ),
-      ),
-      bottomNavigationBar: HomeNavBar(
-        selected: _tab.value.index,
-        onSelected: (i) => _openTab(HomeTab.values[i]),
-        readStep: readStepFor(local, state, _grading),
       ),
     );
   }

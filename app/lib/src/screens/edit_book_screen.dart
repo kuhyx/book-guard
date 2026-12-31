@@ -141,10 +141,10 @@ class _EditBookScreenState extends State<EditBookScreen> {
   );
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Edit book',
     body: ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
       children: [
         if (_busy) const LinearProgressIndicator(),
         _field(_title, Icons.title, spoken: 'Title'),

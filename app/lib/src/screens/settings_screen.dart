@@ -92,11 +92,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _red(TextEditingController c) => _tried && c.text.trim().isEmpty;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(actions: [?widget.backupCue]),
+  Widget build(BuildContext context) => AppPage(
+    name: 'Connection',
     body: ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
       children: [
+        if (widget.backupCue case final cue?)
+          Align(alignment: Alignment.centerRight, child: cue),
         IconField(
           icon: Icons.link,
           semanticLabel: 'dufs URL',

@@ -151,16 +151,14 @@ void main() {
     expect(tester.getRect(image(last)).bottom, lessThan(page(tester).bottom));
   });
 
-  testWidgets('a tap opens it full screen, its button goes back', (
-    tester,
-  ) async {
+  testWidgets('a tap opens it full screen, back closes it', (tester) async {
     final picture = _before(1);
     final reader = await open(tester, [picture]);
     final here = reader.shown(tester);
     await tester.tapAt(tester.getCenter(view(picture)));
     await tester.pumpAndSettle();
     expect(find.byType(AppPhotoViewer), findsOneWidget);
-    await tester.tap(find.byIcon(Icons.close));
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byType(AppPhotoViewer), findsNothing);
     expect(reader.closed, isFalse, reason: 'the session goes on');

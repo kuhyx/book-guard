@@ -66,7 +66,7 @@ void main() {
     await tapVisible(tester, spoken('Start reading'));
     await settle(tester, 10);
     expect(chosenPage(252), findsOneWidget);
-    await tester.tap(spoken('Back'));
+    await tester.binding.handlePopRoute();
     await settle(tester, 10);
     await tester.pump(const Duration(seconds: 1)); // the route animates out
     expect(api.photos, isEmpty);

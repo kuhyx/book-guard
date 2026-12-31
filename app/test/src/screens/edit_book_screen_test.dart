@@ -196,7 +196,7 @@ void main() {
       await open(tester);
       await tapLabeled(tester, button);
       await tester.pump();
-      await tester.pageBack();
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
     }
     answer.complete(const GuardResponse(ok: true, code: 'saved'));

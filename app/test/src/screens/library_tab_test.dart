@@ -163,7 +163,7 @@ void main() {
     await tester.tap(_tile('Done Book'));
     await tester.pumpAndSettle();
     await api.saveNote(note('later', books[1].isbn));
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await settle(tester);
     final book = await _facts(tester, 'Done Book');
     expect(glyphNumber(book, '0'), findsOneWidget);
@@ -187,7 +187,7 @@ void main() {
     tester
         .widget<LibraryBookScreen>(find.byType(LibraryBookScreen))
         .onSwitched!('2');
-    await tester.pageBack();
+    await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     // Next Book reads as current; Atomic Habits no longer does.
     expect(find.byIcon(Icons.auto_stories), findsOneWidget);

@@ -86,15 +86,19 @@ class _LibraryBookScreenState extends State<LibraryBookScreen> {
   Widget build(BuildContext context) {
     final book = widget.book;
     final notes = mergeNotes(_pc, _device);
-    return Scaffold(
-      appBar: AppBar(title: Text(book.title)),
+    return AppPage(
+      name: book.title,
       floatingActionButton: FloatingActionButton(
         onPressed: _edit,
         child: const Icon(Icons.note_add_outlined, semanticLabel: 'Add a note'),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.md),
+        // Room for the note button and, on the desktop, back under it.
+        padding: const EdgeInsets.all(AppSpacing.md)
+            .add(AppPage.room)
+            .add(AppPage.room),
         children: [
+          Text(book.title, style: Theme.of(context).textTheme.titleLarge),
           if (book.author.isNotEmpty) Text(book.author),
           Wrap(
             spacing: AppSpacing.md,

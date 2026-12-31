@@ -27,6 +27,7 @@ class HomeNavBar extends StatelessWidget {
     required this.onSelected,
     super.key,
     this.readStep,
+    this.actions = const [],
   });
 
   /// The tab shown.
@@ -38,18 +39,35 @@ class HomeNavBar extends StatelessWidget {
   /// The step the Read tab owes; null shows no badge.
   final StepKind? readStep;
 
+  /// Buttons for the whole page, at the end of the bar.
+  final List<Widget> actions;
+
   @override
-  Widget build(BuildContext context) => NavigationBar(
-    selectedIndex: selected,
-    onDestinationSelected: onSelected,
-    labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
-    destinations: [
-      _tab(Icons.insights, 'status'),
-      _tab(Icons.menu_book, 'read', step: readStep),
-      _tab(Icons.library_books, 'book'),
-      _tab(Icons.local_library, 'library'),
-    ],
-  );
+  Widget build(BuildContext context) {
+    // No fill of its own: the page under it has the NavigationBar's colour.
+    return Row(
+      children: [
+        Expanded(
+          child: NavigationBar(
+            selectedIndex: selected,
+            onDestinationSelected: onSelected,
+            labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
+            destinations: [
+              _tab(Icons.insights, 'status'),
+              _tab(Icons.menu_book, 'read', step: readStep),
+              _tab(Icons.library_books, 'book'),
+              _tab(Icons.local_library, 'library'),
+            ],
+          ),
+        ),
+        SafeArea(
+          top: false,
+          left: false,
+          child: Row(mainAxisSize: MainAxisSize.min, children: actions),
+        ),
+      ],
+    );
+  }
 }
 
 /// One icon-only destination: no label and no tooltip, so nothing is

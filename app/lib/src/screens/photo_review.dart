@@ -125,15 +125,8 @@ class _PhotoReviewState extends State<PhotoReview> {
     // Why the reader needs a box (or that the drawn one held no number): a
     // glyph that buzzes once, never a sentence.
     final reason = _misses > 0 ? noNumberReason : _choice.reason;
-    return Scaffold(
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        // A plain button: the stock BackButton carries a tooltip.
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, semanticLabel: 'Back'),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-      ),
+    return AppPage(
+      name: 'Check the page number',
       body: SafeArea(
         child: Column(
           children: [
@@ -149,13 +142,16 @@ class _PhotoReviewState extends State<PhotoReview> {
               ),
             if (_reading) const AppProgress(),
             Expanded(child: LayoutBuilder(builder: _photo)),
-            ReviewButtons(
-              hit: hit,
-              reading: _reading,
-              onType: () => unawaited(_type()),
-              onSend: _send,
-            ),
           ],
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        child: ReviewButtons(
+          hit: hit,
+          reading: _reading,
+          onType: () => unawaited(_type()),
+          onSend: _send,
         ),
       ),
     );

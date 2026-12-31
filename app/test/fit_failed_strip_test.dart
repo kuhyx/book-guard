@@ -66,11 +66,8 @@ void main() {
     await tester.tap(retry);
     await settle(tester, 20);
     expect(api.flushes, greaterThan(before));
-    // Gone: the screen as it was.
-    if (dialog.evaluate().isNotEmpty) {
-      await tester.tap(find.byTooltip('Close'));
-      await settle(tester, 20);
-    }
+    // Sending again closed it by itself. Gone: the screen as it was.
+    await settle(tester, 60);
     expect(dialog, findsNothing);
     expectNoVerticalScroll(tester);
     expect(cards, findsWidgets);

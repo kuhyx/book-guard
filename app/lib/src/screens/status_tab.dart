@@ -5,6 +5,7 @@ import 'package:book_guard_app/src/screens/icon_num.dart';
 import 'package:book_guard_app/src/screens/status_cards.dart';
 import 'package:book_guard_app/src/screens/status_tiles.dart';
 import 'package:design_system/design_system.dart';
+import 'package:kuhy_credit/kuhy_credit.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:book_guard_app/src/screens/session_status_icon.dart'
@@ -22,6 +23,7 @@ class StatusTab extends StatelessWidget {
     this.api,
     this.waiting = 0,
     this.grading = const {},
+    this.credit = false,
   });
 
   /// The latest snapshot, or null before one arrived.
@@ -39,6 +41,9 @@ class StatusTab extends StatelessWidget {
   /// Sessions whose summary is out with the grader: shown as grading,
   /// never asked for again.
   final Set<String> grading;
+
+  /// Whether the maker's credit ends the tab.
+  final bool credit;
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +68,8 @@ class StatusTab extends StatelessWidget {
               child: StatusTiles(state: s, api: api, grading: grading),
             ),
           ],
+          if (credit)
+            const Align(alignment: Alignment.centerLeft, child: KuhyCredit()),
         ],
       ),
     );

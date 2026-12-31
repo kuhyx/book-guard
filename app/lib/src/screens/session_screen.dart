@@ -31,8 +31,8 @@ class SessionScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(pageSpan(session))),
+  Widget build(BuildContext context) => AppPage(
+    name: pageSpan(session),
     body: FutureBuilder<Map<String, dynamic>?>(
       future: _load(),
       builder: (context, snapshot) {
@@ -41,15 +41,33 @@ class SessionScreen extends StatelessWidget {
         }
         final doc = snapshot.data;
         if (doc == null) {
-          return const EmptyGlyph(
-            Icons.hourglass_empty,
-            semanticLabel: "The PC has not written this session's details yet",
+          return ListView(
+            padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
+            children: [
+              _SpanTitle(session),
+              const EmptyGlyph(
+                Icons.hourglass_empty,
+                semanticLabel:
+                    "The PC has not written this session's details yet",
+              ),
+            ],
           );
         }
         return _Detail(api: api, session: session, doc: doc);
       },
     ),
   );
+}
+
+/// The pages read, at the head of the page.
+class _SpanTitle extends StatelessWidget {
+  const new(this.session);
+
+  final SessionInfo session;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(pageSpan(session), style: Theme.of(context).textTheme.titleLarge);
 }
 
 class _Detail extends StatelessWidget {
@@ -68,8 +86,9 @@ class _Detail extends StatelessWidget {
     final summary = '${doc['summary'] ?? ''}';
     final feedback = '${doc['feedback'] ?? ''}';
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md).add(AppPage.room),
       children: [
+        _SpanTitle(session),
         Text('${doc['book'] ?? ''}'),
         Wrap(
           spacing: AppSpacing.md,
