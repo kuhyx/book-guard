@@ -128,25 +128,22 @@ class _Keypad extends StatelessWidget {
   final VoidCallback onBack;
 
   // Keys share the dialog's width, never overflow a narrow screen.
-  Widget _key(
-    String id,
-    Widget child,
-    VoidCallback onTap, [
-    AppKeyKind kind = AppKeyKind.digit,
-  ]) => Expanded(
-    child: SizedBox(
-      // A 48 px key and the room AppKey keeps around it.
-      height: AppSpacing.xxl + AppSpacing.xs,
-      child: AppKey(
-        key: ValueKey('keypad-$id'),
-        kind: kind,
-        onPressed: onTap,
-        child: child,
-      ),
-    ),
-  );
+  Widget _key(String id, String label, Widget sign, VoidCallback onTap) =>
+      Expanded(
+        child: SizedBox(
+          // A 48 px key and the room it keeps around itself.
+          height: AppSpacing.xxl + AppSpacing.xs,
+          child: AppButton.floating(
+            key: ValueKey('keypad-$id'),
+            label: label,
+            quiet: true,
+            onPressed: onTap,
+            sign: sign,
+          ),
+        ),
+      );
 
-  Widget _digit(String d) => _key(d, Text(d), () => onDigit(d));
+  Widget _digit(String d) => _key(d, d, Text(d), () => onDigit(d));
 
   @override
   Widget build(BuildContext context) => Column(
@@ -160,15 +157,7 @@ class _Keypad extends StatelessWidget {
         Row(children: [for (final d in row) _digit(d)]),
       Row(
         children: [
-          _key(
-            'back',
-            const Icon(
-              Icons.backspace_outlined,
-              semanticLabel: 'Delete the last digit',
-            ),
-            onBack,
-            AppKeyKind.function,
-          ),
+          _key('back', 'Delete', const Icon(Icons.backspace_outlined), onBack),
           _digit('0'),
           // Keeps 0 under 8, as on a phone's keypad.
           const Spacer(),
