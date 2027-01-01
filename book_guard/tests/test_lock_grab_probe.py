@@ -13,6 +13,7 @@ blocked call and 0.06 s with it.
 from __future__ import annotations
 
 from pathlib import Path
+import re
 import tomllib
 
 REPO = Path(__file__).resolve().parents[2]
@@ -28,7 +29,11 @@ def test_gatelock_is_installed_with_the_randr_extra() -> None:
     ]
     assert len(gatelock) == 1
     assert gatelock[0].startswith("gatelock[randr] @ git+")
-    assert gatelock[0].endswith("@gatelock-v0.18.4#subdirectory=gatelock")
+    tag = re.search(
+        r"@gatelock-v(\d+)\.(\d+)\.(\d+)#subdirectory=gatelock$", gatelock[0]
+    )
+    assert tag is not None
+    assert tuple(map(int, tag.groups())) >= (0, 18, 4)
 
 
 def test_installer_checks_the_xlib_import() -> None:

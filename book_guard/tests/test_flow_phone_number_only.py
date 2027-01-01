@@ -6,6 +6,7 @@ from __future__ import annotations
 from datetime import timedelta
 import json
 import os
+import re
 from typing import TYPE_CHECKING
 
 import pytest
@@ -126,7 +127,7 @@ def test_ocr_correction_logs_and_files_a_truth_row(
     (row,) = _manifest(bg_paths)
     assert (row["file"], row["page"], row["ocr_page"]) == (filed, 29, 2)
     assert row["context"] == {}
-    assert str(row["why"]).startswith("2026-")
+    assert re.match(r"\d{4}-\d\d-\d\d: ", str(row["why"]))
     assert (bg_paths.page_truth_dir / filed).read_bytes() == b"start_a.jpg"
 
 
