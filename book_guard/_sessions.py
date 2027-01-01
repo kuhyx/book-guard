@@ -69,6 +69,8 @@ class EbookSpan:
     """The ids of the reads joined to this one (``_ebook_credit.joined``)."""
     pauses: float = 0.0
     """Seconds the book was closed between them: not reading time."""
+    last_page: int | None = None
+    """The copy's last page, if known: read to its end, the span stops one past."""
 
 
 @dataclass
@@ -120,6 +122,17 @@ class Session:
         """
         span = int(self.end.page or 0) - int(self.start.page or 0)
         return span if self.ebook is not None else span + 1
+
+    @property
+    def shown_end(self) -> int | None:
+        """The end page to show and to record: never past the book's last.
+
+        Only a read in the app that reached the book's end differs: its end
+        is the first page *not* read, and there is none.
+        """
+        last = self.ebook.last_page if self.ebook is not None else None
+        end = self.end.page
+        return min(end, last) if end is not None and last else end
 
     @property
     def seconds(self) -> float:

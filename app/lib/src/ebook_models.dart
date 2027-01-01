@@ -133,6 +133,7 @@ class AppSession {
     required this.key,
     required this.startPage,
     required this.endPage,
+    required this.pages,
     required this.startedAt,
     required this.endedAt,
   });
@@ -144,8 +145,12 @@ class AppSession {
   /// (see [joinGap]) included.
   final int startPage;
 
-  /// The first page not read (estimated).
+  /// The first page not read (estimated); the book's last page when it was
+  /// read to the end.
   final int endPage;
+
+  /// How many pages were read.
+  final int pages;
 
   /// When the reading started (the reader opened).
   final DateTime startedAt;
@@ -159,7 +164,7 @@ class AppSession {
     startPage: startPage,
     endPage: endPage,
     checkPage: null,
-    pages: endPage - startPage,
+    pages: pages,
     minutes: endedAt.difference(startedAt).inMinutes,
     status: 'credited',
     startedAt: startedAt,

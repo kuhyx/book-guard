@@ -25,6 +25,8 @@ The read screen starts a session, and the phone keeps it at once.
 You leave it with a slide to the left, the back key, or `Escape`.
 Then the app sends the session to the PC as an `ebook_session` request.
 It also sends it when you leave the app or the screen goes dark.
+The app counts the pages above the first line on the screen.
+On the last screen of the book, it counts the last page too.
 The app starts the next session when you come back.
 The session counts plain wall clock time from start to end.
 The app takes up a killed session for up to 6 hours.

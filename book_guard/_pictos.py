@@ -121,7 +121,7 @@ class View:
 
 def _span(s: Session) -> str:
     """``40-65``; ``≈40-65`` when read in the app (an estimate)."""
-    return f"{'≈' if s.estimated else ''}{s.start.page}-{s.end.page}"
+    return f"{'≈' if s.estimated else ''}{s.start.page}-{s.shown_end}"
 
 
 def _gauges(snap: Snapshot) -> tuple[Gauge, ...]:

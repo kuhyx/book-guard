@@ -49,6 +49,7 @@ def _join(first: Session, then: Session) -> Session | None:
         end_offset=b.end_offset,
         later=(*a.later, b.key),
         pauses=a.pauses + gap.total_seconds(),
+        last_page=b.last_page,
     )
     whole = Session(first.start, then.end, check_page=None, ebook=span)
     # Joined only while the whole keeps the pace: pages flipped through stay

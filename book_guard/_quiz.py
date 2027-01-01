@@ -191,7 +191,7 @@ def record_verdict(
             "isbn": book.isbn if book else "",
             "title": book.title if book else "",
             "start_page": str(session.start.page),
-            "end_page": str(session.end.page),
+            "end_page": str(session.shown_end),
             "check_page": str(session.check_page or ""),
             "pages": str(session.pages),
             "minutes": str(session.minutes),

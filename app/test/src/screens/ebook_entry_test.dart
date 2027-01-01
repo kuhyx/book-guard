@@ -147,6 +147,26 @@ void main() {
     expect(changed, 1);
   });
 
+  testWidgets('a book read to its end shows its last page', (tester) async {
+    await pump(tester, ebookState(latestPage: 38));
+    final map = (await api.cachedEbook(ebookIsbn))!.map;
+    await api.savePosition(ebookIsbn, map.offsetAt(38));
+    await api.stopReading(
+      ReadingStart(
+        id: 'r0000001',
+        isbn: ebookIsbn,
+        offset: map.offsetAt(30),
+        startedAt: now,
+        textSha: map.textSha,
+      ),
+      map.end,
+      map,
+      now.add(const Duration(hours: 1)),
+    );
+    await pump(tester, ebookState(latestPage: 37));
+    expect(find.text('≈ 39'), findsOneWidget);
+  });
+
   testWidgets('the reading settings are a tap away', (tester) async {
     await pump(tester, ebookState(latestPage: 20));
     await tester.tap(iconLabeled('Reading settings'));

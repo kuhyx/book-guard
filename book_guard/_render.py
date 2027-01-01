@@ -39,7 +39,7 @@ _EARN: Final = "reaching it earns the +1h bonus"
 
 def _pages(s: Session) -> str:
     """``p. 40-65``; ``≈ p. 40-65`` when read in the app (an estimate)."""
-    return f"{'≈ ' if s.estimated else ''}p. {s.start.page}-{s.end.page}"
+    return f"{'≈ ' if s.estimated else ''}p. {s.start.page}-{s.shown_end}"
 
 
 def session_line(view: SessionView) -> str:

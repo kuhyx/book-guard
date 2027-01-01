@@ -70,7 +70,7 @@ def _session(view: SessionView) -> dict[str, Any]:
     return {
         "id": s.session_id,
         "start_page": s.start.page,
-        "end_page": s.end.page,
+        "end_page": s.shown_end,
         "check_page": s.check_page,
         "pages": s.pages,
         "source": "ebook" if s.estimated else "photos",
@@ -104,7 +104,7 @@ def _latest_page(snap: Snapshot) -> int | None:
     """The newest photographed page of the current book: where the reader is."""
     book = snap.book
     seen = [
-        (v.session.end.taken, v.session.end.page)
+        (v.session.end.taken, v.session.shown_end)
         for v in snap.sessions
         if book and v.book and v.book.isbn == book.isbn
     ]

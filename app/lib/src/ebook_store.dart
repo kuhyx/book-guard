@@ -182,6 +182,13 @@ extension EbookStore on GuardApi {
     return (pages: 0, seconds: 0);
   }
 
+  /// Whether a read already sent went on to the end of the story in [map].
+  Future<bool> readToEnd(EbookMap map) async =>
+      switch (await _json('$_dir${map.isbn}.last.json')) {
+        {'offset': final int end} => end >= map.end,
+        _ => false,
+      };
+
   /// Stops [start] at [endOffset] and [now]: queues the session for the PC,
   /// which credits it. The PC computes the credited pages with its own map;
   /// [map] only names them here.
@@ -196,7 +203,8 @@ extension EbookStore on GuardApi {
     final done = AppSession(
       key: start.id,
       startPage: first,
-      endPage: map.pageAt(endOffset),
+      endPage: map.shownPage(endOffset),
+      pages: map.pageAt(endOffset) - first,
       startedAt: start.startedAt,
       endedAt: now,
     );
@@ -221,7 +229,7 @@ extension EbookStore on GuardApi {
       _bytes({
         'offset': endOffset,
         'ended_at': now.toUtc().toIso8601String(),
-        'pages': done.endPage - first,
+        'pages': done.pages,
         'seconds':
             now.difference(start.startedAt).inSeconds + start.before.seconds,
       }),

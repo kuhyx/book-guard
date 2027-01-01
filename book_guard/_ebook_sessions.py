@@ -71,6 +71,8 @@ class EbookRead:
     ended_at: str
     text_sha: str
     received_at: str
+    last_page: int | None = None
+    """The copy's last page by the map then (none on rows before 2027-01-01)."""
 
     def _record(self, role: str, page: int, at: str) -> PhotoRecord:
         name = f"ebook-{self.session}-{role}"
@@ -90,7 +92,11 @@ class EbookRead:
             end=self._record("end", self.end_page, self.ended_at),
             check_page=None,
             ebook=EbookSpan(
-                self.session, self.isbn, self.start_offset, self.end_offset
+                self.session,
+                self.isbn,
+                self.start_offset,
+                self.end_offset,
+                last_page=self.last_page,
             ),
         )
 
@@ -175,6 +181,7 @@ def _checked(paths: Paths, request: dict[str, Any], now: datetime) -> EbookRead 
         ended_at=ended.isoformat(),
         text_sha=found.text_sha,
         received_at=now.isoformat(),
+        last_page=found.pages.last_page,
     )
 
 
@@ -214,7 +221,7 @@ def record(paths: Paths, request: dict[str, Any]) -> Response:
         data={
             "session_id": checked.to_session().session_id,
             "start_page": checked.start_page,
-            "end_page": checked.end_page,
+            "end_page": checked.to_session().shown_end,
             "pages": pages,
         },
     )

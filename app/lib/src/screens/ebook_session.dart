@@ -24,6 +24,22 @@ enum ReaderExit {
   stop,
 }
 
+/// Where the reader is: the first character on screen, and how far that
+/// counts as read (`BookScrollState.readOffset`).
+typedef ReadingPlace = ({int top, int read});
+
+/// The offset closing at [place] counts to. The last screen counts as read
+/// when its end shows, unless that alone makes the read too fast: then it
+/// stops at the top of the screen, like anywhere else in the book.
+int countedTo(
+  ReadingStart? start,
+  ReadingPlace place,
+  EbookMap map,
+  DateTime now,
+) => judgeExit(start, place.read, map, now) == ReaderExit.tooFast
+    ? place.top
+    : place.read;
+
 /// Judges closing at [offset] and [now] with [start] running.
 ReaderExit judgeExit(
   ReadingStart? start,

@@ -17,6 +17,12 @@ same whole (`joinGap` in `ebook_models.dart`: change both). The app's
 (`app/test/fixtures/ebook_map_goldens.json`; regenerate with
 `BOOK_GUARD_WRITE_GOLDENS=1` on `test_core_ebook_map.py`). Served text
 offsets are Python code points = Dart UTF-16 units (astral -> U+FFFD).
+A read counts to the first line on screen, but to the story's end once its
+last line shows (`BookScroll.readOffset`): the last screen can't scroll up,
+so a book read to the bottom stopped at 215/216 (2027-01-01). If that alone
+makes the read too fast, it counts to the top of the screen (`countedTo`).
+After a read sent to the end, the next one starts there (`readToEnd`). The
+end is `last_page + 1`: it counts pages; show and record `Session.shown_end`.
 A foreign-language ebook is matched by meaning (`_ebook_semantic`), a
 PDF's pictures cut out (`_ebook_pictures`, listed beside the text: its
 offsets stay), in the index run only, never in the photo pass.

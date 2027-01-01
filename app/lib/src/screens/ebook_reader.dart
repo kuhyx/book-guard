@@ -113,16 +113,24 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
   void _step(Future<void> Function() step) =>
       unawaited(_steps = _steps.whenComplete(step));
 
-  /// The first visible character now; null while the place still loads.
-  int? get _here => _opened == null
-      ? null
-      : _scroll.currentState?.firstVisibleOffset() ?? _offset;
+  /// The place on screen now; null while it still loads.
+  ReadingPlace? get _here {
+    if (_opened == null) return null;
+    final scroll = _scroll.currentState;
+    final top = scroll?.firstVisibleOffset() ?? _offset;
+    return (top: top, read: scroll?.readOffset(_map.end) ?? top);
+  }
 
-  /// The reader's own place, unless the paper reading is further on.
-  int _resume(int? saved) {
+  /// The place as last settled.
+  ReadingPlace get _last => (top: _offset, read: _offset);
+
+  /// The reader's own place, unless the paper reading is further on ([done]:
+  /// it is not, the book was read here to its end).
+  int _resume(int? saved, {required bool done}) {
     final latest = widget.latestPage;
     final paper =
-        latest != null && (saved == null || _map.pageAt(saved) < latest);
+        latest != null &&
+        (saved == null || !done && _map.pageAt(saved) < latest);
     return wordAfter(_text, paper ? _map.startOf(latest) : saved ?? _map.start);
   }
 
@@ -131,8 +139,9 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
     final saved = await api.readingPosition(_isbn);
     final font = await api.savedFontSize();
     final kept = await api.readingStart(_isbn);
+    final done = await api.readToEnd(_map);
     if (!mounted || _exiting) return;
-    final at = _resume(saved);
+    final at = _resume(saved, done: done);
     setState(() {
       _opened = _offset = at;
       _font = ReadingStyle.sizeFor(font, MediaQuery.sizeOf(context).width);
@@ -156,11 +165,13 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
     }
   }
 
-  /// Goes on with [kept], or starts at [offset] and [now]; whether it is a
-  /// new start.
-  Future<bool> _begin(ReadingStart? kept, int offset, DateTime now) async {
+  /// Goes on with [kept], or starts at [top] and [now]; whether it is a new
+  /// start. A book read to its end starts there: its last screen is not
+  /// counted again.
+  Future<bool> _begin(ReadingStart? kept, int top, DateTime now) async {
     final api = widget.api;
     final on = kept?.resumed(now);
+    final offset = await api.readToEnd(_map) ? _map.end : top;
     final start =
         on ??
         ReadingStart(
@@ -186,8 +197,9 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
       final start = _start;
       if (start == null) return;
       final api = widget.api;
-      final offset = here ?? _offset;
-      await api.savePosition(_isbn, offset);
+      final place = here ?? _last;
+      final offset = countedTo(start, place, _map, now);
+      await api.savePosition(_isbn, place.top);
       if (judgeExit(start, offset, _map, now) == ReaderExit.stop) {
         _start = null;
         _saved = await api.stopReading(start, offset, _map, now);
@@ -203,7 +215,7 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
     final here = _here;
     final now = widget.clock();
     _step(() async {
-      if (mounted) await _begin(_start, here ?? _offset, now);
+      if (mounted) await _begin(_start, here?.top ?? _offset, now);
     });
   }
 
@@ -222,11 +234,12 @@ class _EbookReaderScreenState extends State<EbookReaderScreen> {
   Future<void> _close() async {
     if (!mounted) return;
     final api = widget.api;
-    final offset = _here ?? _offset;
-    if (_opened != null) await api.savePosition(_isbn, offset);
+    final here = _here ?? _last;
+    if (_opened != null) await api.savePosition(_isbn, here.top);
     final start = _start;
     _start = null; // over: leaving the app from here on adds nothing
     final now = widget.clock();
+    final offset = countedTo(start, here, _map, now);
     var done = _saved;
     switch (judgeExit(start, offset, _map, now)) {
       case ReaderExit.none:

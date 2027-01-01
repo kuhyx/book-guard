@@ -125,6 +125,23 @@ class BookScrollState extends State<BookScroll> {
     return null;
   }
 
+  /// How far the reader has read: the first line on screen, or [end] (where
+  /// the story ends) once its last line is wholly on screen -- nothing can
+  /// scroll the last screen up, so its top would leave it unread for good.
+  int? readOffset(int end) {
+    final top = firstVisibleOffset();
+    if (top == null || top >= end) return top;
+    final viewport = context.findRenderObject()! as RenderBox;
+    final last = widget.paragraphs.indexOf(end - 1);
+    for (final (i, geometry) in _laidOut()) {
+      if (i != last) continue;
+      final y = geometry.box.localToGlobal(Offset.zero, ancestor: viewport).dy;
+      final bottom = y + geometry.lineBottom(end - 1);
+      if (bottom <= viewport.size.height + ParagraphGeometry.slack) return end;
+    }
+    return top;
+  }
+
   /// Scrolls a screenful on ([direction] 1) or back (-1), less one line so
   /// the line cut at the edge is read whole and nothing is skipped.
   Future<void> page(int direction) async {

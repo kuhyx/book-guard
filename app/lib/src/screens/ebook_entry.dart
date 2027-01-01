@@ -93,13 +93,17 @@ class _EbookEntryState extends State<EbookEntry> {
         : await api.cachedEbook(isbn);
     final kept = isbn.isEmpty ? null : await api.readingStart(isbn);
     final running = kept?.resumed(widget.clock());
-    final position = isbn.isEmpty ? null : await api.readingPosition(isbn);
     final ref = info?.ebook;
     final key = _key(widget.state);
     if (ref != null && key != _synced) {
       ebook = await api.syncEbook(isbn, ref) ?? ebook;
       _synced = key;
     }
+    final position = ebook != null && await api.readToEnd(ebook.map)
+        ? ebook.map.end
+        : isbn.isEmpty
+        ? null
+        : await api.readingPosition(isbn);
     if (!mounted) return;
     setState(() {
       _ebook = ebook;

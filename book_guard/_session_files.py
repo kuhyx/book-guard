@@ -55,7 +55,7 @@ def session_numbers(s: Session) -> dict[str, Any]:
     """A session's pages and times as the app reads them."""
     return {
         "start_page": s.start.page,
-        "end_page": s.end.page,
+        "end_page": s.shown_end,
         "pages": s.pages,
         "minutes": s.minutes,
         "started_at": s.started_at.isoformat(),

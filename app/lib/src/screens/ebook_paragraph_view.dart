@@ -118,6 +118,11 @@ class ParagraphGeometry {
     return offsetAt(text, below);
   }
 
+  /// How far below [box]'s top the line holding the paragraph's character
+  /// at book [offset] (its last one, past the end) stops.
+  double lineBottom(int offset) =>
+      _lineOf(offset - _p.start + _shift)?.bottom ?? box.size.height;
+
   /// How far below [box]'s top the line holding book [offset] starts.
   double lineTop(int offset) {
     final local = offset - _p.start + _shift;
