@@ -215,6 +215,6 @@ tree: never restart it from a test run.
 - gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s
 - test-changed: `scripts/test_changed.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `.venv/bin/python -m pytest -q --cov --cov-branch --cov-report=lcov:coverage.lcov`
+- coverage-gaps: `coverage-gaps coverage.lcov`
 - deploy: `scripts/deploy.sh` | skips unchanged steps; `DEPLOY_FORCE=1` redoes all
