@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:book_guard_app/src/screens/fit_sheet.dart';
+import 'package:book_guard_app/src/screens/key_hold.dart';
 import 'package:book_guard_app/src/screens/photo_mark.dart';
 import 'package:book_guard_app/src/screens/reject_glyph.dart';
 import 'package:design_system/design_system.dart';
@@ -87,26 +88,29 @@ class _PhotoGalleryState extends State<PhotoGallery> {
     minSquare: 0.85,
     itemBuilder: (context, i) {
       final photo = widget.photos[i];
-      return AppCard(
-        key: ValueKey('photo-${photo.name}'),
-        padding: EdgeInsets.zero,
-        onTap: () => _open(photo),
-        onLongPress: () => _details(photo),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            RemoteImage(bytes: _thumb(photo.thumb), fit: BoxFit.cover),
-            Positioned(
-              left: AppSpacing.xs,
-              bottom: AppSpacing.xs,
-              child: _Chip(child: PhotoMark(photo)),
-            ),
-            Positioned(
-              right: AppSpacing.xs,
-              top: AppSpacing.xs,
-              child: _Chip(child: _verdict(context, photo, size: 18)),
-            ),
-          ],
+      return KeyHold(
+        onHold: () => _details(photo),
+        child: AppCard(
+          key: ValueKey('photo-${photo.name}'),
+          padding: EdgeInsets.zero,
+          onTap: () => _open(photo),
+          onLongPress: () => _details(photo),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RemoteImage(bytes: _thumb(photo.thumb), fit: BoxFit.cover),
+              Positioned(
+                left: AppSpacing.xs,
+                bottom: AppSpacing.xs,
+                child: _Chip(child: PhotoMark(photo)),
+              ),
+              Positioned(
+                right: AppSpacing.xs,
+                top: AppSpacing.xs,
+                child: _Chip(child: _verdict(context, photo, size: 18)),
+              ),
+            ],
+          ),
         ),
       );
     },

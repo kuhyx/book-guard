@@ -29,7 +29,7 @@ class IconDateDialog extends StatefulWidget {
   final DateTime last;
 
   /// The largest a day's square gets; a narrow screen shrinks it.
-  static const double cell = 40;
+  static const double cell = 44;
 
   @override
   State<IconDateDialog> createState() => _IconDateDialogState();
@@ -74,14 +74,15 @@ class _IconDateDialogState extends State<IconDateDialog> {
     final tint = Theme.of(context).colorScheme.primary.withValues(alpha: 0.1);
     // Seven squares in what the screen leaves after the dialog's inset and
     // padding (AlertDialog sizes intrinsically, so no LayoutBuilder here).
-    final room = MediaQuery.sizeOf(context).width - AppSpacing.md * 4;
+    final room = MediaQuery.sizeOf(context).width - AppSpacing.xs * 2;
     final cell = (room / 7).clamp(0.0, IconDateDialog.cell);
     return AlertDialog(
       insetPadding: const EdgeInsets.symmetric(
-        horizontal: AppSpacing.md,
+        // Seven days of 44 px fit a window 320 px wide only edge to edge.
+        horizontal: AppSpacing.xs,
         vertical: AppSpacing.lg,
       ),
-      contentPadding: const EdgeInsets.all(AppSpacing.md),
+      contentPadding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       content: SizedBox(
         width: cell * 7,
         child: Column(

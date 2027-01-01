@@ -76,6 +76,8 @@ class _IconTimeRangeDialogState extends State<IconTimeRangeDialog> {
 
   @override
   Widget build(BuildContext context) => AlertDialog(
+    // The two wheels and their signs need the width of a 320 px window.
+    insetPadding: const EdgeInsets.all(AppSpacing.sm),
     contentPadding: const EdgeInsets.all(AppSpacing.md),
     content: Column(
       mainAxisSize: MainAxisSize.min,

@@ -139,16 +139,19 @@ class _LibraryTabState extends State<LibraryTab> {
             onTap: () => unawaited(_open(book)),
             onLongPress: () => showFitSheet(
               context,
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    book.title,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
-                  BookFacts(book, notes: mergeNotes(book, _device).length),
-                ],
+              // Its own context: the title takes the theme of now.
+              Builder(
+                builder: (context) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      book.title,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: AppSpacing.sm),
+                    BookFacts(book, notes: mergeNotes(book, _device).length),
+                  ],
+                ),
               ),
             ),
           );

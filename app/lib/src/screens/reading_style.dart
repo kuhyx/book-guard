@@ -27,6 +27,7 @@ abstract final class ReadingStyle {
   );
 
   /// The slider is the size: the system font scale is never stacked on it.
+  // wcag-ok: the size slider reaches 200% of the default size (WCAG 1.4.4)
   static const TextScaler scaler = TextScaler.noScaling;
 
   /// Left and right margin on a phone.
@@ -48,7 +49,7 @@ abstract final class ReadingStyle {
   static const minFont = 14.0;
 
   /// The largest size the settings offer.
-  static const maxFont = 32.0;
+  static const maxFont = 40.0;
 
   /// The default size on a phone.
   static const phoneFont = 18.0;

@@ -103,14 +103,17 @@ class _ReaderInputState extends State<ReaderInput> {
   Widget build(BuildContext context) => Focus(
     autofocus: true,
     onKeyEvent: _key,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTapUp: _tap,
-      onHorizontalDragStart: (_) => _dragged = 0,
-      onHorizontalDragUpdate: (drag) => _dragged += drag.delta.dx,
-      onHorizontalDragEnd: _dragEnd,
-      dragStartBehavior: DragStartBehavior.down,
-      child: widget.child,
+    child: Semantics(
+      label: 'Book page: tap a side to turn it',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapUp: _tap,
+        onHorizontalDragStart: (_) => _dragged = 0,
+        onHorizontalDragUpdate: (drag) => _dragged += drag.delta.dx,
+        onHorizontalDragEnd: _dragEnd,
+        dragStartBehavior: DragStartBehavior.down,
+        child: widget.child,
+      ),
     ),
   );
 }

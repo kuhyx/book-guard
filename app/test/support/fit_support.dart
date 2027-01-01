@@ -126,6 +126,7 @@ Future<FakeApi> openHome(
   await tester.pumpWidget(
     MaterialApp(
       theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       scrollBehavior: appScrollBehavior,
       home: HomeScreen(
         api: api,

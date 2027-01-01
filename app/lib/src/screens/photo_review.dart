@@ -173,6 +173,8 @@ class _PhotoReviewState extends State<PhotoReview> {
           // The box starts where the finger touched, not ~18 px later
           // where the drag is recognised.
           dragStartBehavior: DragStartBehavior.down,
+          // Pointing at the number; a key types it instead (ReviewButtons).
+          excludeFromSemantics: true,
           onTapUp: (d) {
             for (final (hit, box) in _hitBoxes) {
               final rect = boxRect(box, factor).inflate(16);
@@ -223,7 +225,10 @@ class _PhotoReviewState extends State<PhotoReview> {
                 )
               else
                 Center(
-                  child: PulseGlyph(Icons.crop_free, color: scheme.primary),
+                  // A fill of its own: the photo under it may be any colour.
+                  child: AppWell(
+                    child: PulseGlyph(Icons.crop_free, color: scheme.primary),
+                  ),
                 ),
             ],
           ),

@@ -35,13 +35,13 @@ void main() {
     final slider = tester.widget<Slider>(find.byType(Slider));
     expect(slider.min, ReadingStyle.minFont);
     expect(slider.max, ReadingStyle.maxFont);
-    expect(slider.divisions, 18);
+    expect(slider.divisions, 26);
   });
 
   testWidgets('a kept size outside the range is shown clamped', (tester) async {
-    await api.saveFontSize(40);
+    await api.saveFontSize(48);
     await pump(tester);
-    expect(find.text('32'), findsOneWidget);
+    expect(find.text('40'), findsOneWidget);
   });
 
   testWidgets('dragging the slider previews and keeps the size', (

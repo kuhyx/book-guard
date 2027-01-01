@@ -73,7 +73,10 @@ class Cue {
 /// its haptic once when it appears.
 class StatusCue extends StatefulWidget {
   /// Creates the chip for [cue]; [badge] (a number, say) sits beside it.
-  const new(this.cue, {this.badge, super.key});
+  const new(this.cue, {this.badge, this.inBar = false, super.key});
+
+  /// Whether it sits in a toast, and takes the ink of that bar.
+  final bool inBar;
 
   /// What it shows.
   final Cue cue;
@@ -115,7 +118,14 @@ class _StatusCueState extends State<StatusCue>
 
   @override
   Widget build(BuildContext context) {
-    final tint = widget.cue.kind.tint(context);
+    // A bar has a fill of its own, on which the status colours are too faint.
+    // An error bar keeps the fill it was shown with, so there the glyph takes
+    // the bar's ink (null), which stays with it over a theme switch.
+    final tint = !widget.inBar
+        ? widget.cue.kind.tint(context)
+        : widget.cue.kind == CueKind.error
+        ? null
+        : Theme.of(context).colorScheme.onInverseSurface;
     final badge = widget.badge;
     return Semantics(
       liveRegion: true,
@@ -151,5 +161,9 @@ class _StatusCueState extends State<StatusCue>
 /// Shows [cue] as an icon-only toast (with its haptic); replaces the
 /// last one rather than queueing behind it. Returns without a messenger.
 void showCue(BuildContext context, Cue cue, {Widget? badge}) {
-  showMark(context, StatusCue(cue, badge: badge));
+  showMark(
+    context,
+    StatusCue(cue, badge: badge, inBar: true),
+    error: cue.kind == CueKind.error,
+  );
 }

@@ -1,18 +1,21 @@
 import 'package:book_guard_app/src/library.dart';
 import 'package:book_guard_app/src/screens/book_cues.dart';
+import 'package:book_guard_app/src/screens/key_hold.dart';
 import 'package:book_guard_app/src/screens/library_tab.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A book's tile fill: a fixed hue from the palette picked by a stable
-/// hash of its ISBN (title if none), at one of two depths, so the same
-/// book keeps its colour on every run and every device.
-Color bookColor(LibraryBook book, Color surface) {
-  const hues = [
-    AppPalette.accent,
-    AppPalette.success,
-    AppPalette.warning,
-    AppPalette.danger,
+/// A book's tile fill: a hue of the theme picked by a stable hash of its
+/// ISBN (title if none), at one of two depths, so the same book keeps its
+/// colour on every run and every device. Washed into the surface far enough
+/// that the theme's text colour keeps 7:1 on it.
+Color bookColor(LibraryBook book, ThemeData theme) {
+  final status = theme.extension<AppStatusColors>()!;
+  final hues = [
+    theme.colorScheme.primary,
+    status.success,
+    status.warning,
+    status.danger,
   ];
   // FNV-1a: String.hashCode is not promised to be stable across runs.
   var hash = 0x811c9dc5;
@@ -20,8 +23,8 @@ Color bookColor(LibraryBook book, Color surface) {
     hash = ((hash ^ unit) * 0x01000193) & 0xffffffff;
   }
   final hue = hues[hash % hues.length];
-  final depth = (hash ~/ hues.length).isEven ? 0.0 : 0.45;
-  return Color.lerp(hue, surface, depth)!;
+  final depth = (hash ~/ hues.length).isEven ? 0.72 : 0.85;
+  return Color.lerp(hue, theme.colorScheme.surface, depth)!;
 }
 
 /// A book as a colour tile: its status glyph and pages read; the title,
@@ -47,37 +50,37 @@ class BookTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final fill = bookColor(book, theme.colorScheme.surface);
-    // Dark glyphs on a light fill, light on a dark one (dark theme).
-    final ink = fill.computeLuminance() > 0.3
-        ? AppPalette.ink
-        : AppPalette.textOnDark;
-    return AppPhoto(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      child: ColoredBox(
-        color: fill,
-        child: Semantics(
-          label: book.title,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                book.status == 'finished'
-                    ? Icons.check_circle_outline
-                    : book.current
-                    ? Icons.auto_stories
-                    : Icons.book_outlined,
-                color: ink,
-                size: 32,
-                semanticLabel: book.status,
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${book.lastPageRead ?? 0}/${book.pages ?? '?'}',
-                style: theme.textTheme.labelSmall?.copyWith(color: ink),
-              ),
-            ],
+    final fill = bookColor(book, theme);
+    final ink = theme.colorScheme.onSurface;
+    return KeyHold(
+      onHold: onLongPress,
+      child: AppPhoto(
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: ColoredBox(
+          color: fill,
+          child: Semantics(
+            label: book.title,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  book.status == 'finished'
+                      ? Icons.check_circle_outline
+                      : book.current
+                      ? Icons.auto_stories
+                      : Icons.book_outlined,
+                  color: ink,
+                  size: 32,
+                  semanticLabel: book.status,
+                ),
+                const SizedBox(height: AppSpacing.xs),
+                Text(
+                  '${book.lastPageRead ?? 0}/${book.pages ?? '?'}',
+                  style: theme.textTheme.labelSmall?.copyWith(color: ink),
+                ),
+              ],
+            ),
           ),
         ),
       ),

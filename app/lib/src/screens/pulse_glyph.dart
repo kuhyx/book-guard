@@ -50,7 +50,7 @@ class _PulseGlyphState extends State<PulseGlyph>
     child: AnimatedBuilder(
       animation: _beat,
       builder: (context, child) => Opacity(
-        opacity: 0.45 + 0.55 * _beat.value,
+        opacity: 0.8 + 0.2 * _beat.value,
         child: Transform.scale(scale: 0.85 + 0.3 * _beat.value, child: child),
       ),
       child: Icon(

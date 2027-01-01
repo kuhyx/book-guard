@@ -86,7 +86,12 @@ Widget _badged(BuildContext context, Widget icon, StepKind step) {
   final style = stepStyle(context, step);
   return Badge(
     backgroundColor: style.color,
-    label: Icon(style.icon, size: 10, color: Colors.white),
+    // White is 1.8:1 on the dark theme's status colours.
+    label: Icon(
+      style.icon,
+      size: 10,
+      color: Theme.of(context).colorScheme.surface,
+    ),
     child: icon,
   );
 }

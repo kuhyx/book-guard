@@ -94,21 +94,28 @@ const _uploaded = Cue(
 /// once, every other state is a [StatusCue] (ok buzzes light).
 class PhotoStatusChip extends StatelessWidget {
   /// Creates the chip.
-  const new(this.status, {super.key});
+  const new(this.status, {this.inBar = false, super.key});
 
   /// What to draw.
   final PhotoStatus status;
+
+  /// Whether it sits in a toast ([StatusCue.inBar]).
+  final bool inBar;
 
   @override
   Widget build(BuildContext context) {
     final reason = status.reject;
     if (reason != null) return RejectBadge(reason, buzz: true, size: 32);
     final page = status.page;
-    return StatusCue(status.cue, badge: page == null ? null : Text('$page'));
+    return StatusCue(
+      status.cue,
+      badge: page == null ? null : Text('$page'),
+      inBar: inBar,
+    );
   }
 }
 
 /// A toast holding [status], replacing the one showing.
 void showPhotoStatus(BuildContext context, PhotoStatus status) {
-  showMark(context, PhotoStatusChip(status));
+  showMark(context, PhotoStatusChip(status, inBar: true));
 }

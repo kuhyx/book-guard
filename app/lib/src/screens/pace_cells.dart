@@ -125,7 +125,8 @@ class DayCell extends StatelessWidget {
     final ink = selected
         ? theme.colorScheme.onPrimary
         : muted
-        ? theme.hintColor
+        // Not hintColor: as text it is under 7:1.
+        ? theme.colorScheme.onSurfaceVariant
         : null;
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.xs),

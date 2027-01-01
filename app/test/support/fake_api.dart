@@ -189,6 +189,7 @@ Future<void> pumpTab(WidgetTester tester, Widget child) async {
   await tester.pumpWidget(
     MaterialApp(
       theme: buildLightTheme(),
+      darkTheme: buildDarkTheme(),
       home: Scaffold(body: child),
     ),
   );

@@ -43,7 +43,7 @@ class NumberWheel extends StatefulWidget {
   final String spoken;
 
   /// The height of one numeral's slot.
-  static const double itemExtent = 40;
+  static const double itemExtent = 44;
 
   @override
   State<NumberWheel> createState() => _NumberWheelState();
@@ -111,6 +111,10 @@ class _NumberWheelState extends State<NumberWheel> {
               child: ListWheelScrollView.useDelegate(
                 controller: _controller,
                 itemExtent: NumberWheel.itemExtent,
+                // Flat: a curved drum shrinks the numerals above and below
+                // under the 44 px a tap target needs.
+                diameterRatio: 100,
+                perspective: 0.0001,
                 physics: const FixedExtentScrollPhysics(),
                 onSelectedItemChanged: (i) =>
                     widget.onChanged(i % widget.count),
