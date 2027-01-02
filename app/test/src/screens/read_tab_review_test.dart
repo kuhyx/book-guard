@@ -63,7 +63,7 @@ void main() {
     expect(chosenPage(51), findsOneWidget);
     expect(pulse(), findsNothing);
     await tester.tap(spoken('Retake'));
-    await settle(tester, 10);
+    await slideOver(tester);
     // A start with no history: 3 or 51 is unclear until one is tapped.
     api.state = null;
     await pump(tester, reader, state: readingState());

@@ -210,13 +210,18 @@ Future<void> settle(WidgetTester tester, [int frames = 5]) async {
   }
 }
 
-/// Taps [button], which opens a page, and waits until the page stands still.
-/// It slides in for some 0.3 s: after the 0.1 s of [settle] its last button was
-/// 1 px inside the screen, so a frame less made a tap on it miss.
-Future<void> openPage(WidgetTester tester, Finder button) async {
-  await tapVisible(tester, button);
+/// Waits until a page that opens or closes stands still. It slides for some
+/// 0.3 s: after the 0.1 s of [settle] a button at its edge can still be off the
+/// screen, so a tap on it misses.
+Future<void> slideOver(WidgetTester tester) async {
   await settle(tester, 10);
   await tester.pump(const Duration(milliseconds: 400));
+}
+
+/// Taps [button], which opens a page, and waits until the page stands still.
+Future<void> openPage(WidgetTester tester, Finder button) async {
+  await tapVisible(tester, button);
+  await slideOver(tester);
 }
 
 /// A photo reading the way the PC reports it.

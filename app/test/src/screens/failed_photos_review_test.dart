@@ -59,7 +59,7 @@ void main() {
     );
     await settle(tester, 10);
     await tester.tap(find.byIcon(Icons.crop_free));
-    await settle(tester, 10);
+    await slideOver(tester);
     await tester.tap(spoken('Type the page number'));
     await settle(tester, 10);
     await tester.enterText(find.byType(TextField), '29');

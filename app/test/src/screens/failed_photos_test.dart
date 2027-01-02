@@ -182,7 +182,7 @@ void main() {
       reader: FakeReader(fakeScan([])),
     );
     await tester.tap(find.byIcon(Icons.crop_free));
-    await settle(tester, 10);
+    await slideOver(tester);
     await tester.tap(spoken('Retake'));
     await settle(tester, 10);
     expect(api.sent, isEmpty);

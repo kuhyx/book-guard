@@ -99,11 +99,11 @@ void main() {
   testWidgets('cancelling, or typing nothing, sends nothing', (tester) async {
     await pump(tester, photos: [_noNumber]);
     await tester.tap(spoken('Type the page number'));
-    await settle(tester, 10);
+    await slideOver(tester);
     await tester.tap(spoken('Cancel'));
-    await settle(tester, 10);
+    await slideOver(tester);
     await tester.tap(spoken('Type the page number'));
-    await settle(tester, 10);
+    await slideOver(tester);
     await tester.tap(spoken('Send the typed page number'));
     await settle(tester, 10);
     expect(api.sent, isEmpty);

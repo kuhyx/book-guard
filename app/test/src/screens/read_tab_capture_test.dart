@@ -83,8 +83,7 @@ void main() {
     await pump(tester, captures: [kept]);
     final finish = find.byIcon(Icons.restore);
     expect(finish, findsOneWidget);
-    await tapVisible(tester, finish);
-    await settle(tester, 10);
+    await openPage(tester, finish);
     await tester.tap(spoken('Send the page number'));
     await settle(tester, 10);
     expect(api.photos, {'start_IMG.jpg': _bytes});
@@ -104,8 +103,7 @@ void main() {
 
   testWidgets('retake deliberately discards the stored photo', (tester) async {
     await pump(tester, photo: XFile.fromData(_bytes, path: '/DCIM/IMG.jpg'));
-    await tapVisible(tester, spoken('Start reading'));
-    await settle(tester, 10);
+    await openPage(tester, spoken('Start reading'));
     await tester.tap(spoken('Retake'));
     await settle(tester, 10);
     expect(await api.captures.pending(), isEmpty);
