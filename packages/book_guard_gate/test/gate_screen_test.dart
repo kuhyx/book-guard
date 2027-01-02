@@ -7,6 +7,7 @@ import 'package:book_guard_gate/src/bits.dart';
 import 'package:book_guard_gate/src/gate_screen.dart';
 import 'package:book_guard_gate/src/gate_state.dart';
 import 'package:book_guard_pc/gate_window.dart';
+import 'package:design_system/testing.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gatelock_window/gatelock_window.dart';
@@ -111,6 +112,27 @@ void main() {
         );
         expect(hidden(tester), 0);
         expect(tester.takeException(), isNull);
+        await close(tester);
+      });
+    }
+  }
+
+  for (final (width, height) in [(1366, 768), (3840, 2160)]) {
+    for (final (name, sessions, isDemo, isEvening) in [
+      ('by day', 3, false, false),
+      ('in the evening', 3, false, true),
+      ('as a demo', 6, true, false),
+      ('without a book', 0, false, false),
+    ]) {
+      testWidgets('$name, $width x $height, it holds WCAG AAA', (tester) async {
+        await open(
+          tester,
+          on: [monitorOf(width, height)],
+          sessions: sessions,
+          isDemo: isDemo,
+          isEvening: isEvening,
+        );
+        await expectWcagAaa(tester);
         await close(tester);
       });
     }
