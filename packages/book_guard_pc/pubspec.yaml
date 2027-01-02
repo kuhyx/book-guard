@@ -40,7 +40,7 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: gatelock_dart
-      ref: gatelock_dart-v0.1.9
+      ref: gatelock_dart-v0.1.10
   html: 0.15.8
   image: 4.15.1
   python_compat:

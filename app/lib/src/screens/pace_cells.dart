@@ -137,10 +137,10 @@ class DayCell extends StatelessWidget {
         today: v.kind == DayKind.today,
         muted: muted,
         tone: reached
-            ? AppPillTone.success
+            ? AppTone.success
             : fell
-            ? AppPillTone.danger
-            : AppPillTone.neutral,
+            ? AppTone.danger
+            : AppTone.neutral,
         icon: reached
             ? Icons.check
             : fell

@@ -62,11 +62,7 @@ class _IconTimeRangeDialogState extends State<IconTimeRangeDialog> {
           child: nextDay
               ? const Align(
                   alignment: Alignment.centerRight,
-                  child: AppPill(
-                    '+1',
-                    key: ValueKey('next-day'),
-                    tone: AppPillTone.warning,
-                  ),
+                  child: Text('+1', key: ValueKey('next-day')),
                 )
               : null,
         ),

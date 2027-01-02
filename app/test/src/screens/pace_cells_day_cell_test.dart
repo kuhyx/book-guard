@@ -45,7 +45,7 @@ void main() {
     ) async {
       expect(await pumpCell(tester, view()), 1);
       expect(find.text('22/17'), findsOneWidget);
-      expect(cell(tester).tone, AppPillTone.success);
+      expect(cell(tester).tone, AppTone.success);
       expect(find.byIcon(Icons.check), findsOneWidget);
       expectNoWords(tester);
     });
@@ -54,7 +54,7 @@ void main() {
       tester,
     ) async {
       await pumpCell(tester, view(credited: 3), selected: true);
-      expect(cell(tester).tone, AppPillTone.danger);
+      expect(cell(tester).tone, AppTone.danger);
       expect(cell(tester).selected, isTrue);
       expect(find.byIcon(Icons.close), findsOneWidget);
     });
@@ -63,14 +63,14 @@ void main() {
       tester,
     ) async {
       await pumpCell(tester, view(kind: DayKind.today, credited: 1));
-      expect(cell(tester).tone, AppPillTone.neutral);
+      expect(cell(tester).tone, AppTone.neutral);
       expect(cell(tester).today, isTrue);
       await pumpCell(tester, view(free: true, credited: 3));
-      expect(cell(tester).tone, AppPillTone.neutral);
+      expect(cell(tester).tone, AppTone.neutral);
       expect(cell(tester).muted, isTrue);
       expect(find.byIcon(freeGlyph), findsOneWidget);
       await pumpCell(tester, view(kind: DayKind.future, simulated: 5));
-      expect(cell(tester).tone, AppPillTone.neutral);
+      expect(cell(tester).tone, AppTone.neutral);
       final text = tester.widget<Text>(find.text('22/17'));
       expect(text.style?.fontWeight, FontWeight.bold);
     });

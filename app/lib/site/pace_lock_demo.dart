@@ -8,7 +8,6 @@ import 'dart:async';
 import 'package:book_guard_app/site/lock_demo_shell.dart';
 import 'package:book_guard_app/site/site_state.dart';
 import 'package:book_guard_app/src/screens/icon_num.dart';
-import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pages behind the pace line in the demo.
@@ -53,7 +52,7 @@ class _PaceLockState extends State<_PaceLock> {
             textAlign: TextAlign.center,
           ),
           // Nothing here is locked: invented numbers.
-          const AppPill('Demo', icon: Icons.science),
+          const IconNum(Icons.science, 'Demo'),
           LinearProgressIndicator(value: _read / dailyPassPages),
           IconNum(Icons.today, '$_read / $dailyPassPages'),
           FilledButton.icon(
