@@ -46,11 +46,6 @@ void main() {
     );
   }
 
-  Future<void> open(WidgetTester tester, Finder button) async {
-    await tapVisible(tester, button);
-    await settle(tester, 10);
-  }
-
   testWidgets('the number the phone read is shown boxed and sent with it', (
     tester,
   ) async {
@@ -62,7 +57,7 @@ void main() {
     );
     api.readings['stop_IMG.jpg'] = reading(name: 'stop_IMG.jpg', page: 51);
     await pump(tester, reader, state: readingState(openStart: 31));
-    await open(tester, spoken('Stop reading'));
+    await openPage(tester, spoken('Stop reading'));
     expect(find.byType(PhotoReview), findsOneWidget);
     // The chapter numeral 3 is before the start, so 51 is the only option.
     expect(chosenPage(51), findsOneWidget);
@@ -72,7 +67,7 @@ void main() {
     // A start with no history: 3 or 51 is unclear until one is tapped.
     api.state = null;
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(pulse(), findsOneWidget);
     expect(rejected(RejectGlyph.unclear), findsOneWidget);
     // Tapping the boxed 51 chooses it.
@@ -102,7 +97,7 @@ void main() {
       ]),
     );
     await pump(tester, reader, state: readingState(lastEnd: 51));
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(chosenPage(51), findsOneWidget);
     expect(pulse(), findsNothing);
     await tester.tap(spoken('Send the page number'));
@@ -113,7 +108,7 @@ void main() {
   testWidgets('nothing found: draw a box, the phone reads it', (tester) async {
     final reader = FakeReader(fakeScan([]), boxed: 7);
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(pulse(), findsOneWidget);
     expect(rejected(RejectGlyph.noNumber), findsOneWidget);
     final photo = tester.getTopLeft(find.byType(Image));
@@ -135,7 +130,7 @@ void main() {
   ) async {
     final reader = FakeReader(fakeScan([]));
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     final photo = tester.getTopLeft(find.byType(Image));
     final k = _scale(tester);
     await tester.dragFrom(
@@ -158,7 +153,7 @@ void main() {
   testWidgets('retake discards the photo', (tester) async {
     final reader = FakeReader(fakeScan([]));
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     await tester.tap(spoken('Retake'));
     await settle(tester, 10);
     expect(cueWith(Icons.delete_outline), findsOneWidget);
@@ -171,7 +166,7 @@ void main() {
       fakeScan([(19, (left: 17, top: 54, right: 23, bottom: 58))]),
     );
     await pump(tester, reader, state: readingState(openStart: 10));
-    await open(tester, spoken('Stop reading'));
+    await openPage(tester, spoken('Stop reading'));
     expect(chosenPage(19), findsOneWidget);
     await tester.tap(spoken('Send the page number'));
     await settle(tester, 10);
@@ -186,7 +181,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, FakeReader(null), state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(api.notes, isEmpty);
     expect(find.byType(TextField), findsOneWidget);
     expect(await api.errors.diagnostics(), contains('unreadable image'));

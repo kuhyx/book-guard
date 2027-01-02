@@ -43,15 +43,10 @@ void main() {
     );
   }
 
-  Future<void> open(WidgetTester tester, Finder button) async {
-    await tapVisible(tester, button);
-    await settle(tester, 10);
-  }
-
   testWidgets('the box is drawn while dragging', (tester) async {
     final reader = FakeReader(fakeScan([]), boxed: 7);
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     final photo = tester.getTopLeft(find.byType(Image));
     final k = _scale(tester);
     final gesture = await tester.startGesture(photo + const Offset(15, 50) * k);
@@ -104,7 +99,7 @@ void main() {
             XFile.fromData(_bytes, path: '/DCIM/IMG.jpg'),
       ),
     );
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(chosenPage(51), findsOneWidget);
   });
 
@@ -135,7 +130,7 @@ void main() {
       ],
     });
     await pump(tester, reader, state: state);
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(chosenPage(51), findsOneWidget);
   });
 

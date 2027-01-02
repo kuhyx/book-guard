@@ -45,15 +45,10 @@ void main() {
     );
   }
 
-  Future<void> open(WidgetTester tester, Finder button) async {
-    await tapVisible(tester, button);
-    await settle(tester, 10);
-  }
-
   testWidgets('a pencilled number only pre-fills the keypad', (tester) async {
     final reader = FakeReader(fakeScan([]).withPencil(29));
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     await tester.tap(spoken('Type the page number'));
     await settle(tester, 10);
     expect(
@@ -74,7 +69,7 @@ void main() {
       fakeScan([(2, (left: 17, top: 54, right: 23, bottom: 58))]),
     );
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(chosenPage(2), findsOneWidget);
     await tester.tap(spoken('Type the page number'));
     await settle(tester, 10);
@@ -103,7 +98,7 @@ void main() {
       fakeScan([(51, (left: 17, top: 54, right: 23, bottom: 58))]),
     );
     await pump(tester, reader, state: readingState(openStart: 31));
-    await open(tester, spoken('Stop reading'));
+    await openPage(tester, spoken('Stop reading'));
     await tester.tap(spoken('Send the page number'));
     await settle(tester, 10);
     expect(api.notes['stop_IMG.jpg']?.page, 51);
@@ -116,7 +111,7 @@ void main() {
       fakeScan([(51, (left: 17, top: 54, right: 23, bottom: 58))]),
     );
     await pump(tester, reader, state: readingState(openStart: 31));
-    await open(tester, spoken('Stop reading'));
+    await openPage(tester, spoken('Stop reading'));
     await typeOnKeypad(tester, 51);
     expect(api.notes['stop_IMG.jpg']?.page, 51);
     expect(api.notes['stop_IMG.jpg']?.box, isNotNull);
@@ -131,7 +126,7 @@ void main() {
       boxed: 52,
     );
     await pump(tester, reader, state: readingState(openStart: 31));
-    await open(tester, spoken('Stop reading'));
+    await openPage(tester, spoken('Stop reading'));
     final photo = tester.getTopLeft(find.byType(Image));
     final k = _scale(tester);
     await tester.dragFrom(
@@ -151,7 +146,7 @@ void main() {
   ) async {
     final reader = FakeReader(fakeScan([]));
     await pump(tester, reader, state: readingState());
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     await tester.tap(spoken('Type the page number'));
     await settle(tester, 10);
     await tester.tap(spoken('Cancel'));
@@ -165,7 +160,7 @@ void main() {
     tester,
   ) async {
     await pump(tester, null, state: readingState(), desktop: true);
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     expect(api.notes, isEmpty);
     expect(find.byType(TextField), findsOneWidget);
     await tester.enterText(find.byType(TextField), '40');
@@ -177,7 +172,7 @@ void main() {
 
   testWidgets('desktop: cancelling the keypad sends nothing', (tester) async {
     await pump(tester, null, state: readingState(), desktop: true);
-    await open(tester, spoken('Start reading'));
+    await openPage(tester, spoken('Start reading'));
     await tester.tap(spoken('Cancel'));
     await settle(tester, 10);
     expect(api.notes, isEmpty);
