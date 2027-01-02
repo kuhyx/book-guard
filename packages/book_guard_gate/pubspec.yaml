@@ -14,7 +14,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.14.7
+      ref: design_system-v0.15.0
       path: design_system
   flutter:
     sdk: flutter
@@ -22,11 +22,11 @@ dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: gatelock_window
-      ref: gatelock_window-v0.1.18
+      ref: gatelock_window-v0.1.21
   kuhy_credit:
     git:
       url: https://github.com/kuhyx/utils
-      ref: kuhy-credit-v0.4.26
+      ref: kuhy-credit-v0.4.27
       path: kuhy_credit/flutter
   material_ui: 1.14.0
 
@@ -37,17 +37,17 @@ dev_dependencies:
     git:
       url: https://github.com/kuhyx/utils.git
       path: focus_project_dart
-      ref: focus_project_dart-v0.1.0
+      ref: focus_project_dart-v0.1.2
   freedays:
     git:
       url: https://github.com/kuhyx/utils.git
       path: freedays_dart
-      ref: freedays_dart-v0.1.0
+      ref: freedays_dart-v0.1.2
   sickdays:
     git:
       url: https://github.com/kuhyx/utils.git
       path: sickdays_dart
-      ref: sickdays_dart-v0.1.0
+      ref: sickdays_dart-v0.1.2
   very_good_analysis: ^11.1.0
 
 flutter:

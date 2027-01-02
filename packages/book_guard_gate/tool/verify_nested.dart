@@ -17,6 +17,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:book_guard_pc/gate_window.dart' as pc;
 import 'package:gatelock_window/nested.dart';
 
 import 'src/gate_run.dart';
@@ -169,6 +170,26 @@ Future<void> _bonus(_Case at, Kind kind) async {
   await at.endsWell(run);
 }
 
+// The window under the lock has the focus, so a lock that only holds the keys
+// gets none of them.
+Future<void> _typed(_Case at, Kind kind) async {
+  final run = await at.start(kind);
+  await at.isLocked(run);
+  await Future<void>.delayed(_settle);
+  // From the summary over its button to the sentence.
+  await Process.run(
+    'xdotool',
+    ['key', '--delay', '200', 'Tab', 'Tab'],
+    environment: {'DISPLAY': at.screen.display},
+  );
+  await at.screen.type(pc.escapePhrase);
+  await at.endsWell(run);
+  at.check(
+    'the skip is written down',
+    isTrue: at.home.files.ledger.file.readAsStringSync().contains('escape:'),
+  );
+}
+
 Future<void> _ended(_Case at, Kind kind) async {
   final run = await at.start(kind, _evening);
   await at.isLocked(run);
@@ -291,6 +312,7 @@ const List<(String, _Body, List<Kind>)> _cases = [
   ('bonus: in the evening only the bonus opens it', _bonus, Kind.values),
   ('no screen: in the evening code 3', _noScreen, Kind.values),
   ('crash: a dead lock frees all, the next tick locks', _crash, Kind.values),
+  ('typed: the sentence of a skip opens it', _typed, [Kind.dart]),
   ('ended: the evening can be ended, code 10', _ended, Kind.values),
   ('no key: by day no lock, in the evening one', _noKey, Kind.values),
   ('stopped: a stopped lock frees all', _stopped, Kind.values),
