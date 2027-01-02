@@ -107,7 +107,10 @@ def test_page_coordinate_interpolates_and_clamps() -> None:
 
 # The app's Dart port (app/lib/src/ebook_map.dart) must floor the same
 # pages from the same map: both sides read this fixture.
-FIXTURE = Path(__file__).parents[2] / "app/test/fixtures/ebook_map_goldens.json"
+FIXTURE = (
+    Path(__file__).parents[2]
+    / "packages/book_guard/test/fixtures/ebook_map_goldens.json"
+)
 
 
 def _goldens() -> dict[str, object]:

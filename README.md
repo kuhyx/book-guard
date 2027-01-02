@@ -251,10 +251,8 @@ It gives `get_status`, `search_book`, and `session_text`.
 ## The app sends its errors to a shared queue
 
 The shared `app-errors` queue gets each error that no code caught.
-It gets each thread error and each `Tk` call back error.
 It also gets each freeze of a lock window that lasts past 1 second.
-`gatelock.error_report` sends them there, through `book_guard/_error_report.py`.
-The CLI installs that hook.
+The `gatelock` package sends them there.
 The `app-errors` job on the PC turns each one into a task card.
 The `todoImplementer` board gets that card.
 The `kuhyx/utils` repo tells more in `DOCS-app-errors.md`.
@@ -263,7 +261,7 @@ The screen shows nothing of it.
 ## These commands install the tool
 
 ```bash
-./install.sh                 # it installs the package, the file tools, and the user jobs for `systemd`
-scripts/setup_mcp.sh         # it builds the MCP `venv` and lists the server in your user scope
+./install.sh                 # it builds the program and installs the tools and the jobs
+scripts/setup_mcp.sh         # it lists the MCP server in your user scope
 ~/src/dufs-cloud/scripts/add_dufs_login.sh bookguard /Reading rw
 ```

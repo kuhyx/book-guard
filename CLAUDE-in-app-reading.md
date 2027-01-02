@@ -14,7 +14,7 @@ from the same page, show as one session (`_ebook_credit.joined`, views
 only: each read keeps its ledger row); the app judges its pace over the
 same whole (`joinGap` in `ebook_models.dart`: change both). The app's
 `ebook_map.dart` floors exactly like `_ebook_map.page_coordinate`
-(`app/test/fixtures/ebook_map_goldens.json`; regenerate with
+(`packages/book_guard/test/fixtures/ebook_map_goldens.json`; regenerate with
 `BOOK_GUARD_WRITE_GOLDENS=1` on `test_core_ebook_map.py`). Served text
 offsets are Python code points = Dart UTF-16 units (astral -> U+FFFD).
 A read counts to the first line on screen, but to the story's end once its

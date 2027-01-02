@@ -33,7 +33,7 @@ in the app (an estimate then). Each session's ``source`` is ``photos`` or
 ``{file, stage, done, total, error, updated_at}``, or null.
 
 ``pace_inputs`` (credits per day, free and sick days, the plan's constants) feeds the
-app's port of the plan (``app/lib/src/pace_plan.dart``) -- the one place the
+app's port of the plan (``packages/book_guard/lib/src/pace``) -- the one place the
 app does derive pace, for the week/month/any-day/simulation views, offline.
 """
 

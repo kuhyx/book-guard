@@ -1,36 +1,29 @@
 #!/bin/bash
 # ============================================================================
-# setup_mcp.sh -- the dedicated venv Claude Code spawns book-guard's MCP from,
-# and its user-scope registration (so /book-check works from any directory).
-#
-# The mcp SDK is an optional extra, kept out of the system-python path the
-# systemd units run. Idempotent.
+# setup_mcp.sh -- registers book-guard's MCP server at user scope, so
+# /book-check works from any directory. The server is a command of the program
+# that install.sh builds. Idempotent.
 # ============================================================================
 
 set -euo pipefail
 
-REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly REPO_DIR
-readonly VENV_DIR="${HOME}/.venvs/book-guard-mcp"
+readonly PROGRAM="${HOME}/.local/lib/book_guard/book_guard"
 readonly CLAUDE_BIN="${HOME}/.local/bin/claude"
 
 log() { printf 'setup_mcp: %s\n' "$1" >&2; }
 
 main() {
-    if [[ ! -x "${VENV_DIR}/bin/python" ]]; then
-        log "creating ${VENV_DIR}"
-        python3 -m venv "${VENV_DIR}"
-    fi
-    log "installing book-guard[mcp] into the venv"
-    "${VENV_DIR}/bin/python" -m pip install --quiet --upgrade pip
-    "${VENV_DIR}/bin/python" -m pip install --quiet -e "${REPO_DIR}[mcp]"
-    # The server module itself, not the package root -- a missing transitive
-    # import only ever shows up in the client as "Connection closed".
-    "${VENV_DIR}/bin/python" -c "import mcp, book_guard._mcp; print('book_guard._mcp imports OK')"
-    if ! "$CLAUDE_BIN" mcp get book-guard >/dev/null 2>&1; then
+    [[ -x "$PROGRAM" ]] || {
+        log "no $PROGRAM: run install.sh"
+        exit 1
+    }
+    # One that still names the old Python venv is replaced.
+    local now
+    now="$("$CLAUDE_BIN" mcp get book-guard 2>/dev/null || true)"
+    if [[ "$now" != *"$PROGRAM"* ]]; then
+        [[ -z "$now" ]] || "$CLAUDE_BIN" mcp remove --scope user book-guard
         log "registering the book-guard MCP server at user scope"
-        "$CLAUDE_BIN" mcp add --scope user book-guard -- \
-            "${VENV_DIR}/bin/python" -m book_guard._mcp
+        "$CLAUDE_BIN" mcp add --scope user book-guard -- "$PROGRAM" mcp
     fi
     log "done"
 }

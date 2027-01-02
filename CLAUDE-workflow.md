@@ -4,8 +4,9 @@ Split out of `CLAUDE.md` (`AGENTS.md`) to keep it short; read both.
 
 ## Running and testing
 
-- Run the program before the tests: `BOOK_GUARD_ROOT=.demo python3 -m book_guard ...`
-  is a full sandbox (its own ledger, photo cache and Reading folder); the
+- Run the program before the tests: `BOOK_GUARD_ROOT=.demo` with
+  `dart run bin/book_guard.dart ...` in `packages/book_guard_pc` (or
+  `python3 -m book_guard ...`) is a full sandbox (its own ledger, photo cache and Reading folder); the
   real tree is `~/.local/share/book_guard` + `~/data/cloud/Reading`.
   `scripts/demo_photos.py` renders page photos with EXIF times from an epub
   (`--check` renders the check photo an old app sent; none is asked for);
@@ -14,6 +15,9 @@ Split out of `CLAUDE.md` (`AGENTS.md`) to keep it short; read both.
   (100% branch coverage is enforced). `book_guard/tests/conftest.py` makes
   every test hermetic -- extend it, never bypass it, when adding a path, a
   network call or a subprocess.
+- After a change to the lock window or to what opens it:
+  `packages/book_guard_gate/scripts/verify_nested.sh` runs the real programs,
+  Dart and Python, on a screen of their own. Look at its pictures too.
 - `scripts/grader_suite.py [MODEL]` is the adversarial check of the local
   page reader and the grader on a real model (needs the sandbox demo
   session). Re-run it after touching `_quiz.py`, `_anchor.py` or the prompts.
@@ -28,7 +32,7 @@ Split out of `CLAUDE.md` (`AGENTS.md`) to keep it short; read both.
   `adb push` the JPEG and a `manifest.json` (`[{file, label, taken_at}]`) to
   `.../files/stage_capture/`, then launch the app; it keeps each as a camera
   capture with that time and empties the folder (`capture_stage.dart`).
-- `python -m scripts.pace_goldens` writes `app/test/fixtures/pace_goldens/`,
+- `python -m scripts.pace_goldens` writes `packages/book_guard/test/fixtures/pace_goldens/`,
   the answers the app's Dart port of the plan must match. Re-run it after
   touching `_quotas.py`, `_plan.py`, `_resplit.py`, `_pace*.py` or `_ask.py`, and commit
   the fixture with the change (`test_pace_goldens_are_current` fails on a

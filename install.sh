@@ -2,9 +2,10 @@
 # ============================================================================
 # install.sh -- install book-guard for real use.
 #
-# Installs into the SYSTEM python's user site-packages, not a venv, because
-# that is what the systemd units run; then verifies the imports with that
-# exact interpreter. Idempotent. Safe to re-run after any change.
+# Builds the Dart program into ~/.local/lib/book_guard, where the systemd units
+# start it. The Python one goes into the SYSTEM python's user site-packages, as
+# the way back (scripts/pc_side.sh); its imports are verified with that exact
+# interpreter. Idempotent. Safe to re-run after any change.
 # ============================================================================
 
 set -euo pipefail
@@ -58,6 +59,8 @@ install_converters() {
     command -v tesseract >/dev/null || missing+=(tesseract)
     [[ -f /usr/share/tessdata/pol.traineddata ]] || missing+=(tesseract-data-pol)
     command -v zbarimg >/dev/null || missing+=(zbar)
+    # The embedding model of the page search runs on it.
+    grep -q 'libonnxruntime\.so\.1 ' <<<"$(ldconfig -p)" || missing+=(onnxruntime-cpu)
     if (( ${#missing[@]} )); then
         log "installing ${missing[*]}"
         sudo pacman -S --needed --noconfirm "${missing[@]}" || fail "pacman ${missing[*]}"
@@ -112,6 +115,13 @@ verify_runtime() {
     [[ -r "$HMAC_KEY" ]] || fail "$HMAC_KEY unreadable -- the ledger cannot be signed"
 }
 
+install_program() {
+    # Before the units: they name it, and a unit without its program is a lock
+    # that does not lock. A failed build leaves the old program.
+    log "building the Dart program"
+    "$REPO_DIR/scripts/install_pc.sh" || fail "build of the Dart program"
+}
+
 install_units() {
     log "installing systemd user units into $UNIT_DIR"
     mkdir -p "$UNIT_DIR" "$READING"/{inbox,requests,responses,books}
@@ -143,9 +153,10 @@ main() {
     install_package
     install_local_models
     verify_runtime
+    install_program
     install_units
     install_resume_hook
-    log "done -- uploads: $READING ; status: python3 -m book_guard status"
+    log "done -- uploads: $READING ; status: book-guard status"
 }
 
 # Sourced (by the tests), it only defines the functions.

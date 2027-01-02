@@ -2,7 +2,7 @@
 """Write the golden fixtures the app's Dart port of the plan must match.
 
 The app computes week/month/any-day/simulation views offline with a port of
-``_quotas``/``_plan``/``_pace`` (``app/lib/src/pace_plan.dart``). This runs
+``_quotas``/``_plan``/``_pace`` (``packages/book_guard/lib/src/pace``). This runs
 the Python views (:mod:`book_guard._pace_view`, the same code ``book-guard
 ask`` uses) over in-memory ledgers -- several months, free days, surplus,
 debt, the weekend cap, the December-to-January carry, sick days, simulations -- and
@@ -10,7 +10,7 @@ writes every day's numbers, so a Dart test can demand identical answers.
 
     python3 -m scripts.pace_goldens [OUT]   # from the repo root
 
-Default OUT: ``app/test/fixtures/pace_goldens/``: ``index.json`` (the rules
+Default OUT: ``packages/book_guard/test/fixtures/pace_goldens/``: ``index.json`` (the rules
 and the case names in order) and one ``<name>.json`` per case, one day per
 line, so every file stays small enough to read whole. Deterministic: rerun
 after any change to the plan and commit the diff with it. Run it as a module:
@@ -32,7 +32,10 @@ from scripts._golden_cases import Case, cases, span
 if TYPE_CHECKING:
     from datetime import date
 
-_OUT = Path(__file__).resolve().parent.parent / "app/test/fixtures/pace_goldens"
+_OUT = (
+    Path(__file__).resolve().parent.parent
+    / "packages/book_guard/test/fixtures/pace_goldens"
+)
 
 
 def _ledger(pages: dict[date, int], eased: dict[date, int]) -> Ledger:

@@ -19,6 +19,7 @@ done < <({ git diff --name-only "${TEST_CHANGED_BASE:-HEAD}" 2>/dev/null || true
 readonly PY="${TEST_PYTHON:-.venv/bin/python}"
 py_full=0 py_touched=0 app_touched=0
 py_tests=() app_files=()
+declare -A packages=()
 
 # book_guard/_quiz.py -> book_guard/tests/test_core_quiz.py (or test_/test_flow_).
 map_py() {
@@ -42,13 +43,15 @@ for f in "${CHANGED[@]}"; do
             map_py "$(basename "$f" .py)"
             if [[ ${#MAPPED[@]} -gt 0 ]]; then py_tests+=("${MAPPED[@]}"); else py_full=1; fi
             ;;
+        packages/*/*.dart | packages/*/pubspec.* | packages/*/test/*.py)
+            f="${f#packages/}"; packages["${f%%/*}"]=1 ;;
         app/pubspec.* | app/analysis_options.yaml | app/test/*_test.dart | app/lib/*.dart | app/bin/*.dart)
             app_touched=1; app_files+=("$f") ;;
     esac
 done
 
-if [[ $py_touched -eq 0 && $app_touched -eq 0 ]]; then
-    echo "no python/app changes vs HEAD: nothing to test"; exit 0
+if [[ $py_touched -eq 0 && $app_touched -eq 0 && ${#packages[@]} -eq 0 ]]; then
+    echo "no python/app/packages changes vs HEAD: nothing to test"; exit 0
 fi
 
 rc=0
@@ -67,6 +70,9 @@ if [[ $app_touched -eq 1 && "${TEST_CHANGED_ONLY:-}" != python ]]; then
     # The commit gate's mapping: changed tests plus the importers of changed
     # lib files, capped at its GATE_MAX files (scripts/nightly.sh runs them all).
     scripts/app_test_changed.sh "${app_files[@]}" || rc=1
+fi
+if (( ${#packages[@]} )) && [[ "${TEST_CHANGED_ONLY:-}" != python ]]; then
+    scripts/test_packages.sh "${!packages[@]}" || rc=1
 fi
 [[ $rc -eq 0 ]] && echo "test-changed: pass" || echo "test-changed: FAIL"
 exit $rc

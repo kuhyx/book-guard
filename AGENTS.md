@@ -197,7 +197,14 @@ Full notes, read before a run, a device check, a build or a golden:
 
 ## Layout
 
-- `book_guard/` -- the gate (CLI, lock, inbox, grading, index, MCP).
+- `packages/` -- the gate in Dart, what the units run: `book_guard` (rules the
+  app shares), `book_guard_pc` (every command, the MCP server),
+  `book_guard_gate` (the lock window, Flutter). `scripts/build_pc.sh` builds
+  them into `~/.local/lib/book_guard`.
+- `book_guard/` -- the same gate in Python, the way back:
+  `scripts/pc_side.sh dart|python|status`. A rule change goes into both until
+  it is deleted: the `*_twin_test.dart` files compare them. Modules named
+  here are the Python ones; the Dart file has the same job.
 - `app/` -- the Flutter client (Android + web). Desktop = web build served by
   `bin/book_guard_desktop.dart` on :8773, which proxies `/dav` to dufs with
   the `bookguard` login. Never add a GTK `linux/` target.
@@ -205,12 +212,11 @@ Full notes, read before a run, a device check, a build or a golden:
 
 ## Commands
 
-Python gate at the root (`book_guard/`, venv from `scripts/setup_dev.sh`) plus
-the Flutter client in `app/`. The gate runs as a live systemd daemon from this
-tree: never restart it from a test run.
+Python's venv comes from `scripts/setup_dev.sh`. The gate runs live under
+systemd: never restart it from a test run.
 
-- run: `BOOK_GUARD_ROOT=.demo .venv/bin/python -m book_guard --help` | sandbox CLI
-- test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/app_test_all.sh` | one app slice per call: `scripts/app_test_all.sh K/7`
+- run: `cd packages/book_guard_pc && BOOK_GUARD_ROOT=.demo dart run bin/book_guard.dart --help` | sandbox CLI
+- test: `scripts/setup_dev.sh && .venv/bin/python -m pytest -q && scripts/test_packages.sh && scripts/app_test_all.sh` | one app slice per call: `scripts/app_test_all.sh K/7`
 - nightly: `scripts/nightly.sh`
 - gate-steps: `scripts/gate_steps.sh` | the `test` gate as steps under 60 s
 - test-changed: `scripts/test_changed.sh`

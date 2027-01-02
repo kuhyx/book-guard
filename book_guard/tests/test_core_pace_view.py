@@ -26,7 +26,10 @@ from scripts import pace_goldens
 
 Out = pytest.CaptureFixture[str]
 TODAY_D = date(2026, 10, 15)  # a Thursday
-FIXTURE = Path(__file__).resolve().parents[2] / "app/test/fixtures/pace_goldens"
+FIXTURE = (
+    Path(__file__).resolve().parents[2]
+    / "packages/book_guard/test/fixtures/pace_goldens"
+)
 
 
 def _ledger(pages: dict[date, int]) -> Ledger:
@@ -142,7 +145,7 @@ def test_pace_goldens_are_current(tmp_path: Path, capsys: Out) -> None:
     capsys.readouterr()
     names = sorted(p.name for p in fresh.iterdir())
     assert names == sorted(p.name for p in FIXTURE.iterdir()), (
-        "app/test/fixtures/pace_goldens/ is stale: rerun python -m scripts.pace_goldens"
+        "packages/book_guard/test/fixtures/pace_goldens/ is stale: rerun python -m scripts.pace_goldens"
     )
     for name in names:
         made, kept = fresh / name, FIXTURE / name

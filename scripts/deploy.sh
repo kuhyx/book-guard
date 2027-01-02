@@ -7,6 +7,8 @@
 #   1b. Reinstall it into the system python the units run (pinned
 #      dependencies such as gatelock move with pyproject), then import the
 #      CLI with that interpreter.
+#   1c. Build the Dart program of the units (scripts/install_pc.sh), before the
+#      unit files that name it.
 #   2. The desktop app: scripts/install_desktop.sh (web build + wrapper).
 #   3. The phone: a release APK through phone_deploy.sh's stages (prep,
 #      dart, kotlin, assemble, install; each well under 60 s -- one
@@ -61,7 +63,7 @@ stamp() {
   echo "$2" >"${STAMPS}/$1"
 }
 
-# The units' python imports the CLI, from the live checkout (an editable
+# The way back (scripts/pc_side.sh) imports the CLI, from the live checkout (an editable
 # install made from a worktree would run that worktree instead). Asked from /:
 # python looks in the current folder first, so a deploy started in a worktree
 # found that one and failed (2026-12-24).
@@ -84,12 +86,16 @@ else
   imports_live || die "the units' python cannot import book_guard from ${LIVE}"
   stamp python "${python_key}"
 fi
+# It skips a packages/ that is built already.
+"${LIVE}/scripts/install_pc.sh" || die "the Dart program was not built"
 # The unit files ship with the code (a new one, like book-guard-grade, must
 # exist before a pass starts it); enabling stays install.sh's job.
 install -m 644 -t "${HOME}/.config/systemd/user" "${LIVE}"/book-guard*.service \
   "${LIVE}"/book-guard*.path "${LIVE}"/book-guard*.timer ||
   die "could not install the unit files"
 systemctl --user daemon-reload || die "systemctl --user daemon-reload failed"
+[[ "$(systemctl --user show -p ExecStart book-guard.service)" == *"${HOME}/.local/lib/book_guard/book_guard"* ]] ||
+  die "book-guard.service does not start the installed program"
 
 desktop_key="$(fingerprint app scripts/install_desktop.sh)"
 if fresh desktop "${desktop_key}" && [[ -s "${BUNDLE}" ]]; then

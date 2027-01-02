@@ -21,7 +21,7 @@ readonly SLICE_FILES=10
 readonly JOBS=4
 
 main() {
-    local files n k
+    local files n k name
     files="$(cd "${REPO_DIR}/app" && find test -name '*_test.dart' | wc -l)"
     ((files > 0)) || {
         echo "gate_steps: no test files under ${REPO_DIR}/app/test" >&2
@@ -30,6 +30,9 @@ main() {
     n=$(((files + SLICE_FILES - 1) / SLICE_FILES))
     echo "scripts/setup_dev.sh"
     echo ".venv/bin/python -m pytest -q -n 3"
+    for name in "${REPO_DIR}"/packages/*/; do
+        echo "scripts/test_packages.sh $(basename "$name")"
+    done
     for ((k = 1; k <= n; k++)); do
         echo "FLUTTER_TEST_JOBS=${JOBS} scripts/app_test_all.sh ${k}/${n}"
     done

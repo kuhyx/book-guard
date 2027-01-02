@@ -20,7 +20,7 @@ day is :func:`book_guard._pace.compute_pace` on an in-memory ledger copy.
 
 A day before :data:`QUOTA_SWITCH_DATE` had no daily requirement
 (:mod:`book_guard._pace_text` shows the old bonus rule instead). The app runs
-a port of the same walk (``app/lib/src/pace_views.dart``) on
+a port of the same walk (``packages/book_guard/lib/src/pace/day_views.dart``) on
 :mod:`book_guard._pace_inputs`; ``scripts/pace_goldens.py`` keeps them equal.
 """
 

@@ -154,11 +154,14 @@ class BookGuardLock:
             _logger.warning("background job failed inside the lock: %s", exc)
             self._vars.say(_pictos.WARN)
             finished = True
-        if finished:
-            self._refresh()
-        self._vars.spin()
-        if not self._closed:
-            self.root.after(_TICK_MS, self._tick)
+        try:
+            if finished:
+                self._refresh()
+            self._vars.spin()
+        finally:
+            # A ledger that cannot be read now may be whole at the next look.
+            if not self._closed:
+                self.root.after(_TICK_MS, self._tick)
 
     def _released(self) -> bool:
         return not self._snap.locked

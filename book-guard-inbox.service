@@ -3,9 +3,8 @@ Description=Read new book-guard photos (Claude vision) and refresh NEXT.txt
 
 [Service]
 Type=oneshot
-# Installed into the system python's user site-packages (install.sh), so no
-# WorkingDirectory: the checked-out branch must never be the running config.
-ExecStart=/usr/bin/python3 -m book_guard process
+# Built by install.sh: the checked-out branch must never be the running config.
+ExecStart=%h/.local/lib/book_guard/book_guard process
 # Anchoring a session embeds a few photos and can start while a game is
 # running: the same ceiling capped.sh enforces for every heavy job -- 10 % of
 # all 24 cores, 4 GiB. Book indexing is book-guard-index.service's.

@@ -3,9 +3,8 @@ Description=Index book files dropped into Reading/books (background, resumable)
 
 [Service]
 Type=oneshot
-# Installed into the system python's user site-packages (install.sh), so no
-# WorkingDirectory: the checked-out branch must never be the running config.
-ExecStart=/usr/bin/python3 -m book_guard index
+# Built by install.sh: the checked-out branch must never be the running config.
+ExecStart=%h/.local/lib/book_guard/book_guard index
 # Photos always come first: indexing has its own unit so the inbox pass is
 # never busy with it, and it yields the CPU and disk to everything else.
 # Same memory ceiling as the inbox unit had (the embedding model plus a

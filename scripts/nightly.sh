@@ -23,12 +23,27 @@ check() {
 }
 
 app_format() { (cd app && dart format --output=none --set-exit-if-changed lib test bin); }
+packages_format() {
+	local name
+	for name in packages/*/; do
+		(cd "$name" && dart format --output=none --set-exit-if-changed .) || return
+	done
+}
+packages_analyze() {
+	local name
+	for name in packages/*/; do (cd "$name" && dart analyze --fatal-infos) || return; done
+}
 app_web() { (cd app && flutter build web --release); }
 
 scripts/setup_dev.sh
 uv venv --quiet --allow-existing --python 3.14 .venv/py314
 uv pip install --quiet --python .venv/py314/bin/python -e '.[mcp,dev]'
 (cd app && flutter pub get)
+for name in packages/*/; do
+	tool=dart
+	if grep -q 'sdk: flutter' "$name/pubspec.yaml"; then tool=flutter; fi
+	(cd "$name" && "$tool" pub get --enforce-lockfile)
+done
 
 check "pre-commit" env SKIP=app-analyze,app-format,app-test,dependency-freshness pre-commit run --all-files
 check "pytest" .venv/bin/python -m pytest -p no:cacheprovider -q
@@ -39,6 +54,11 @@ check "dart format" app_format
 slices=$((($(find app/test -name '*_test.dart' | wc -l) + 19) / 20))
 for ((k = 1; k <= slices; k++)); do
 	check "app tests $k/$slices" env FLUTTER_TEST_JOBS=4 scripts/app_test_all.sh "$k/$slices"
+done
+check "packages format" packages_format
+check "packages analyze" packages_analyze
+for name in packages/*/; do
+	check "tests of $name" scripts/test_packages.sh "$(basename "$name")"
 done
 check "web build" app_web
 check "onnxruntime wheel" .venv/bin/python scripts/check_onnxruntime_wheel.py

@@ -3,7 +3,7 @@
 
 ``state.json``'s ``pace_inputs`` carries the credits per day, the free days,
 the sick days, the eased days and the plan's constants, so the app computes
-any day's view offline (``app/lib/src/pace_*.dart``). ``scripts/pace_goldens.py`` writes
+any day's view offline (``packages/book_guard/lib/src/pace``). ``scripts/pace_goldens.py`` writes
 :func:`view_json` for many scenarios; the Dart port must match every number.
 """
 
