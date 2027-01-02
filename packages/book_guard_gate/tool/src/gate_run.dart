@@ -42,6 +42,7 @@ class LockHome {
   new(this.built) {
     _key.writeAsStringSync('a key of the tests\n');
     files.dataFolder.createSync(recursive: true);
+    _endMorning();
   }
 
   /// The folder of the Dart version.
@@ -61,6 +62,18 @@ class LockHome {
     keyFile: _key,
     clock: () => DateTime.now().subtract(Duration(days: _daysBack)),
   );
+
+  /// Writes a signed morning down that is over. Without one, a lock that
+  /// starts from 5:00 to 11:00 waits three minutes for it, longer than a case.
+  void _endMorning() {
+    final row = <String, Object?>{
+      'date': files.clock().toIso8601String().substring(0, 10),
+      'outcome': 'a test',
+      'exempt_until': '2000-01-01T00:00:00+00:00',
+    };
+    final hmac = pc.LogIntegrity(keyFile: _key).sign(row);
+    files.morningSession.writeAsStringSync(jsonEncode({...row, 'hmac': hmac}));
+  }
 
   /// Nobody can read the key any more.
   void loseKey() => _key.deleteSync();
