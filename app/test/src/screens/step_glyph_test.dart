@@ -10,7 +10,7 @@ import '../../support/states.dart';
 import '../../support/status_pump.dart';
 
 // kuhy, 2026-11-24: start, stop and the summary looked alike. Each step
-// has its own big glyph and colour; the camera is only a small badge.
+// has its own big glyph on the one main button; the camera is a small badge.
 Future<FilledButton> _button(WidgetTester tester, StepKind kind) async {
   await pumpTab(
     tester,
@@ -26,25 +26,20 @@ Future<FilledButton> _button(WidgetTester tester, StepKind kind) async {
   return tester.widget<FilledButton>(find.byType(FilledButton));
 }
 
-Color? _fill(WidgetTester tester, FilledButton button) =>
-    button.style?.backgroundColor?.resolve(const {});
-
 const _reading =
     'Reading since p. 111 (Fri 12:34) -- photograph the page where you stop';
 
 void main() {
-  testWidgets('start is a green play, the camera a small badge', (
-    tester,
-  ) async {
+  testWidgets('start is a play, the camera a small badge', (tester) async {
     final button = await _button(tester, StepKind.start);
-    expect(_fill(tester, button), AppButtonTone.success.fill);
+    expect(button.style, isNull);
     expect(tester.getSize(find.byIcon(Icons.play_arrow)).width, 32);
     expect(tester.getSize(find.byIcon(Icons.photo_camera)).width, 16);
   });
 
-  testWidgets('stop is a red stop with the start page', (tester) async {
+  testWidgets('stop is a stop with the start page', (tester) async {
     final button = await _button(tester, StepKind.stop);
-    expect(_fill(tester, button), AppButtonTone.danger.fill);
+    expect(button.style, isNull);
     expect(tester.getSize(find.byIcon(Icons.stop)).width, 32);
     expect(find.text('40'), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow), findsNothing);

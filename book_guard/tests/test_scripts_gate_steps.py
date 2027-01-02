@@ -3,7 +3,7 @@
 
 The todoImplementer no-limit runner runs each line as its own 60 s step; the
 whole `test` command as one step was cut at 60 s (2026-12-14). The lines must
-cover setup, pytest and every app test file, each in a small slice.
+cover setup, pytest, every package and every app test file, each in a small slice.
 """
 
 from __future__ import annotations
@@ -35,10 +35,15 @@ def _lines(run_script: Run) -> list[str]:
     return done.stdout.splitlines()
 
 
-def test_the_steps_are_setup_pytest_then_every_app_slice(run_script: Run) -> None:
+def test_the_steps_are_setup_pytest_packages_then_every_app_slice(
+    run_script: Run,
+) -> None:
     lines = _lines(run_script)
     assert lines[:2] == ["scripts/setup_dev.sh", ".venv/bin/python -m pytest -q -n 3"]
-    slices = [_SLICE.match(line) for line in lines[2:]]
+    packages = sorted(p.name for p in (_REPO / "packages").iterdir() if p.is_dir())
+    after = 2 + len(packages)
+    assert lines[2:after] == [f"scripts/test_packages.sh {name}" for name in packages]
+    slices = [_SLICE.match(line) for line in lines[after:]]
     assert all(slices)
     n = len(slices)
     assert [(int(m[1]), int(m[2])) for m in slices if m] == [

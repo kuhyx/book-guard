@@ -1,7 +1,6 @@
 /// An icon-captioned text field and a spoken-only name for any widget.
 library;
 
-import 'package:design_system/design_system.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -155,7 +154,6 @@ class GlyphButton extends StatelessWidget {
     this.filled = false,
     this.badge,
     this.color,
-    this.tone,
     this.size,
     super.key,
   });
@@ -178,9 +176,6 @@ class GlyphButton extends StatelessWidget {
   /// Tint for the glyph; the theme's when null.
   final Color? color;
 
-  /// A filled button's meaning, where it is not the plain main action.
-  final AppButtonTone? tone;
-
   /// The glyph's size; the theme's when null.
   final double? size;
 
@@ -199,13 +194,8 @@ class GlyphButton extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [glyph, const SizedBox(width: 8), extra],
           );
-    final meaning = tone;
     return filled
-        ? FilledButton(
-            style: meaning == null ? null : AppButton.filled(meaning),
-            onPressed: onPressed,
-            child: child,
-          )
+        ? FilledButton(onPressed: onPressed, child: child)
         : OutlinedButton(onPressed: onPressed, child: child);
   }
 }

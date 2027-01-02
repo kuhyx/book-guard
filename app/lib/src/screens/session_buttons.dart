@@ -68,7 +68,6 @@ class SessionButtons extends StatelessWidget {
     final camera = GlyphButton(
       filled: true,
       icon: style.icon,
-      tone: style.tone,
       size: stepGlyphSize,
       semanticLabel: step.kind == StepKind.start
           ? 'Start reading'
