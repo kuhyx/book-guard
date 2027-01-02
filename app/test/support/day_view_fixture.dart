@@ -1,7 +1,7 @@
 /// A [DayView] with sensible defaults, for the pace-cell widget tests.
 library;
 
-import 'package:book_guard_app/src/pace/day_views.dart';
+import 'package:book_guard/pace.dart';
 
 /// A past, met day (22 of 17 pages) on 2026-10-15; override what a test
 /// cares about.

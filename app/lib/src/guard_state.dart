@@ -1,7 +1,7 @@
 import 'package:book_guard_app/src/book_extras.dart';
 import 'package:book_guard_app/src/book_info.dart';
 import 'package:book_guard_app/src/index_job.dart';
-import 'package:book_guard_app/src/pace/day_views.dart';
+import 'package:book_guard/pace.dart';
 import 'package:book_guard_app/src/session_info.dart';
 
 export 'package:book_guard_app/src/book_extras.dart';

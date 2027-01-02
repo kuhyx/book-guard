@@ -2,14 +2,14 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:book_guard_app/src/ebook_map.dart';
+import 'package:book_guard/ebook.dart';
 import 'package:book_guard_app/src/ebook_models.dart';
 import 'package:book_guard_app/src/ebook_picture.dart';
 import 'package:book_guard_app/src/guard_api.dart';
 import 'package:book_guard_app/src/guard_state.dart';
 import 'package:crypto/crypto.dart';
 
-export 'package:book_guard_app/src/ebook_map.dart';
+export 'package:book_guard/ebook.dart';
 export 'package:book_guard_app/src/ebook_models.dart';
 export 'package:book_guard_app/src/ebook_picture.dart';
 

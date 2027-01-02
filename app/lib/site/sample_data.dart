@@ -1,7 +1,7 @@
 /// Invented books and reading history, dated from today.
 library;
 
-import 'package:book_guard_app/src/pace/rules.dart';
+import 'package:book_guard/pace.dart';
 
 /// The visitor's database on first open.
 Map<String, dynamic> sampleDb(DateTime now) {

@@ -12,7 +12,7 @@ import 'package:book_guard_app/site/site_state.dart';
 import 'package:book_guard_app/src/dav_client.dart';
 import 'package:book_guard_app/src/local_session.dart';
 import 'package:book_guard_app/src/local_store.dart';
-import 'package:book_guard_app/src/pace/rules.dart';
+import 'package:book_guard/pace.dart';
 
 /// A [DavClient] whose share is this object.
 class SitePc implements DavClient {

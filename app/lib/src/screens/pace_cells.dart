@@ -1,4 +1,4 @@
-import 'package:book_guard_app/src/pace/day_views.dart';
+import 'package:book_guard/pace.dart';
 import 'package:book_guard_app/src/screens/icon_num.dart';
 import 'package:design_system/design_system.dart';
 import 'package:material_ui/material_ui.dart';

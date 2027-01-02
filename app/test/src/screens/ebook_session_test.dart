@@ -1,4 +1,4 @@
-import 'package:book_guard_app/src/ebook_map.dart';
+import 'package:book_guard/ebook.dart';
 import 'package:book_guard_app/src/ebook_models.dart';
 import 'package:book_guard_app/src/screens/ebook_session.dart';
 import 'package:flutter_test/flutter_test.dart';

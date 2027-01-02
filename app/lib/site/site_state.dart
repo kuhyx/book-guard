@@ -3,8 +3,7 @@
 library;
 
 import 'package:book_guard_app/site/grading.dart';
-import 'package:book_guard_app/src/pace/month_pace.dart';
-import 'package:book_guard_app/src/pace/rules.dart';
+import 'package:book_guard/pace.dart';
 
 /// Pages in a day that open the lock even while behind.
 const dailyPassPages = 20;

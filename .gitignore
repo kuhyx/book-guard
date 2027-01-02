@@ -8,3 +8,7 @@ coverage.lcov
 .mypy_cache/
 .ruff_cache/
 .app_test_logs/
+
+# The Dart packages of the PC side
+/packages/*/.dart_tool/
+/packages/*/build/

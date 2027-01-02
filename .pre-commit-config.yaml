@@ -49,7 +49,7 @@ repos:
         name: Block dart analyzer ignore comments
         entry: '//\s*ignore(_for_file)?:'
         language: pygrep
-        files: ^app/.*\.dart$
+        files: ^(app|packages)/.*\.dart$
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.16.9
     hooks:
@@ -114,6 +114,11 @@ repos:
         language: system
         pass_filenames: false
         files: ^app/(lib|test|bin)/.*\.dart$
+      - id: packages-format
+        name: dart format (packages)
+        entry: dart format --output=none --set-exit-if-changed
+        language: system
+        files: ^packages/.*\.dart$
       - id: app-test
         name: flutter test (app)
         # At most 6 test files (scripts/app_test_changed.sh GATE_MAX): changed

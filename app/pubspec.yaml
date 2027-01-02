@@ -9,6 +9,9 @@ environment:
 # Exact pins, newest stable (dependency-freshness gate). The app talks to the
 # PC only through the dufs WebDAV share, so there is no sync library here.
 dependencies:
+  # What the app and the PC side share (packages/ in this repository).
+  book_guard:
+    path: ../packages/book_guard
   # sha256 of each photo, so the phone names the check page offline exactly
   # as the PC will (book_guard/_sessions.py check_page_for).
   crypto: 3.0.8

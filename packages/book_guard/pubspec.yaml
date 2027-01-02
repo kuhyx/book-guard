@@ -1,0 +1,13 @@
+name: book_guard
+description: >-
+  What the phone app, the command line and the lock of book-guard share: the
+  plan of a month and what each day asks. Pure Dart, no Flutter.
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.13.3
+
+dev_dependencies:
+  test: 1.34.0
+  very_good_analysis: ^11.1.0

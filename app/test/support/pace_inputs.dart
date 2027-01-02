@@ -1,12 +1,13 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:book_guard_app/src/pace/day_views.dart';
+import 'package:book_guard/pace.dart';
 
 /// The plan's constants as the PC sends them (the goldens' `rules`).
 Map<String, dynamic> rulesJson() =>
     (jsonDecode(
-          File('test/fixtures/pace_goldens/index.json').readAsStringSync(),
+          File('../packages/book_guard/test/fixtures/pace_goldens/index.json')
+              .readAsStringSync(),
         ) as Map<String, dynamic>)['rules']
         as Map<String, dynamic>;
 
