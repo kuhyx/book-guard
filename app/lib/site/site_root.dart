@@ -58,6 +58,7 @@ class _SiteRootState extends State<SiteRoot> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    builder: ClearFocus.builder,
     title: 'Book Guard',
     theme: buildLightTheme(),
     darkTheme: buildDarkTheme(),

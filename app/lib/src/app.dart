@@ -116,6 +116,7 @@ class _BookGuardAppState extends State<BookGuardApp> {
   Widget build(BuildContext context) {
     final api = _api;
     return MaterialApp(
+      builder: ClearFocus.builder,
       title: 'Book Guard',
       // Lets Android hand the open tab back after closing the app behind him.
       restorationScopeId: 'app',
