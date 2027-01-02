@@ -170,6 +170,8 @@ It also holds the evening mode.
 ## These commands run the tool
 
 ```bash
+./run.sh                               # it starts the app on the PC
+./run.sh ~/Downloads/atomic.epub       # it adds the ebook file to your book too
 book-guard search "Atomic Habits"      # it finds an `ISBN` by the book's name
 book-guard add 9780735211292 --file ~/Downloads/atomic.epub
 book-guard pages 320                   # it sets the last page of *your* own book
