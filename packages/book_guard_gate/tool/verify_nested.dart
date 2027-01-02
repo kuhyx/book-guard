@@ -31,7 +31,7 @@ const (Duration, Duration) _patience = (
 );
 
 /// How many cases run at once.
-final int _wide = max(2, min(8, Platform.numberOfProcessors ~/ 2));
+final int _wide = max(2, min(12, Platform.numberOfProcessors ~/ 2));
 
 class _Case {
   new(this.screen, this.home, this.shots);
@@ -121,15 +121,23 @@ typedef _Body = Future<void> Function(_Case at, Kind kind);
 
 const _evening = ['--production', '--evening'];
 
+// The lock looks for photos every 30 s. A case that waits for two looks takes
+// over a minute, so each waits for one.
+const _look = Duration(seconds: 33);
+
+Future<void> _onePage(_Case at, Kind kind) async {
+  final run = await at.start(kind);
+  await at.isLocked(run);
+  at.home.read(1, bonus: false);
+  await Future<void>.delayed(_look);
+  await at.isLocked(run, 'after one page');
+}
+
 Future<void> _read(_Case at, Kind kind) async {
   final run = await at.start(kind);
   await at.isLocked(run);
   await Future<void>.delayed(_settle);
   await at.shot('${kind.name}-lock');
-  at.home.read(1, bonus: false);
-  // Longer than its look for photos.
-  await Future<void>.delayed(const Duration(seconds: 33));
-  await at.isLocked(run, 'after one page');
   at.home.read(300);
   at.check(
     'the lock ends within its look',
@@ -185,14 +193,19 @@ Future<void> _broken(_Case at, Kind kind) async {
   final run = await at.start(kind);
   await at.isLocked(run);
   ledger.writeAsStringSync('{"rows": [');
-  await Future<void>.delayed(const Duration(seconds: 33));
+  await Future<void>.delayed(_look);
+  await at.isLocked(run, 'when the ledger breaks');
+}
+
+// In the evening it looks at the ledger every few seconds.
+Future<void> _mended(_Case at, Kind kind) async {
+  final run = await at.start(kind, _evening);
+  await at.isLocked(run);
+  final ledger = at.home.files.ledger.file..writeAsStringSync('{"rows": [');
+  await Future<void>.delayed(const Duration(seconds: 8));
   await at.isLocked(run, 'when the ledger breaks');
   ledger.deleteSync();
   at.home.read(300);
-  at.check(
-    'the lock ends within its look',
-    isTrue: await run.ends(const Duration(seconds: 45)),
-  );
   await at.endsWell(run);
 }
 
@@ -270,13 +283,15 @@ Future<void> _demo(_Case at, Kind kind) async {
 void warn(String why) => stderr.writeln(why);
 
 const List<(String, _Body, List<Kind>)> _cases = [
-  // The longest one comes first, as the whole takes at least as long as it.
+  // The longest ones come first, as the whole takes at least as long as they.
   ('broken: a ledger that cannot be read keeps it', _broken, Kind.values),
   ('read: enough pages open it', _read, Kind.values),
+  ('one page: that is not enough', _onePage, Kind.values),
+  ('mended: a ledger that is good again opens it', _mended, Kind.values),
   ('bonus: in the evening only the bonus opens it', _bonus, Kind.values),
+  ('no screen: in the evening code 3', _noScreen, Kind.values),
   ('crash: a dead lock frees all, the next tick locks', _crash, Kind.values),
   ('ended: the evening can be ended, code 10', _ended, Kind.values),
-  ('no screen: in the evening code 3', _noScreen, Kind.values),
   ('no key: by day no lock, in the evening one', _noKey, Kind.values),
   ('stopped: a stopped lock frees all', _stopped, Kind.values),
   ('busy: another program has the keys', _busy, Kind.values),

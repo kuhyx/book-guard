@@ -1,5 +1,8 @@
 /// Books, reads in the app, verdicts and the hour: the same steps in Dart and
 /// in Python leave the same bytes.
+///
+/// A seed takes 10 s. Tests of one file run one after the other, so the seeds
+/// are in files of their own: `reads_twin_*_test.dart`.
 library;
 
 import 'dart:math';
@@ -44,10 +47,11 @@ Map<String, Object?> _map(String isbn) => {
   'inputs': 'x',
 };
 
-void main() {
+/// A test for each of [seeds].
+void sameReadsFor(List<int> seeds) {
   const isbns = ['9788328395084', '9788382220773'];
 
-  for (var seed = 0; seed < 6; seed++) {
+  for (final seed in seeds) {
     test('the same steps leave the same files ($seed)', () async {
       final random = Random(seed);
       final both = Steps()..now = DateTime.utc(2026, 12, 11, 8, 0, 0, 0, 250);
